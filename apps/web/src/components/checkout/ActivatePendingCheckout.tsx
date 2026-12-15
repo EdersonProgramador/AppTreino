@@ -8,12 +8,12 @@ import { useAuth } from "../../auth/AuthContext";
 import { useCatalogPlans } from "../../hooks/useCatalogPlans";
 import { clearCheckoutIntent, patchCheckoutIntent, readCheckoutIntent, resolveCheckoutCouponSelection, resolveCheckoutPlanSelection } from "../../lib/checkout-intent";
 import { resolvePendingPaymentForSelectedPlan, paymentMatchesPlanPricing } from "../../lib/checkout-pending";
-import { planHasPromoDiscount, buildCatalogCouponQuery, planAllowsCreditCardCheckout, plansForCouponDisplay, resolveCouponValidationState, resolvePlanCodeInCatalog } from "../../lib/plan-catalog";
+import { getEffectivePriceCents, planHasPromoDiscount, buildCatalogCouponQuery, planAllowsCreditCardCheckout, plansForCouponDisplay, resolveCouponValidationState, resolvePlanCodeInCatalog } from "../../lib/plan-catalog";
 import { isSandboxCheckoutEnabled } from "../../lib/sandbox-checkout";
 import { pickPendingCheckoutPayment, syncCheckoutPaymentStatus } from "../../lib/checkout-payment-sync";
 import { fetchStudentPortalAccess, hasStudentPortalAccess } from "../../lib/student-portal-access";
 import { uiSounds } from "../../lib/ui-sounds";
-import { trackInitiateCheckout, trackPurchase } from "../../lib/analytics";
+import { trackInitiateCheckout, trackPurchase, trackViewContent } from "../../lib/analytics";
 import type { CheckoutSessionResponse, NativeCheckoutPayload, PaymentRow, PlanCode } from "../../types/shared";
 import type { StudentMembershipRow, StudentProfile } from "../../types/student";
 import { SubscriptionCheckoutShell } from "./SubscriptionCheckoutShell";
@@ -186,6 +186,22 @@ export function ActivatePendingCheckout() {
   const checkoutCoupon = couponValidForSelection && appliedCoupon ? appliedCoupon : null;
 
   useEffect(() => {
+    if (!selectedPlanRow) return;
+    const key = `atlly-viewcontent-${selectedPlanRow.code}`;
+    try {
+      if (window.sessionStorage.getItem(key)) return;
+      window.sessionStorage.setItem(key, "1");
+    } catch {
+      // segue mesmo sem storage
+    }
+    trackViewContent({
+      planCode: selectedPlanRow.code,
+      planName: selectedPlanRow.name,
+      valueCents: getEffectivePriceCents(selectedPlanRow)
+    });
+  }, [selectedPlanRow]);
+
+  useEffect(() => {
     if (!selectedPlan) return;
     patchCheckoutIntent({
       planCode: selectedPlan,
@@ -262,6 +278,11 @@ export function ActivatePendingCheckout() {
     setError(null);
     setCheckoutLoading(planCode);
 
+    trackInitiateCheckout({
+      planCode,
+      valueCents: selectedPlanRow ? getEffectivePriceCents(selectedPlanRow) : null
+    });
+
     try {
       const response = await apiPost<CheckoutSessionResponse>(
         "/checkout/session",
@@ -275,11 +296,6 @@ export function ActivatePendingCheckout() {
       );
 
       applyCheckoutSessionResponse(response);
-
-      trackInitiateCheckout({
-        planCode,
-        valueCents: response.payment?.amountInCents ?? selectedPlanRow?.priceInCents ?? null
-      });
 
       if (response.alreadyActive) {
         uiSounds.paymentApproved();

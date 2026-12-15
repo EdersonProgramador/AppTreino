@@ -79,6 +79,11 @@ export function PrivacyPage() {
         <li>Uso: treinos concluídos, publicações, interações sociais, atividades outdoor (quando autorizado).</li>
         <li>Compras: endereço de entrega, histórico de pedidos e pagamentos.</li>
         <li>Técnicos: logs, IP, dispositivo e cookies essenciais de sessão.</li>
+        <li>
+          Medição e publicidade (somente com o seu consentimento no banner de cookies): Google
+          Analytics/Ads e Meta Pixel, incluindo parâmetros de campanha (UTMs) guardados por até 90
+          dias para atribuição de cadastro. Sem consentimento, essas tags não são carregadas.
+        </li>
       </ul>
       <h2 className="text-base font-bold text-sand">2. Finalidades</h2>
       <p>
@@ -94,6 +99,8 @@ export function PrivacyPage() {
       <p>
         Dados podem ser compartilhados com processadores de pagamento (Asaas), envio de e-mail (Resend), frete
         (Melhor Envio), hospedagem (Vercel, Render, Neon, Cloudflare R2) e autoridades quando exigido por lei.
+        Com o seu consentimento, dados de navegação e eventos de cadastro/compra (sem senhas) são compartilhados
+        com Google e Meta para medição e publicidade.
       </p>
       <h2 className="text-base font-bold text-sand">5. Retenção</h2>
       <p>

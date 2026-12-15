@@ -68,14 +68,14 @@ export function ActivityRoutePreview({
     const win = iframeRef.current?.contentWindow;
     if (!win) return;
     const config = mapsConfigMessage();
-    if (config) win.postMessage(config, "*");
-    win.postMessage({ type: "showControls", on: false }, "*");
-    win.postMessage({ type: "setFollow", on: false }, "*");
-    win.postMessage({ type: "setMapType", mapType }, "*");
-    win.postMessage({ type: "set3d", on: is3d }, "*");
-    win.postMessage({ type: "setChromeInset", bottom: 12 }, "*");
-    win.postMessage({ type: "setSport", sport, gender: pinGender }, "*");
-    win.postMessage({ type: "setTrack", points, fit: points.length > 1 }, "*");
+    if (config) win.postMessage(config, window.location.origin);
+    win.postMessage({ type: "showControls", on: false }, window.location.origin);
+    win.postMessage({ type: "setFollow", on: false }, window.location.origin);
+    win.postMessage({ type: "setMapType", mapType }, window.location.origin);
+    win.postMessage({ type: "set3d", on: is3d }, window.location.origin);
+    win.postMessage({ type: "setChromeInset", bottom: 12 }, window.location.origin);
+    win.postMessage({ type: "setSport", sport, gender: pinGender }, window.location.origin);
+    win.postMessage({ type: "setTrack", points, fit: points.length > 1 }, window.location.origin);
     if (last) {
       win.postMessage(
         { type: "setLive", lat: last.lat, lng: last.lng, follow: false, sport, gender: pinGender },

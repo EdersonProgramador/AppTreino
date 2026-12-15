@@ -18,11 +18,15 @@ export function setPostLoginDestination(path: string) {
   }
 }
 
+function isInternalPath(value: string | null): value is string {
+  return Boolean(value && value.startsWith("/") && !value.startsWith("//") && !value.includes("\\"));
+}
+
 export function consumePostLoginDestination(): string | null {
   try {
     const value = window.sessionStorage.getItem(POST_LOGIN_DEST_KEY);
     if (value) window.sessionStorage.removeItem(POST_LOGIN_DEST_KEY);
-    return value;
+    return isInternalPath(value) ? value : null;
   } catch {
     return null;
   }
@@ -30,7 +34,8 @@ export function consumePostLoginDestination(): string | null {
 
 export function peekPostLoginDestination(): string | null {
   try {
-    return window.sessionStorage.getItem(POST_LOGIN_DEST_KEY);
+    const value = window.sessionStorage.getItem(POST_LOGIN_DEST_KEY);
+    return isInternalPath(value) ? value : null;
   } catch {
     return null;
   }

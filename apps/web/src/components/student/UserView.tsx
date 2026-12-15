@@ -78,7 +78,7 @@ import {
   shouldPinStudentBottomNavToViewport
 } from "../../lib/mobile-viewport";
 import { formatProgramDuration } from "../../lib/cms";
-import { assetUrl, mediaUrl } from "../../lib/urls";
+import { assetUrl, mediaUrl , isSafePaymentUrl } from "../../lib/urls";
 import {
   financeStatusBadgeClass,
   labelBillingCycle,
@@ -143,6 +143,7 @@ import { SubscriptionFunnelPanel } from "../checkout/SubscriptionFunnelPanel";
 import { formatPlanPriceLines, buildCatalogCouponQuery, getEffectivePriceCents, planAllowsCreditCardCheckout, planHasPromoDiscount, plansForCouponDisplay, resolveCouponValidationState } from "../../lib/plan-catalog";
 import { paths } from "../../auth/paths";
 import { clearCheckoutIntent, readCheckoutIntent } from "../../lib/checkout-intent";
+import { trackInitiateCheckout, trackPurchase } from "../../lib/analytics";
 import { resolvePendingPaymentForSelectedPlan, paymentMatchesPlanPricing } from "../../lib/checkout-pending";
 import { pickPendingCheckoutPayment, syncCheckoutPaymentStatus } from "../../lib/checkout-payment-sync";
 import {
@@ -1410,6 +1411,11 @@ export function UserView({ token, onLogout }: { token: string | null; onLogout: 
       billingType
     });
 
+    trackInitiateCheckout({
+      planCode,
+      valueCents: selectedPlanRow ? getEffectivePriceCents(selectedPlanRow) : null
+    });
+
     try {
       const response = await apiPost<CheckoutSessionResponse>(
         "/checkout/session",
@@ -1429,6 +1435,13 @@ export function UserView({ token, onLogout }: { token: string | null; onLogout: 
       }
 
       if (response.alreadyActive) {
+        if (response.payment) {
+          trackPurchase({
+            transactionId: response.payment.id,
+            planCode,
+            valueCents: response.payment.amountInCents
+          });
+        }
         uiSounds.paymentApproved();
         clearCheckoutIntent();
         await loadUserData();
@@ -1483,7 +1496,14 @@ export function UserView({ token, onLogout }: { token: string | null; onLogout: 
     const pending = checkoutPayment ?? pickPendingCheckoutPayment(payments);
     if (pending) {
       try {
-        await syncCheckoutPaymentStatus(token, pending.id);
+        const synced = await syncCheckoutPaymentStatus(token, pending.id);
+        if (synced.alreadyActive || synced.payment.status === "CONFIRMED") {
+          trackPurchase({
+            transactionId: synced.payment.id,
+            planCode: synced.membership?.plan?.code ?? checkoutDraft.planCode,
+            valueCents: synced.payment.amountInCents
+          });
+        }
       } catch {
         // loadUserData ainda tenta sincronizar via /user/membership.
       }
@@ -1511,6 +1531,12 @@ export function UserView({ token, onLogout }: { token: string | null; onLogout: 
       billingType
     });
 
+    const checkoutPlanRow = catalogPlans.find((plan) => plan.code === planCode) ?? null;
+    trackInitiateCheckout({
+      planCode,
+      valueCents: checkoutPlanRow ? getEffectivePriceCents(checkoutPlanRow) : null
+    });
+
     try {
       const response = await apiPost<CheckoutSessionResponse>(
         "/checkout/session",
@@ -1525,6 +1551,13 @@ export function UserView({ token, onLogout }: { token: string | null; onLogout: 
       applyCheckoutSessionResponse(response);
 
       if (response.alreadyActive) {
+        if (response.payment) {
+          trackPurchase({
+            transactionId: response.payment.id,
+            planCode,
+            valueCents: response.payment.amountInCents
+          });
+        }
         uiSounds.paymentApproved();
         await loadUserData();
         return;
@@ -1542,6 +1575,10 @@ export function UserView({ token, onLogout }: { token: string | null; onLogout: 
   }
 
   function openAsaasCheckout(url: string) {
+    if (!isSafePaymentUrl(url)) {
+      setError("Link de pagamento inválido. Tente gerar um novo checkout.");
+      return;
+    }
     window.location.href = url;
   }
 
@@ -2209,8 +2246,11 @@ export function UserView({ token, onLogout }: { token: string | null; onLogout: 
       setCartCouponInput("");
       setCartAddress("");
       if (response.order.paymentUrl) {
-        window.location.href = response.order.paymentUrl;
-        return;
+        if (isSafePaymentUrl(response.order.paymentUrl)) {
+          window.location.href = response.order.paymentUrl;
+          return;
+        }
+        flashError("Link de pagamento inválido. Veja o pedido em Meus pedidos.");
       }
       setSuccess("Pedido criado. Aguardando confirmação de pagamento.");
       goToSection("orders");
@@ -2244,7 +2284,7 @@ export function UserView({ token, onLogout }: { token: string | null; onLogout: 
       );
 
       if (response.purchase.paymentUrl) {
-        window.location.href = response.purchase.paymentUrl;
+        openAsaasCheckout(response.purchase.paymentUrl);
         return;
       }
 

@@ -23,7 +23,6 @@ import {
   professionalRoles,
   socialProofMetrics,
   telemetryMetrics,
-  testimonials,
   withSystemItems,
   withoutSystemItems,
   workoutPerks,
@@ -244,9 +243,6 @@ export function HomeView({
               </div>
             ))}
           </div>
-          <p className="mt-6 text-[11px] text-sand-faint">
-            *Manter esses números somente se forem métricas reais e comprováveis da plataforma.
-          </p>
         </div>
       </section>
 
@@ -390,8 +386,8 @@ export function HomeView({
               ))}
             </div>
             <p className="mt-6 rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-sm text-sand-muted">
-              <strong className="text-brand-gold">ATLLY AI Coach</strong> — uma camada inteligente de orientação dentro da sua
-              jornada.* <span className="text-sand-faint">*Adequar às funcionalidades disponíveis na versão publicada.</span>
+              <strong className="text-brand-gold">ATLLY AI Coach</strong> — orientação inteligente dentro da sua jornada,
+              conforme os recursos disponíveis no seu plano.
             </p>
           </div>
 
@@ -511,7 +507,7 @@ export function HomeView({
         </div>
       </section>
 
-      {/* Depoimentos */}
+      {/* Constância na prática */}
       <section id="resultados" className="px-4 py-16 sm:px-8">
         <div className="mx-auto max-w-6xl">
           <SectionEyebrow>Resultados</SectionEyebrow>
@@ -519,16 +515,21 @@ export function HomeView({
             Resultado não é um evento. É a consequência da constância.
           </h2>
           <div className="mt-10 grid gap-5 md:grid-cols-2">
-            {testimonials.map((item) => (
-              <figure key={item.name} className="home-panel rounded-3xl border border-white/10 p-6">
-                <blockquote className="text-base leading-relaxed text-sand">“{item.quote}”</blockquote>
-                <figcaption className="mt-4 text-sm font-bold text-sand-muted">
-                  — {item.name}, {item.meta}
-                </figcaption>
-              </figure>
-            ))}
+            <article className="home-panel rounded-3xl border border-white/10 p-6">
+              <h3 className="font-bold text-sand">Para quem está começando</h3>
+              <p className="mt-3 text-base leading-relaxed text-sand-muted">
+                Abra a ATLLY e saiba exatamente qual é o próximo treino: séries, repetições e cargas
+                organizadas, sem depender de papel, planilha ou memória.
+              </p>
+            </article>
+            <article className="home-panel rounded-3xl border border-white/10 p-6">
+              <h3 className="font-bold text-sand">Para quem já treina</h3>
+              <p className="mt-3 text-base leading-relaxed text-sand-muted">
+                Registre cargas e atividades para comparar períodos e enxergar a evolução com dados —
+                não só com a sensação de estar melhorando.
+              </p>
+            </article>
           </div>
-          <p className="mt-4 text-xs text-sand-faint">Utilize depoimentos somente se forem autênticos e autorizados.</p>
         </div>
       </section>
 

@@ -334,11 +334,12 @@ export async function registerAsaasRoutes(app: FastifyInstance) {
       });
     }
 
-    if (shouldActivateMembership(status) && amountInCents != null && amountInCents !== payment.amountInCents) {
+    if (shouldActivateMembership(status) && amountInCents != null && amountInCents < payment.amountInCents) {
       request.log.warn(
         { paymentId: payment.id, expected: payment.amountInCents, received: amountInCents },
-        "Asaas webhook payment value mismatch — syncing with local amount"
+        "Asaas webhook payment underpaid — activation blocked"
       );
+      return reply.code(200).send({ received: true, ignored: true, reason: "value_below_expected" });
     }
 
     const asaasAmounts = resolveAsaasNetAmounts({
@@ -350,6 +351,7 @@ export async function registerAsaasRoutes(app: FastifyInstance) {
     try {
       const result = await applySubscriptionPaymentConfirmation(payment, {
         status: asaasPayment?.status ?? checkout?.status ?? payment.status,
+        amountInCents: shouldActivateMembership(status) ? amountInCents : null,
         asaasPaymentId: asaasPayment?.id ?? checkout?.id ?? payment.asaasPaymentId,
         paymentUrl: asaasPayment?.invoiceUrl ?? asaasPayment?.bankSlipUrl ?? checkout?.link ?? payment.paymentUrl,
         paidAt: shouldActivateMembership(status)

@@ -128,8 +128,7 @@ function resolveConversionLabel(kind: GoogleAdsConversionKind): string | null {
   const fallbackDefault = readConversionLabel("VITE_GOOGLE_ADS_CONVERSION_DEFAULT");
   if (fallbackDefault) return fallbackDefault;
 
-  if (kind !== "purchase" && byKind.purchase) return byKind.purchase;
-
+  // Sem fallback cruzado: signup/checkout nunca disparam o rótulo de compra.
   return null;
 }
 
@@ -149,39 +148,6 @@ export function buildGoogleAdsSendTo(kind: GoogleAdsConversionKind): string | nu
 
   const adsId = resolveGoogleAdsTagId();
   return formatGoogleAdsSendTo(adsId, resolveConversionLabel(kind));
-}
-
-function trackGoogleAdsKeyEvent(
-  kind: GoogleAdsConversionKind,
-  input?: {
-    valueCents?: number | null;
-    transactionId?: string | null;
-    planCode?: string | null;
-  }
-) {
-  const value = input?.valueCents != null ? input.valueCents / 100 : undefined;
-  const base = {
-    value,
-    currency: value != null ? "BRL" : undefined,
-    transaction_id: input?.transactionId ?? undefined,
-    plan_code: input?.planCode ?? undefined
-  };
-
-  if (kind === "purchase") {
-    gtagEvent("event", "purchase", {
-      ...base,
-      items: input?.planCode
-        ? [{ item_id: input.planCode, item_name: input.planCode, price: value }]
-        : undefined
-    });
-    return;
-  }
-  if (kind === "signup") {
-    gtagEvent("event", "sign_up", base);
-    gtagEvent("event", "generate_lead", base);
-    return;
-  }
-  gtagEvent("event", "begin_checkout", base);
 }
 
 function gtagLoaderScriptPresent(tagId: string) {
@@ -275,11 +241,8 @@ export function trackGoogleAdsPageView(pagePath: string, pageTitle?: string) {
   const ga4Id = readEnv("VITE_GA4_MEASUREMENT_ID");
   if (!ga4Id || !isConfiguredGa4Id(ga4Id)) return;
 
-  gtagEvent("config", ga4Id, {
-    page_path: pagePath,
-    page_title: pageTitle ?? document.title
-  });
   gtagEvent("event", "page_view", {
+    send_to: ga4Id,
     page_path: pagePath,
     page_title: pageTitle ?? document.title
   });
@@ -294,7 +257,8 @@ export function trackGoogleAdsConversion(
   }
 ) {
   const value = input?.valueCents != null ? input.valueCents / 100 : undefined;
-  trackGoogleAdsKeyEvent(kind, input);
+  // Eventos genéricos (sign_up/begin_checkout/purchase) são responsabilidade
+  // exclusiva de trackGa4FunnelEvent com send_to do GA4 — sem duplicar aqui.
 
   const sendTo = buildGoogleAdsSendTo(kind);
   if (!sendTo) {
@@ -341,6 +305,7 @@ export function trackGa4FunnelEvent(
 
   const value = input?.valueCents != null ? input.valueCents / 100 : undefined;
   const params: Record<string, unknown> = {
+    send_to: ga4Id,
     currency: value != null ? "BRL" : undefined,
     value,
     transaction_id: input?.transactionId ?? undefined,
@@ -358,4 +323,28 @@ export function trackGa4FunnelEvent(
   }
 
   gtagEvent("event", name, params);
+}
+
+export function trackGa4ViewItem(input: {
+  planCode: string;
+  planName?: string | null;
+  valueCents?: number | null;
+}) {
+  const ga4Id = readEnv("VITE_GA4_MEASUREMENT_ID");
+  if (!ga4Id || !isConfiguredGa4Id(ga4Id)) return;
+
+  const value = input.valueCents != null ? input.valueCents / 100 : undefined;
+  gtagEvent("event", "view_item", {
+    send_to: ga4Id,
+    currency: value != null ? "BRL" : undefined,
+    value,
+    plan_code: input.planCode,
+    items: [
+      {
+        item_id: input.planCode,
+        item_name: input.planName ?? input.planCode,
+        price: value
+      }
+    ]
+  });
 }

@@ -637,6 +637,11 @@
       };
 
       function onMsg(ev) {
+        // Só aceita comandos do app ATLLY (mesma origem) ou da bridge nativa
+        // quando a página está no topo (WebView). Embutido por terceiros: ignora.
+        const embedded = window.parent !== window;
+        if (embedded && ev && ev.origin && ev.origin !== window.location.origin) return;
+        if (embedded && ev && ev.source && ev.source !== window.parent) return;
         const data = ev && ev.data;
         if (!data) return;
         try {

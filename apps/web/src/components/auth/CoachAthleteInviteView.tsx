@@ -6,6 +6,7 @@ import { paths } from "../../auth/paths";
 import { fetchStudentPortalAccess } from "../../lib/student-portal-access";
 import { useAuthStore } from "../../stores/authStore";
 import { brand } from "../../lib/brand";
+import { trackCompleteRegistration } from "../../lib/analytics";
 
 type InvitePreview = {
   ok: true;
@@ -102,6 +103,7 @@ export function CoachAthleteInviteView() {
         acceptTerms: true,
         acceptPrivacy: true
       });
+      trackCompleteRegistration(undefined);
       const store = useAuthStore.getState();
       store.beginSignIn();
       let destination = store.establishSession(response);

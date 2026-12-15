@@ -33,11 +33,15 @@ export const heroTrustItems = [
   "Garantia de 7 dias"
 ] as const;
 
+/**
+ * Pilares do sistema (sem números de prova social: métricas só entram
+ * aqui quando forem reais, medidas e comprováveis).
+ */
 export const socialProofMetrics = [
-  { icon: Users, value: "+10.000", label: "Atletas na plataforma*", footnote: true },
-  { icon: Activity, value: "+500.000", label: "Atividades realizadas*", footnote: true },
-  { icon: Trophy, value: "4,9/5", label: "Avaliação da comunidade*", footnote: true },
-  { icon: Timer, value: "24/7", label: "Sua evolução registrada", footnote: false }
+  { icon: Users, value: "Comunidade", label: "Atletas, clubes e desafios integrados" },
+  { icon: Activity, value: "Multimodal", label: "Treino, corrida, caminhada e ciclismo" },
+  { icon: Trophy, value: "Evolução", label: "Cargas, ritmo e progresso visíveis" },
+  { icon: Timer, value: "24/7", label: "Sua evolução registrada" }
 ] as const;
 
 export const withoutSystemItems = [
@@ -179,7 +183,7 @@ export const professionalRoles = [
   { title: "Personal trainers", text: "Gerenciam alunos, sessões e evolução." },
   {
     title: "Nutricionistas",
-    text: "Podem integrar acompanhamento nutricional à jornada do atleta.*"
+    text: "Podem integrar acompanhamento nutricional à jornada do atleta."
   },
   {
     title: "Academias · Boxes · Studios",
@@ -215,20 +219,11 @@ export const audienceSegments: Array<{ title: string; text: string; featured?: b
   }
 ];
 
-export const testimonials = [
-  {
-    quote:
-      "Eu sempre começava a academia e parava porque ficava perdido. Agora abro o aplicativo e sei exatamente qual é o próximo treino.",
-    name: "Lucas M.",
-    meta: "28 anos"
-  },
-  {
-    quote:
-      "Registrar minhas cargas mudou completamente minha percepção de evolução. Hoje consigo comparar meu desempenho em vez de simplesmente achar que estou melhorando.",
-    name: "Juliana R.",
-    meta: "34 anos"
-  }
-] as const;
+/**
+ * Depoimentos só podem ser publicados quando forem autênticos e
+ * autorizados por escrito. Sem essa fonte, a landing usa a seção
+ * "Constância na prática" (cenários de uso, sem pessoas fictícias).
+ */
 
 /** Matriz comparativa alinhada à ordem Start → Pro → Atlly Coach (sortOrder no admin). */
 export const planComparisonMatrix = [

@@ -556,7 +556,7 @@ export function StudentActivitySection({
   }
 
   function postToMap(msg: Record<string, unknown>) {
-    iframeRef.current?.contentWindow?.postMessage(msg, "*");
+    iframeRef.current?.contentWindow?.postMessage(msg, window.location.origin);
   }
 
   function pushChromeInset() {

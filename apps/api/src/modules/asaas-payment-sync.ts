@@ -52,16 +52,30 @@ export async function applySubscriptionPaymentConfirmation(
 ): Promise<SubscriptionPaymentSyncResult> {
   const nextStatus = asaasStatusToPaymentStatus(input.status);
   const wasConfirmed = payment.status === "CONFIRMED";
+
+  // Anti-replay/regressão: um evento antigo (PENDING/OVERDUE) nunca desfaz
+  // um pagamento já confirmado. REFUNDED/CANCELED continuam permitidos.
+  if (wasConfirmed && (nextStatus === "PENDING" || nextStatus === "OVERDUE")) {
+    return {
+      payment,
+      membership: payment.membership,
+      activated: false,
+      syncedFromAsaas: false
+    };
+  }
+
   const shouldActivate = shouldActivateMembership(nextStatus);
   const membershipNeedsActivation = payment.membership.status !== "ACTIVE";
   const shouldExtendMembership = shouldActivate && (!wasConfirmed || membershipNeedsActivation);
 
+  // Subpagamento nunca ativa: valor recebido menor que o esperado bloqueia.
+  // Valor maior é tolerado (juros/multa de boleto vencido no Asaas).
   if (
     shouldExtendMembership &&
     input.amountInCents != null &&
-    input.amountInCents !== payment.amountInCents
+    input.amountInCents < payment.amountInCents
   ) {
-    throw new Error("Payment value mismatch");
+    throw new Error("Payment value below expected amount");
   }
 
   const updatedPayment = await prisma.payment.update({
@@ -235,8 +249,8 @@ export async function syncSubscriptionPaymentFromAsaas(
           confirmedDate: remote.confirmedDate
         })
       : undefined,
-    // Confia no status consultado diretamente no Asaas (evita falso negativo no polling).
-    amountInCents: null,
+    // Status e valor consultados diretamente no Asaas (server-to-server).
+    amountInCents: shouldActivateMembership(remoteStatus) ? asaasAmounts.grossCents : null,
     ...(shouldActivateMembership(remoteStatus)
       ? {
           netAmountInCents: asaasAmounts.netCents,

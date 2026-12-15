@@ -6,6 +6,8 @@ interface ImportMetaEnv {
   readonly VITE_GOOGLE_MAPS_API_KEY?: string;
   readonly VITE_GOOGLE_MAPS_MAP_ID?: string;
   readonly VITE_GTM_ID?: string;
+  /** Meta Pixel / dataset ID (numérico). Vazio ou inválido = Pixel desativado. */
+  readonly VITE_META_PIXEL_ID?: string;
   readonly VITE_GA4_MEASUREMENT_ID?: string;
   /** Conta Google Ads (ex.: 244-230-6941) — metadado para dataLayer / ferramentas. */
   readonly VITE_GOOGLE_ADS_CUSTOMER_ID?: string;
