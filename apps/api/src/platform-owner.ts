@@ -17,9 +17,14 @@ export async function isPlatformOwnerUserId(userId: string): Promise<boolean> {
 
 export async function assertPlatformOwnerMutableByAdmin(
   userId: string,
-  changes: { role?: string; status?: string; email?: string }
+  changes: { role?: string; status?: string; email?: string; password?: boolean },
+  actorId?: string
 ): Promise<void> {
   if (!(await isPlatformOwnerUserId(userId))) return;
+
+  if (changes.password && actorId !== userId) {
+    throw platformOwnerError("Somente o próprio proprietário pode alterar a senha da conta do proprietário.");
+  }
 
   if (changes.role !== undefined && changes.role !== "ADMIN") {
     throw platformOwnerError("O proprietário da plataforma não pode ter o perfil alterado.");
@@ -53,6 +58,14 @@ export async function ensurePlatformOwnerAccount(log?: FastifyBaseLogger): Promi
   const ownerByEmail = await prisma.user.findUnique({ where: { email: ownerEmail } });
 
   if (ownerByEmail) {
+    const alreadyOperator = await isPlatformOwnerUserId(ownerByEmail.id);
+    const emailVerifiedByGoogle = ownerByEmail.provider === "GOOGLE" && Boolean(ownerByEmail.googleId);
+    if (!alreadyOperator && !emailVerifiedByGoogle) {
+      log?.warn(
+        { email: ownerEmail },
+        "platform owner bootstrap skipped: account email is not verified via Google and no operator exists yet"
+      );
+    } else {
     await prisma.user.update({
       where: { id: ownerByEmail.id },
       data: {
@@ -67,6 +80,7 @@ export async function ensurePlatformOwnerAccount(log?: FastifyBaseLogger): Promi
       update: {}
     });
     log?.info({ email: ownerEmail }, "platform owner account ensured");
+    }
   } else {
     log?.warn({ email: ownerEmail }, "platform owner email has no user yet");
   }

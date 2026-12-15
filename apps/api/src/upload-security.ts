@@ -306,25 +306,34 @@ export function resolveUploadExtension(
   const magicExtension = detectExtensionFromBytes(buffer);
 
   if (group === "audio") {
-    const candidates = [magicExtension, nameExtension, mimeExtension].filter(Boolean) as string[];
-    for (const candidate of candidates) {
-      const normalized = normalizeStoredAudioExtension(candidate);
-      if (extensionMatchesGroup(normalized, "audio") || extensionMatchesGroup(candidate, "audio")) {
-        return normalizeStoredAudioExtension(
-          extensionMatchesGroup(normalized, "audio") ? normalized : candidate
-        );
-      }
+    // Áudio exige assinatura conhecida (ID3/frame sync, OggS, fLaC, RIFF,
+    // ftyp M4A). MIME/extensão declarados não bastam.
+    if (magicExtension) {
+      const normalized = normalizeStoredAudioExtension(magicExtension);
+      if (extensionMatchesGroup(normalized, "audio")) return normalized;
+      if (extensionMatchesGroup(magicExtension, "audio")) return magicExtension;
     }
-
-    if ((declaredMimetype ?? "").toLowerCase().startsWith("audio/")) {
-      return "mp3";
-    }
-
     return null;
   }
 
   if (magicExtension && extensionMatchesGroup(magicExtension, group)) {
     return magicExtension;
+  }
+
+  if (group === "images") {
+    // Imagens exigem magic bytes (PNG/JPEG/GIF/WebP); nada de confiar no nome.
+    return null;
+  }
+
+  if (group === "materials") {
+    // Documentos com assinatura (PDF/OLE/ZIP) já foram resolvidos acima.
+    // CSV é texto: aceita apenas sem bytes NUL no início.
+    const looksTextual = !buffer.subarray(0, Math.min(buffer.length, 512)).includes(0);
+    if (looksTextual && (nameExtension === "csv" || mimeExtension === "csv")) {
+      return "csv";
+    }
+    if (magicExtension) return null;
+    return null;
   }
 
   if (nameExtension && !FORBIDDEN_EXTENSIONS.has(nameExtension) && extensionMatchesGroup(nameExtension, group)) {
@@ -344,6 +353,8 @@ export function resolveUploadExtension(
   return null;
 }
 
+const INVALID_UPLOAD = Symbol("invalid-upload");
+
 export async function saveValidatedUpload(
   fileStream: Readable,
   destinationPath: string,
@@ -353,6 +364,7 @@ export async function saveValidatedUpload(
 ): Promise<string | null> {
   const signatureBuffer = Buffer.alloc(SIGNATURE_BUFFER_SIZE);
   let signatureBytes = 0;
+  let signatureChecked = false;
 
   const output = createWriteStream(destinationPath);
 
@@ -368,6 +380,21 @@ export async function saveValidatedUpload(
         const copyLength = Math.min(buffer.length, SIGNATURE_BUFFER_SIZE - signatureBytes);
         buffer.copy(signatureBuffer, signatureBytes, 0, copyLength);
         signatureBytes += copyLength;
+      }
+
+      // Aborta cedo quando a assinatura já prova que o tipo é inválido
+      // (evita gravar centenas de MB antes de rejeitar).
+      if (!signatureChecked && signatureBytes >= SIGNATURE_BUFFER_SIZE) {
+        signatureChecked = true;
+        const preliminary = resolveUploadExtension(
+          signatureBuffer.subarray(0, signatureBytes),
+          filename,
+          group,
+          declaredMimetype
+        );
+        if (!preliminary && (group === "images" || group === "audio")) {
+          throw INVALID_UPLOAD;
+        }
       }
 
       if (!output.write(buffer)) {
@@ -386,6 +413,7 @@ export async function saveValidatedUpload(
   } catch (error) {
     output.destroy();
     await rm(destinationPath, { force: true });
+    if (error === INVALID_UPLOAD) return null;
     throw error;
   }
 

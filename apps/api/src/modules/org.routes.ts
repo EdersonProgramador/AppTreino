@@ -811,30 +811,66 @@ export async function registerOrgRoutes(app: FastifyInstance) {
   app.get("/org/users", async (request) => {
     const user = await requireAuth(app, request);
     const ctx = await loadOrgAuthContext(user);
-    denyUnlessAllowed(authorize({ ctx, permission: "athletes.view" }));
 
     const query = z
       .object({
-        q: z.string().trim().min(1).max(120),
+        q: z.string().trim().min(2).max(120),
+        organizationId: z.string().min(1),
         limit: z.coerce.number().int().min(1).max(30).default(15)
       })
       .parse(request.query);
 
+    denyUnlessAllowed(
+      authorize({ ctx, permission: "athletes.view", organizationId: query.organizationId })
+    );
+
+    const escapeLike = (value: string) => value.replace(/[\\%_]/g, (char) => `\\${char}`);
+    const normalized = query.q.toLowerCase();
+    const digits = query.q.replace(/\D/g, "");
+    const isExactContact = normalized.includes("@") || digits.length >= 8;
+
+    // Busca por substring só dentro da organização; contato exato (e-mail ou
+    // telefone completo) permite localizar um aluno para vincular sem
+    // enumerar a base inteira.
     const users = await prisma.user.findMany({
       where: {
         role: "USER",
         status: "ACTIVE",
-        OR: [
-          { email: { contains: query.q, mode: "insensitive" } },
-          { name: { contains: query.q, mode: "insensitive" } }
-        ]
+        ...(isExactContact
+          ? {
+              OR: [
+                { email: { equals: normalized, mode: "insensitive" as const } },
+                ...(digits.length >= 8 ? [{ phone: { contains: digits } }] : [])
+              ]
+            }
+          : {
+              athleteLinks: {
+                some: { organizationId: query.organizationId, status: "ACTIVE", deletedAt: null }
+              },
+              OR: [
+                { email: { contains: escapeLike(query.q), mode: "insensitive" as const } },
+                { name: { contains: escapeLike(query.q), mode: "insensitive" as const } }
+              ]
+            })
       },
       select: { id: true, name: true, email: true, profile: { select: { avatarUrl: true } } },
       orderBy: { name: "asc" },
       take: query.limit
     });
 
-    return { users };
+    const maskEmail = (email: string | null) => {
+      if (!email) return null;
+      const [local, domain] = email.split("@");
+      if (!domain) return "***";
+      return `${local.slice(0, 2)}***@${domain}`;
+    };
+
+    return {
+      users: users.map((row) => ({
+        ...row,
+        email: isExactContact ? row.email : maskEmail(row.email)
+      }))
+    };
   });
 
   app.get("/org/audit-logs", async (request) => {

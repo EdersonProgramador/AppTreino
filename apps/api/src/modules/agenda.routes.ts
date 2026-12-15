@@ -2,6 +2,7 @@ import type { FastifyInstance } from "fastify";
 import { z } from "zod";
 import { requireAuth } from "../auth.js";
 import { prisma } from "../prisma.js";
+import { validActiveMembershipWhere } from "./membership.utils.js";
 import { authorize } from "./org-auth/authorize.js";
 import { loadOrgAuthContext, writeAuditLog } from "./org-auth/context.js";
 
@@ -77,6 +78,39 @@ const agendaSlotBodySchema = z.object({
   modalityId: z.string().optional()
 });
 
+/**
+ * Organizações cujos horários o aluno pode ver/reservar: vínculo de atleta
+ * ativo ou equipe da organização. Organizações que ainda não usam vínculos
+ * (nenhum vínculo ativo) ficam visíveis para assinantes com matrícula
+ * vigente — preserva turmas operadas pela plataforma sem abrir academias
+ * que já usam o sistema de vínculos.
+ */
+async function accessibleAgendaOrgIds(userId: string): Promise<string[]> {
+  const [links, staff, activeMembership] = await Promise.all([
+    prisma.athleteOrganizationLink.findMany({
+      where: { athleteId: userId, status: "ACTIVE", deletedAt: null },
+      select: { organizationId: true }
+    }),
+    prisma.organizationMember.findMany({
+      where: { userId, status: "ACTIVE" },
+      select: { organizationId: true }
+    }),
+    prisma.membership.findFirst({
+      where: { userId, ...validActiveMembershipWhere() },
+      select: { id: true }
+    })
+  ]);
+  const orgIds = new Set([...links.map((l) => l.organizationId), ...staff.map((m) => m.organizationId)]);
+  if (activeMembership) {
+    const openOrgs = await prisma.organization.findMany({
+      where: { status: "ACTIVE", deletedAt: null, athleteLinks: { none: { status: "ACTIVE", deletedAt: null } } },
+      select: { id: true }
+    });
+    for (const org of openOrgs) orgIds.add(org.id);
+  }
+  return [...orgIds];
+}
+
 export async function registerAgendaRoutes(app: FastifyInstance) {
   app.get("/user/agenda/slots", async (request) => {
     const user = await requireAuth(app, request);
@@ -89,24 +123,16 @@ export async function registerAgendaRoutes(app: FastifyInstance) {
 
     const { start, end } = dayBoundsUtc(date);
 
-    const links = await prisma.athleteOrganizationLink.findMany({
-      where: { athleteId: user.id, status: "ACTIVE", deletedAt: null },
-      select: { organizationId: true }
-    });
-    const orgIds = links.map((l) => l.organizationId);
+    const accessibleOrgIds = await accessibleAgendaOrgIds(user.id);
     const orgFilter =
-      organizationId && orgIds.includes(organizationId)
-        ? [organizationId]
-        : orgIds.length
-          ? orgIds
-          : undefined;
+      organizationId && accessibleOrgIds.includes(organizationId) ? [organizationId] : accessibleOrgIds;
 
     const slots = await prisma.agendaSlot.findMany({
       where: {
         deletedAt: null,
         status: "SCHEDULED",
         startsAt: { gte: start, lte: end },
-        ...(orgFilter ? { organizationId: { in: orgFilter } } : {})
+        organizationId: { in: orgFilter }
       },
       include: slotInclude,
       orderBy: { startsAt: "asc" }
@@ -155,15 +181,24 @@ export async function registerAgendaRoutes(app: FastifyInstance) {
       return reply.code(400).send({ message: "Este agendamento já encerrou." });
     }
 
-    const confirmedCount = slot.bookings.length;
-    if (confirmedCount >= slot.capacity) {
-      return reply.code(409).send({ message: "Capacidade esgotada para este horário." });
+    const accessibleOrgIds = await accessibleAgendaOrgIds(user.id);
+    if (!accessibleOrgIds.includes(slot.organizationId)) {
+      return reply.code(404).send({ message: "Horário não encontrado." });
     }
 
-    const booking = await prisma.agendaBooking.upsert({
-      where: { slotId_userId: { slotId: slot.id, userId: user.id } },
-      create: { slotId: slot.id, userId: user.id, status: "CONFIRMED" },
-      update: { status: "CONFIRMED" }
+    const booking = await prisma.$transaction(async (tx) => {
+      await tx.$queryRaw`SELECT id FROM agenda_slots WHERE id = ${slot.id} FOR UPDATE`;
+      const confirmedCount = await tx.agendaBooking.count({
+        where: { slotId: slot.id, status: "CONFIRMED", userId: { not: user.id } }
+      });
+      if (confirmedCount >= slot.capacity) {
+        throw Object.assign(new Error("Capacidade esgotada para este horário."), { statusCode: 409 });
+      }
+      return tx.agendaBooking.upsert({
+        where: { slotId_userId: { slotId: slot.id, userId: user.id } },
+        create: { slotId: slot.id, userId: user.id, status: "CONFIRMED" },
+        update: { status: "CONFIRMED" }
+      });
     });
 
     return reply.code(201).send({

@@ -8,7 +8,7 @@ import {
   parsePurchaseExternalReference,
   resolveAsaasNetAmounts
 } from "./asaas.client.js";
-import { applySubscriptionPaymentConfirmation } from "./asaas-payment-sync.js";
+import { applySubscriptionPaymentConfirmation, syncSubscriptionPaymentFromAsaas } from "./asaas-payment-sync.js";
 import { notifyOrderStatusChange } from "../email-notifications.js";
 import {
   applyOrderStatusSideEffects,
@@ -135,12 +135,17 @@ export async function registerAsaasRoutes(app: FastifyInstance) {
 
   app.get("/asaas-callback-redirect", async (request, reply) => {
     const webOrigin = env.WEB_ORIGIN.split(",")[0]?.trim() ?? env.WEB_ORIGIN;
-    const query = new URLSearchParams(request.query as Record<string, string>).toString();
-    const redirectUrl = `${webOrigin}/?${query ? `${query}&` : ""}asaas_callback=1`;
-    return reply.redirect(redirectUrl);
+    const incoming = new URLSearchParams(request.query as Record<string, string>);
+    const safe = new URLSearchParams();
+    for (const key of ["plan", "coupon", "step", "section"]) {
+      const value = incoming.get(key);
+      if (value) safe.set(key, value.slice(0, 64));
+    }
+    safe.set("asaas_callback", "1");
+    return reply.redirect(`${webOrigin}/?${safe.toString()}`);
   });
 
-  app.post("/webhooks/asaas", async (request, reply) => {
+  app.post("/webhooks/asaas", { config: { rateLimit: { max: 600, timeWindow: "1 minute" } } }, async (request, reply) => {
     const webhookToken = request.headers["asaas-access-token"];
 
     if (!env.ASAAS_WEBHOOK_TOKEN) {

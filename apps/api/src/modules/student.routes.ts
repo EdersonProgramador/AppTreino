@@ -274,7 +274,7 @@ async function getEnrollmentStatus(userId: string) {
   const [user, activeMembership] = await Promise.all([
     prisma.user.findUnique({
       where: { id: userId },
-      select: { enrollmentStatus: true }
+      select: { enrollmentStatus: true, studentAccessProfile: true }
     }),
     prisma.membership.findFirst({
       where: {
@@ -285,7 +285,14 @@ async function getEnrollmentStatus(userId: string) {
     })
   ]);
 
-  return activeMembership || user?.enrollmentStatus === "ACTIVE" ? "ACTIVE" : user?.enrollmentStatus ?? "PENDING";
+  if (activeMembership) return "ACTIVE";
+  // Alunos de assinatura (PLATFORM_FULL) dependem da vigência da membership;
+  // o fallback por enrollmentStatus vale só para vínculo de coach, que não
+  // tem ciclo de cobrança na plataforma.
+  if (user?.studentAccessProfile === "COACH_MANAGED" && user.enrollmentStatus === "ACTIVE") {
+    return "ACTIVE";
+  }
+  return user?.enrollmentStatus === "ACTIVE" ? "PENDING" : user?.enrollmentStatus ?? "PENDING";
 }
 
 async function getCurrentStudentMembership(userId: string) {

@@ -209,7 +209,7 @@ export function CoachAthleteInviteView() {
             required
             minLength={6}
             autoComplete="new-password"
-            placeholder="Mínimo 6 caracteres"
+            placeholder="Mínimo 8 caracteres"
           />
         </label>
 

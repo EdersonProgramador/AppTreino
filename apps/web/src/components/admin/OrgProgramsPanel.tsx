@@ -142,7 +142,7 @@ export function OrgProgramsPanel({ token, organizationId, units, busy, onBusy, o
     if (assignQuery.trim().length < 2) return;
     try {
       const data = await apiGet<{ users: OrgUser[] }>(
-        `/org/users?q=${encodeURIComponent(assignQuery.trim())}`,
+        `/org/users?q=${encodeURIComponent(assignQuery.trim())}&organizationId=${encodeURIComponent(organizationId)}`,
         token
       );
       setAssignResults(data.users);

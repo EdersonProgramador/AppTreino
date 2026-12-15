@@ -240,7 +240,7 @@ export function WorkoutOnboarding({
                   {...register("password")}
                   className="ui-input"
                   type="password"
-                  placeholder="Mínimo 6 caracteres"
+                  placeholder="Mínimo 8 caracteres"
                   autoComplete="new-password"
                 />
                 {errors.password && <span className="text-xs font-bold text-[#ff8f7a]">{errors.password.message}</span>}

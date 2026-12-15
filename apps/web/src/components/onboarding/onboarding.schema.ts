@@ -48,7 +48,7 @@ const onboardingObjectSchema = z.object({
   email: z.string().trim().email("E-mail inválido").optional().or(z.literal("")),
   phone: z.string().trim().min(8, "Telefone inválido").optional().or(z.literal("")),
   document: z.string().trim().optional().or(z.literal("")),
-  password: z.string().min(6, "Mínimo de 6 caracteres").optional().or(z.literal("")),
+  password: z.string().min(8, "Mínimo de 8 caracteres").optional().or(z.literal("")),
   gender: z.enum(["MALE", "FEMALE"], {
     required_error: "Selecione o sexo",
     invalid_type_error: "Selecione o sexo"
@@ -85,10 +85,10 @@ export const registerOnboardingSchema = onboardingObjectSchema
   })
   .superRefine(addEmailOrPhoneIssue)
   .superRefine((data, ctx) => {
-    if (!data.password || data.password.length < 6) {
+    if (!data.password || data.password.length < 8) {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
-        message: "Mínimo de 6 caracteres",
+        message: "Mínimo de 8 caracteres",
         path: ["password"]
       });
     }

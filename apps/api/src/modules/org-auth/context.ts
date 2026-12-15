@@ -17,10 +17,11 @@ export async function loadOrgAuthContext(user: AuthTokenPayload): Promise<OrgAut
     })
   ]);
 
+  const inPreview = Boolean(user.previewMode);
   return {
     userId: user.id,
-    isPlatformOperator: Boolean(platformOperator),
-    isPlatformAdmin: user.role === "ADMIN",
+    isPlatformOperator: !inPreview && Boolean(platformOperator),
+    isPlatformAdmin: !inPreview && user.role === "ADMIN",
     memberships: memberships.map(
       (member): OrgMembershipRecord => ({
         organizationId: member.organizationId,

@@ -61,6 +61,35 @@ export function registerSocialSockets(app: FastifyInstance, httpServer: HttpServ
     const userId = String(socket.data.userId);
     socket.join(`user:${userId}`);
 
+    // Token bucket simples por socket para eventos que gravam no banco.
+    const buckets = new Map<string, { tokens: number; updatedAt: number }>();
+    const allowEvent = (key: string, capacity: number, refillPerSecond: number) => {
+      const now = Date.now();
+      const bucket = buckets.get(key) ?? { tokens: capacity, updatedAt: now };
+      bucket.tokens = Math.min(capacity, bucket.tokens + ((now - bucket.updatedAt) / 1000) * refillPerSecond);
+      bucket.updatedAt = now;
+      if (bucket.tokens < 1) {
+        buckets.set(key, bucket);
+        return false;
+      }
+      bucket.tokens -= 1;
+      buckets.set(key, bucket);
+      return true;
+    };
+
+    const isBlockedWith = async (otherId: string) => {
+      const block = await prisma.socialBlock.findFirst({
+        where: {
+          OR: [
+            { blockerId: userId, blockedId: otherId },
+            { blockerId: otherId, blockedId: userId }
+          ]
+        },
+        select: { id: true }
+      });
+      return Boolean(block);
+    };
+
     socket.on("presence:hello", (callback?: (payload: { online: Record<string, string> }) => void) => {
       onlineBySocket.set(socket.id, userId);
       socket.broadcast.emit("presence:join", { socketId: socket.id, userId });
@@ -69,7 +98,7 @@ export function registerSocialSockets(app: FastifyInstance, httpServer: HttpServ
 
     socket.on("chat:global", async (content: string, callback?: (ok: boolean) => void) => {
       const text = String(content || "").trim().slice(0, 1000);
-      if (!text) {
+      if (!text || !allowEvent("chat:global", 10, 0.5)) {
         callback?.(false);
         return;
       }
@@ -89,8 +118,10 @@ export function registerSocialSockets(app: FastifyInstance, httpServer: HttpServ
       callback?.(true);
     });
 
-    socket.on("dm:typing", (toUserId: string) => {
+    socket.on("dm:typing", async (toUserId: string) => {
       if (!toUserId || toUserId === userId) return;
+      if (!allowEvent("dm:typing", 20, 2)) return;
+      if (await isBlockedWith(String(toUserId))) return;
       io?.to(`user:${toUserId}`).emit("dm:typing", { fromUserId: userId });
     });
 
@@ -103,6 +134,26 @@ export function registerSocialSockets(app: FastifyInstance, httpServer: HttpServ
         if (!live || live.status !== "live") {
           callback?.({ ok: false });
           return;
+        }
+        if (live.hostId !== userId) {
+          if (await isBlockedWith(live.hostId)) {
+            callback?.({ ok: false });
+            return;
+          }
+          const host = await prisma.user.findUnique({
+            where: { id: live.hostId },
+            select: { profile: { select: { isPrivate: true } } }
+          });
+          if (host?.profile?.isPrivate) {
+            const follow = await prisma.socialFollow.findUnique({
+              where: { followerId_followingId: { followerId: userId, followingId: live.hostId } },
+              select: { id: true }
+            });
+            if (!follow) {
+              callback?.({ ok: false });
+              return;
+            }
+          }
         }
         socket.join(`live:${live.id}`);
         socket.data.liveId = live.id;
@@ -129,13 +180,18 @@ export function registerSocialSockets(app: FastifyInstance, httpServer: HttpServ
       const liveId = String(payload?.liveId || socket.data.liveId || "");
       const to = String(payload?.to || "");
       if (!liveId || !to || !payload?.data) return;
+      if (!allowEvent("live:signal", 120, 30)) return;
+      // Remetente e destinatário precisam estar na mesma sala da live.
+      const room = io?.sockets.adapter.rooms.get(`live:${liveId}`);
+      if (!room?.has(socket.id) || !room.has(to)) return;
       io?.to(to).emit("live:signal", { from: socket.id, userId, data: payload.data });
     });
 
     socket.on("live:chat", async (payload: { liveId?: string; content?: string }) => {
       const liveId = String(payload?.liveId || socket.data.liveId || "");
       const content = String(payload?.content || "").trim().slice(0, 280);
-      if (!liveId || !content) return;
+      if (!liveId || !content || !allowEvent("live:chat", 20, 1)) return;
+      if (!io?.sockets.adapter.rooms.get(`live:${liveId}`)?.has(socket.id)) return;
       const live = await prisma.socialLiveSession.findUnique({ where: { id: liveId }, select: { status: true } });
       if (!live || live.status !== "live") return;
       const user = await prisma.user.findUnique({ where: { id: userId }, select: { name: true } });

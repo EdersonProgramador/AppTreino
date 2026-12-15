@@ -37,8 +37,31 @@ import { registerAgendaRoutes } from "./modules/agenda.routes.js";
 import { registerAppleIapRoutes } from "./modules/apple-iap.routes.js";
 import type { Server as HttpServer } from "node:http";
 
+function sanitizeLogUrl(url: string) {
+  try {
+    const parsed = new URL(url, "http://localhost");
+    for (const key of ["reset", "token", "invite_token", "password", "code"]) {
+      if (parsed.searchParams.has(key)) parsed.searchParams.set(key, "[redacted]");
+    }
+    return `${parsed.pathname}${parsed.search}`;
+  } catch {
+    return url.split("?")[0];
+  }
+}
+
 const app = Fastify({
-  logger: true,
+  logger: {
+    serializers: {
+      req(request) {
+        return {
+          method: request.method,
+          url: sanitizeLogUrl(request.url),
+          hostname: request.hostname,
+          remoteAddress: request.ip
+        };
+      }
+    }
+  },
   // Render fica na frente (1 hop). Confiar só no primeiro proxy evita
   // spoofing de X-Forwarded-For por clientes diretos.
   trustProxy: 1,
@@ -152,9 +175,20 @@ await app.register(cors, {
   credentials: true
 });
 
+function rateLimitKey(request: { ip: string }) {
+  const ip = request.ip ?? "unknown";
+  // IPv6: agrupa por /64 para impedir rotação de endereços do mesmo cliente.
+  if (ip.includes(":")) {
+    const parts = ip.split(":");
+    return `v6:${parts.slice(0, 4).join(":")}`;
+  }
+  return ip;
+}
+
 await app.register(rateLimit, {
   max: 300,
   timeWindow: "1 minute",
+  keyGenerator: rateLimitKey,
   // Video players issue many Range GETs; never count public media against the API budget.
   allowList: (request) => {
     const path = String(request.url || "").split("?")[0] || "";
@@ -196,6 +230,27 @@ await app.register(multipart, {
 
 // Headers de segurança para respostas da API (JSON não deve ser embutido
 // nem farejado; respostas de autenticação nunca são cacheáveis).
+const PREVIEW_MUTATION_ALLOWLIST = new Set(["/auth/admin-preview/exit", "/auth/logout"]);
+
+app.addHook("preHandler", async (request, reply) => {
+  if (request.method === "GET" || request.method === "HEAD" || request.method === "OPTIONS") return;
+  const pathname = request.url.split("?")[0];
+  if (PREVIEW_MUTATION_ALLOWLIST.has(pathname)) return;
+  if (!request.headers.authorization) return;
+  try {
+    await request.jwtVerify();
+    const payload = request.user as { previewMode?: boolean };
+    if (payload.previewMode) {
+      return reply.code(403).send({
+        error: "Modo de visualização do aluno é somente leitura. Saia da visualização para alterar dados.",
+        code: "PREVIEW_READ_ONLY"
+      });
+    }
+  } catch {
+    // Token inválido é tratado pelas rotas (requireAuth).
+  }
+});
+
 app.addHook("onSend", async (request, reply, payload) => {
   reply.header("X-Content-Type-Options", "nosniff");
   reply.header("X-Frame-Options", "DENY");
@@ -203,6 +258,9 @@ app.addHook("onSend", async (request, reply, payload) => {
   const contentType = String(reply.getHeader("content-type") ?? "");
   if (contentType.includes("application/json")) {
     reply.header("Content-Security-Policy", "default-src 'none'; frame-ancestors 'none'");
+  }
+  if (contentType.includes("text/html")) {
+    reply.header("Content-Security-Policy", "default-src 'none'; sandbox");
   }
   const path = requestPathnameOf(request.url);
   if (path.startsWith("/auth/") || path === "/me") {

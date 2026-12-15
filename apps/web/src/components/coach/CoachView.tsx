@@ -584,9 +584,9 @@ export function CoachView({ token, userName, onLogout }: Props) {
                     <input
                       className="admin-input"
                       type="password"
-                      minLength={6}
+                      minLength={8}
                       autoComplete="new-password"
-                      placeholder="Mínimo 6 caracteres"
+                      placeholder="Mínimo 8 caracteres"
                       value={regPassword}
                       onChange={(e) => setRegPassword(e.target.value)}
                     />
@@ -599,7 +599,7 @@ export function CoachView({ token, userName, onLogout }: Props) {
                       regName.trim().length < 2 ||
                       !regGender ||
                       !regUnitId ||
-                      regPassword.trim().length < 6 ||
+                      regPassword.trim().length < 8 ||
                       (!regEmail.trim() && !regPhone.trim())
                     }
                     onClick={() =>

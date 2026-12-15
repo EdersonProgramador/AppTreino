@@ -47,7 +47,7 @@ const checkoutRegisterSchema = z
       .trim()
       .min(11, "Informe um CPF valido.")
       .refine((value) => isValidCpf(value), "Informe um CPF valido."),
-    password: z.string().min(6, "A senha deve ter pelo menos 6 caracteres."),
+    password: z.string().min(8, "A senha deve ter pelo menos 8 caracteres."),
     gender: z.enum(["MALE", "FEMALE"], {
       required_error: "Selecione o sexo para continuar."
     }),

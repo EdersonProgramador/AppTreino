@@ -72,7 +72,8 @@ const uploadSchema = z.object({
   group: z.enum(uploadGroups).default("materials")
 });
 const mirrorUploadSchema = z.object({
-  path: z.string().min(3).max(500)
+  path: z.string().min(3).max(500),
+  overwrite: z.enum(["0", "1"]).optional()
 });
 
 function assertMirrorUploadPath(input: string) {
@@ -92,7 +93,7 @@ function assertMirrorUploadPath(input: string) {
 const userSchema = z.object({
   name: z.string().min(2),
   email: z.string().email(),
-  password: z.string().min(6).optional(),
+  password: z.string().min(8).optional(),
   role: z.enum(["ADMIN", "USER"]).default("USER"),
   status: z.enum(["ACTIVE", "INACTIVE"]).default("ACTIVE"),
   phone: z.string().optional(),
@@ -108,7 +109,7 @@ const userSchema = z.object({
 
 const updateUserSchema = userSchema.partial().extend({
   email: z.string().email().optional(),
-  password: z.string().min(6).optional().or(z.literal(""))
+  password: z.string().min(8).optional().or(z.literal(""))
 });
 
 const workoutSchema = z.object({
@@ -1130,7 +1131,7 @@ export async function registerAdminRoutes(app: FastifyInstance) {
     gender: z.enum(["MALE", "FEMALE"]).optional().or(z.literal("")),
     city: z.string().optional().or(z.literal("")),
     state: z.string().optional().or(z.literal("")),
-    password: z.string().min(6).optional().or(z.literal("")),
+    password: z.string().min(8).optional().or(z.literal("")),
     avatarUrl: z.string().optional().or(z.literal(""))
   });
 
@@ -1356,7 +1357,7 @@ export async function registerAdminRoutes(app: FastifyInstance) {
     { config: { rateLimit: { max: 120, timeWindow: "1 minute" } } },
     async (request, reply) => {
       requireDatabase();
-      const { path: relativePath } = mirrorUploadSchema.parse(request.query);
+      const { path: relativePath, overwrite } = mirrorUploadSchema.parse(request.query);
       const safePath = assertMirrorUploadPath(relativePath);
       const file = await request.file();
 
@@ -1367,9 +1368,27 @@ export async function registerAdminRoutes(app: FastifyInstance) {
       const destination = resolve(uploadsDir, safePath);
       mkdirSync(dirname(destination), { recursive: true });
 
-      const { pipeline } = await import("node:stream/promises");
-      const { createWriteStream } = await import("node:fs");
-      await pipeline(file.file, createWriteStream(destination));
+      const { existsSync } = await import("node:fs");
+      if (existsSync(destination) && overwrite !== "1") {
+        throw httpError(409, "Arquivo já existe. Use overwrite=1 para substituir.");
+      }
+
+      const group = safePath.split("/")[0] as (typeof uploadGroups)[number];
+      const expectedExtension = safePath.split(".").pop()?.toLowerCase() ?? "";
+      const tempPath = `${destination}.uploading-${Date.now()}`;
+      const extension = await saveValidatedUpload(file.file, tempPath, group, file.mimetype, file.filename);
+      const videoFamilyMatch =
+        group === "lessons" &&
+        extension !== null &&
+        isVideoUploadExtension(extension) &&
+        isVideoUploadExtension(expectedExtension);
+      if (!extension || (extension !== expectedExtension && !videoFamilyMatch)) {
+        const { rm } = await import("node:fs/promises");
+        await rm(tempPath, { force: true });
+        throw httpError(400, "Conteúdo do arquivo não corresponde ao tipo esperado para este caminho.");
+      }
+      const { rename } = await import("node:fs/promises");
+      await rename(tempPath, destination);
 
       const publicUrl = await persistUploadedFile({
         relativePath: safePath,
@@ -1768,15 +1787,21 @@ export async function registerAdminRoutes(app: FastifyInstance) {
 
   app.put("/admin/users/:id", async (request) => {
     requireDatabase();
+    const actor = await requireRole(app, request, "ADMIN");
     const { id } = idParamSchema.parse(request.params);
     const body = updateUserSchema.parse(request.body);
     const { password, phone, document, gender, objective, level, city, state, avatarUrl, locationId, ...userData } = body;
 
-    await assertPlatformOwnerMutableByAdmin(id, {
-      role: userData.role,
-      status: userData.status,
-      email: userData.email
-    });
+    await assertPlatformOwnerMutableByAdmin(
+      id,
+      {
+        role: userData.role,
+        status: userData.status,
+        email: userData.email,
+        password: Boolean(password)
+      },
+      actor.id
+    );
 
     const user = await prisma.user.update({
       where: { id },

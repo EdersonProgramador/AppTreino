@@ -29,7 +29,7 @@ const registerBodySchema = z.object({
   gender: z.enum(["MALE", "FEMALE"]),
   email: z.string().trim().email().optional(),
   phone: z.string().trim().min(8).max(20).optional(),
-  initialPassword: z.string().min(6).max(72).optional()
+  initialPassword: z.string().min(8).max(72).optional()
 });
 
 async function handleCoachAthleteInviteLink(app: FastifyInstance, request: FastifyRequest, reply: FastifyReply) {

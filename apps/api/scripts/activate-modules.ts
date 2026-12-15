@@ -1,6 +1,10 @@
 import { activateSystemModules } from "../src/modules/commerce.utils.js";
 import { prisma } from "../src/prisma.js";
 
+if (process.env.CONFIRM_ACTIVATE_MODULES !== "1") {
+  console.error("Defina CONFIRM_ACTIVATE_MODULES=1 para ativar os módulos neste banco.");
+  process.exit(1);
+}
 await activateSystemModules();
 const rows = await prisma.systemSetting.findMany({
   where: {

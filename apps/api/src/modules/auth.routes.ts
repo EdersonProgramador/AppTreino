@@ -40,7 +40,7 @@ const loginSchema = z
   .object({
     email: z.string().email().optional().or(z.literal("")),
     phone: z.string().min(8).optional().or(z.literal("")),
-    password: z.string().min(6).optional(),
+    password: z.string().min(1).optional(),
     provider: z.enum(["EMAIL", "GOOGLE"]).default("EMAIL")
   })
   .superRefine((data, ctx) => {
@@ -63,7 +63,7 @@ const loginSchema = z
 
 const registerSchema = z
   .object({
-    name: z.string().min(2),
+    name: z.string().min(2).max(120),
     email: z.string().email().optional().or(z.literal("")),
     phone: z.string().min(8).optional().or(z.literal("")),
     document: z
@@ -71,7 +71,7 @@ const registerSchema = z
       .trim()
       .min(11, "Informe um CPF valido.")
       .refine((value) => isValidCpf(value), "Informe um CPF valido."),
-    password: z.string().min(6).optional(),
+    password: z.string().min(8).optional(),
     gender: z.enum(["MALE", "FEMALE"], {
       required_error: "Selecione o sexo para continuar."
     }),
@@ -147,7 +147,7 @@ const forgotPasswordSchema = z
 
 const resetPasswordSchema = z.object({
   token: z.string().min(1, "Token de redefinição inválido."),
-  password: z.string().min(6, "A senha deve ter pelo menos 6 caracteres.")
+  password: z.string().min(8, "A senha deve ter pelo menos 8 caracteres.")
 });
 
 const registerCoachAthleteSchema = z
@@ -159,7 +159,7 @@ const registerCoachAthleteSchema = z
     }),
     email: z.string().optional().or(z.literal("")),
     phone: z.string().optional().or(z.literal("")),
-    password: z.string().min(6, "A senha deve ter pelo menos 6 caracteres."),
+    password: z.string().min(8, "A senha deve ter pelo menos 8 caracteres."),
     acceptTerms: z.literal(true, {
       errorMap: () => ({ message: "Aceite os Termos de Uso para continuar." })
     }),
@@ -224,6 +224,7 @@ async function verifyGoogleIdToken(idToken?: string | null) {
   const payload = (await response.json()) as {
     sub?: string;
     aud?: string;
+    iss?: string;
     email?: string;
     email_verified?: string | boolean;
     name?: string;
@@ -237,7 +238,11 @@ async function verifyGoogleIdToken(idToken?: string | null) {
     throw new Error("Token do Google emitido para outro cliente.");
   }
 
-  if (!payload.sub || !payload.email || payload.email_verified === "false" || payload.email_verified === false) {
+  if (payload.iss !== "accounts.google.com" && payload.iss !== "https://accounts.google.com") {
+    throw new Error("Token do Google inválido.");
+  }
+
+  if (!payload.sub || !payload.email || !(payload.email_verified === true || payload.email_verified === "true")) {
     throw new Error("Conta Google sem e-mail verificado.");
   }
 
@@ -529,11 +534,16 @@ export async function registerAuthRoutes(app: FastifyInstance) {
       await persistFirstTouchMarketingAttribution(user.id, body.marketingAttribution);
       notifyWelcomeEmail(user);
     } else if (!user.googleId) {
-      // Vincula Google a conta existente sem remover a senha de e-mail.
+      // Vincula Google a conta existente. A senha de e-mail é invalidada:
+      // ela pode ter sido criada por pré-registro de terceiro sem prova de
+      // posse do e-mail (pre-hijack). O dono pode redefinir a senha pelo
+      // fluxo "esqueci minha senha", que prova posse via e-mail.
       user = await prisma.user.update({
         where: { id: user.id },
         data: {
           googleId,
+          passwordHash: null,
+          tokenVersion: { increment: 1 },
           phone: user.phone ?? phone ?? undefined,
           profile: phone
             ? {

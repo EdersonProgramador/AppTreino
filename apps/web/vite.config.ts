@@ -117,7 +117,9 @@ export default defineConfig({
   server: {
     port: 5174,
     strictPort: true,
-    host: true,
+    // Localhost por padrão (dev server exposto na LAN foi vetor de RCE no
+    // Vite 5). Para testar no celular: npm run dev:lan
+    host: "127.0.0.1",
     proxy: {
       "/uploads": apiProxy,
       "/auth": apiProxy,
