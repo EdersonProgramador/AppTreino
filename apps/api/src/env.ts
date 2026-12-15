@@ -113,6 +113,13 @@ if (env.NODE_ENV === "production") {
     throw new Error("GOOGLE_CLIENT_ID must be configured in production.");
   }
 
+  const revenueCatConfigured = Boolean(env.REVENUECAT_SECRET_KEY || env.REVENUECAT_WEBHOOK_AUTH);
+  if (revenueCatConfigured && !(env.REVENUECAT_SECRET_KEY && env.REVENUECAT_WEBHOOK_AUTH)) {
+    throw new Error(
+      "REVENUECAT_SECRET_KEY and REVENUECAT_WEBHOOK_AUTH must be configured together in production."
+    );
+  }
+
   if (env.ASAAS_API_KEY) {
     if (!env.ASAAS_WEBHOOK_TOKEN) {
       throw new Error("ASAAS_WEBHOOK_TOKEN must be configured in production when Asaas is enabled.");

@@ -39,8 +39,12 @@ import type { Server as HttpServer } from "node:http";
 
 const app = Fastify({
   logger: true,
-  trustProxy: true,
-  bodyLimit: 250 * 1024 * 1024
+  // Render fica na frente (1 hop). Confiar só no primeiro proxy evita
+  // spoofing de X-Forwarded-For por clientes diretos.
+  trustProxy: 1,
+  // Corpos JSON grandes não são necessários (uploads vão por multipart,
+  // com limite próprio). 10 MB cobre trilhas GPS extensas com folga.
+  bodyLimit: 10 * 1024 * 1024
 });
 
 console.log("[Env Check] ASAAS_API_KEY present:", Boolean(env.ASAAS_API_KEY));
@@ -154,12 +158,16 @@ await app.register(rateLimit, {
   // Video players issue many Range GETs; never count public media against the API budget.
   allowList: (request) => {
     const path = String(request.url || "").split("?")[0] || "";
+    // Só mídia pública e páginas de compartilhamento ficam fora do limite
+    // global (Range GETs de players). Rotas /public/* com banco (convite,
+    // planos, config) contam no limite.
     return (
       path.startsWith("/uploads/") ||
       path === "/media" ||
       path.startsWith("/media/") ||
       path === "/health" ||
-      path.startsWith("/public/")
+      path.startsWith("/public/share/") ||
+      path.startsWith("/public/posts/")
     );
   },
   errorResponseBuilder: (_request, context) => ({
@@ -179,9 +187,33 @@ await app.register(jwt, {
 await app.register(multipart, {
   limits: {
     fileSize: 250 * 1024 * 1024,
-    files: 1
+    files: 1,
+    fields: 20,
+    fieldSize: 1024 * 1024,
+    parts: 25
   }
 });
+
+// Headers de segurança para respostas da API (JSON não deve ser embutido
+// nem farejado; respostas de autenticação nunca são cacheáveis).
+app.addHook("onSend", async (request, reply, payload) => {
+  reply.header("X-Content-Type-Options", "nosniff");
+  reply.header("X-Frame-Options", "DENY");
+  reply.header("Referrer-Policy", "no-referrer");
+  const contentType = String(reply.getHeader("content-type") ?? "");
+  if (contentType.includes("application/json")) {
+    reply.header("Content-Security-Policy", "default-src 'none'; frame-ancestors 'none'");
+  }
+  const path = requestPathnameOf(request.url);
+  if (path.startsWith("/auth/") || path === "/me") {
+    reply.header("Cache-Control", "no-store");
+  }
+  return payload;
+});
+
+function requestPathnameOf(url: string) {
+  return (url.split("?")[0] ?? url) || "/";
+}
 
 await app.register(staticFiles, {
   root: uploadsDir,

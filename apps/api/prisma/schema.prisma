@@ -14,6 +14,7 @@ model User {
   email               String?              @unique
   phone               String?              @unique
   passwordHash        String?              @map("password_hash")
+  tokenVersion        Int                  @default(0) @map("token_version")
   provider            String               @default("EMAIL")
   googleId            String?              @unique @map("google_id")
   role                UserRole             @default(USER)

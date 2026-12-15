@@ -174,8 +174,14 @@ const compatJobs = new Map<string, Promise<{
 
 function safeUploadsRelative(relativePath: string) {
   const cleaned = relativePath.replace(/^\/+/, "").replace(/^uploads\//i, "").replace(/\\/g, "/");
-  if (!cleaned || cleaned.includes("..")) return null;
+  if (!cleaned || cleaned.includes("..") || cleaned.includes("\0")) return null;
   return cleaned;
+}
+
+function resolveInsideUploads(relativePath: string): string | null {
+  const root = resolve(uploadsDir);
+  const absolute = resolve(root, relativePath);
+  return absolute === root || absolute.startsWith(root + "/") ? absolute : null;
 }
 
 /**
@@ -226,14 +232,16 @@ async function ensurePlayableMp4Unlocked(
       : mustTranscode
         ? cleaned.replace(/\.[^.]+$/i, ".mp4")
         : cleaned;
-  const localOut = resolve(uploadsDir, outRelative);
+  const localOut = resolveInsideUploads(outRelative);
+  if (!localOut) return null;
 
   if (await pathExists(localOut)) {
     return { relativePath: outRelative, absolutePath: localOut, mimeType: "video/mp4" };
   }
 
   if (!mustTranscode) {
-    const localOriginal = resolve(uploadsDir, cleaned);
+    const localOriginal = resolveInsideUploads(cleaned);
+    if (!localOriginal) return null;
     if (await pathExists(localOriginal)) {
       return { relativePath: cleaned, absolutePath: localOriginal, mimeType: "video/mp4" };
     }
@@ -246,7 +254,8 @@ async function ensurePlayableMp4Unlocked(
     };
   }
 
-  const localOriginal = resolve(uploadsDir, cleaned);
+  const localOriginal = resolveInsideUploads(cleaned);
+  if (!localOriginal) return null;
   let inputPath = localOriginal;
   let tempDownloaded: string | null = null;
 

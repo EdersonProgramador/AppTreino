@@ -34,7 +34,7 @@ describe("login messages", () => {
     assert.equal(resolveLoginIdentifierKind(null, "11999990000"), "phone");
     assert.match(loginAccountNotFoundMessage("email"), /e-mail/i);
     assert.match(loginAccountNotFoundMessage("phone"), /telefone/i);
-    assert.match(loginInvalidPasswordMessage("email"), /Senha incorreta.*e-mail/i);
-    assert.match(loginInvalidPasswordMessage("phone"), /Senha incorreta.*telefone/i);
+    assert.match(loginInvalidPasswordMessage("email"), /E-mail ou senha inválidos/i);
+    assert.match(loginInvalidPasswordMessage("phone"), /Telefone ou senha inválidos/i);
   });
 });

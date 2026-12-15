@@ -3,6 +3,7 @@ import { Prisma } from "@prisma/client";
 import { createHash, randomBytes } from "node:crypto";
 import { z } from "zod";
 import { hashPassword, requireAuth } from "../auth.js";
+import { sendPasswordResetEmail } from "../email.js";
 import { env } from "../env.js";
 import { prisma } from "../prisma.js";
 import { authorize } from "./org-auth/authorize.js";
@@ -2291,18 +2292,30 @@ export async function registerOrgRoutes(app: FastifyInstance) {
       }
     });
 
-    const rawToken = randomBytes(32).toString("hex");
-    const tokenHash = createHash("sha256").update(rawToken).digest("hex");
-    await prisma.passwordResetToken.deleteMany({ where: { userId: invited.id } });
-    await prisma.passwordResetToken.create({
-      data: {
-        userId: invited.id,
-        tokenHash,
-        expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000)
-      }
-    });
+    // Segurança: token de definição de senha só é gerado para contas NOVAS
+    // criadas por este convite. Para usuários existentes, gerar um token de
+    // reset e devolvê-lo ao convidante permitiria takeover da conta.
+    let inviteUrl = `${webAppOrigin()}/coach`;
+    let inviteEmailSent = false;
+    if (createdUser) {
+      const rawToken = randomBytes(32).toString("hex");
+      const tokenHash = createHash("sha256").update(rawToken).digest("hex");
+      await prisma.passwordResetToken.create({
+        data: {
+          userId: invited.id,
+          tokenHash,
+          expiresAt: new Date(Date.now() + 48 * 60 * 60 * 1000)
+        }
+      });
 
-    const inviteUrl = `${webAppOrigin()}/login?reset=${encodeURIComponent(rawToken)}&coach=1`;
+      inviteUrl = `${webAppOrigin()}/login?reset=${encodeURIComponent(rawToken)}&coach=1`;
+      try {
+        await sendPasswordResetEmail(email, inviteUrl, invited.name);
+        inviteEmailSent = true;
+      } catch (error) {
+        request.log.warn({ err: error, userId: invited.id }, "org invite email failed");
+      }
+    }
 
     await writeAuditLog({
       userId: user.id,
@@ -2321,6 +2334,7 @@ export async function registerOrgRoutes(app: FastifyInstance) {
       user: { id: invited.id, name: invited.name, email: invited.email },
       createdUser,
       inviteUrl,
+      inviteEmailSent,
       coachPanelUrl: `${webAppOrigin()}/coach`
     });
   });

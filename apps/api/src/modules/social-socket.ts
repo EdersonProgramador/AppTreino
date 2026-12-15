@@ -25,11 +25,14 @@ export function registerSocialSockets(app: FastifyInstance, httpServer: HttpServ
     path: "/socket.io",
     cors: {
       origin: (origin, callback) => {
-        if (!origin || origins.includes(origin) || /^http:\/\/(10\.|192\.168\.|172\.(1[6-9]|2\d|3[0-1])\.)/.test(origin)) {
+        const devLan =
+          env.NODE_ENV !== "production" &&
+          /^http:\/\/(10\.|192\.168\.|172\.(1[6-9]|2\d|3[0-1])\.)/.test(origin ?? "");
+        if (!origin || origins.includes(origin) || devLan) {
           callback(null, true);
           return;
         }
-        callback(null, origins.includes("*") || origins.length === 0);
+        callback(null, false);
       },
       methods: ["GET", "POST"],
       credentials: true
@@ -43,9 +46,10 @@ export function registerSocialSockets(app: FastifyInstance, httpServer: HttpServ
       const payload = app.jwt.verify<AuthTokenPayload>(token);
       const user = await prisma.user.findUnique({
         where: { id: payload.id },
-        select: { id: true, status: true, deletedAt: true }
+        select: { id: true, status: true, deletedAt: true, tokenVersion: true }
       });
       if (!user || user.deletedAt || user.status !== "ACTIVE") return next(new Error("unauthorized"));
+      if ((payload.tokenVersion ?? 0) !== user.tokenVersion) return next(new Error("unauthorized"));
       socket.data.userId = user.id;
       next();
     } catch {

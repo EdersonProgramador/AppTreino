@@ -54,7 +54,7 @@ async function fileReadable(filePath: string) {
  * Ex.: GET /media/video?path=lessons/foo.webm → stream MP4 (sem 302; players nativos quebram em redirect)
  */
 export async function registerMediaRoutes(app: FastifyInstance) {
-  app.get("/media", async (request, reply) => {
+  app.get("/media", { config: { rateLimit: { max: 240, timeWindow: "1 minute" } } }, async (request, reply) => {
     const query = mediaQuerySchema.parse(request.query);
     const derived = await getDerivedImage({
       relativePath: query.path,
@@ -79,7 +79,7 @@ export async function registerMediaRoutes(app: FastifyInstance) {
     return reply.send(createReadStream(derived.absolutePath));
   });
 
-  app.get("/media/video", async (request, reply) => {
+  app.get("/media/video", { config: { rateLimit: { max: 240, timeWindow: "1 minute" } } }, async (request, reply) => {
     const query = videoQuerySchema.parse(request.query);
 
     /**
@@ -175,7 +175,7 @@ export async function registerMediaRoutes(app: FastifyInstance) {
    */
   app.get(
     "/media/video-url",
-    { config: { rateLimit: false } },
+    { config: { rateLimit: { max: 60, timeWindow: "1 minute" } } },
     async (request, reply) => {
       const query = videoUrlQuerySchema.parse(request.query);
       const extension = videoExtension(query.path);

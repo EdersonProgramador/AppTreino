@@ -19,16 +19,15 @@ export function resolveLoginIdentifierKind(email: string | null, phone: string |
   return email ? "email" : "phone";
 }
 
+// Mensagem única para conta inexistente e senha errada (anti-enumeração).
 export function loginAccountNotFoundMessage(kind: LoginIdentifierKind) {
   return kind === "email"
-    ? "Não encontramos uma conta com este e-mail."
-    : "Não encontramos uma conta com este telefone.";
+    ? "E-mail ou senha inválidos. Confira os dados ou crie uma conta."
+    : "Telefone ou senha inválidos. Confira os dados ou crie uma conta.";
 }
 
 export function loginInvalidPasswordMessage(kind: LoginIdentifierKind) {
-  return kind === "email"
-    ? "Senha incorreta para este e-mail."
-    : "Senha incorreta para este telefone.";
+  return loginAccountNotFoundMessage(kind);
 }
 
 /**

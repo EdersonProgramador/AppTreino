@@ -5,6 +5,7 @@ import { z } from "zod";
 import { hashPassword, isAdminStudentPreview, requireAuth, toAuthUser } from "../auth.js";
 import { notifySubscriptionPaymentPending, notifyWelcomeEmail } from "../email-notifications.js";
 import { env } from "../env.js";
+import { getPlatformOwnerEmail } from "../platform-owner.js";
 import { prisma } from "../prisma.js";
 import {
   buildNativeCheckoutResponse,
@@ -709,6 +710,12 @@ export async function registerCheckoutRoutes(app: FastifyInstance) {
     const creditCardError = getCreditCardCheckoutError(planSeed.billingCycle, body.billingType);
     if (creditCardError) {
       return reply.code(400).send({ message: creditCardError });
+    }
+
+    if (email && email === getPlatformOwnerEmail()) {
+      return reply.code(409).send({
+        message: "E-mail já cadastrado. Faça login para continuar o pagamento."
+      });
     }
 
     const existingUser =

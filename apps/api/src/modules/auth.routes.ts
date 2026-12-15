@@ -2,7 +2,8 @@ import type { FastifyInstance } from "fastify";
 import { createHash, randomBytes } from "node:crypto";
 import { z } from "zod";
 import { homePathForRole, isValidCpf, normalizeCpfDigits, permissionsFor, type UserRole } from "@app-treino/shared";
-import { getAuthUser, hashPassword, isAdminStudentPreview, toAuthUser, verifyPassword } from "../auth.js";
+import { getAuthUser, hashPassword, isAdminStudentPreview, toAuthUser, verifyPassword, verifyPasswordTimingDummy } from "../auth.js";
+import { getPlatformOwnerEmail } from "../platform-owner.js";
 import { buildPasswordResetUrl, isDeliverableEmail, sendPasswordResetEmail } from "../email.js";
 import { notifyWelcomeEmail } from "../email-notifications.js";
 import { env } from "../env.js";
@@ -296,6 +297,7 @@ export async function registerAuthRoutes(app: FastifyInstance) {
         : null;
 
     if (!user) {
+      await verifyPasswordTimingDummy(credentials.password ?? "");
       return reply.code(401).send({
         message: loginAccountNotFoundMessage(identifierKind)
       });
@@ -351,6 +353,14 @@ export async function registerAuthRoutes(app: FastifyInstance) {
     if (body.provider !== "EMAIL") {
       return reply.code(400).send({
         message: "Crie a conta do Google pelo botão de login do Google."
+      });
+    }
+
+    // O e-mail do proprietário só entra via Google (e-mail verificado) ou
+    // criação manual — nunca por cadastro público com senha.
+    if (email && email === getPlatformOwnerEmail()) {
+      return reply.code(409).send({
+        message: "E-mail ou telefone já cadastrado."
       });
     }
 
@@ -419,6 +429,12 @@ export async function registerAuthRoutes(app: FastifyInstance) {
       const email = normalizeEmail(body.email);
       const phone = normalizePhone(body.phone);
       const consentAt = new Date();
+
+      if (email && email === getPlatformOwnerEmail()) {
+        return reply.code(409).send({
+          message: "E-mail ou telefone já cadastrado."
+        });
+      }
 
       try {
         const { athlete } = await registerCoachAthleteViaInvite({
@@ -638,18 +654,25 @@ export async function registerAuthRoutes(app: FastifyInstance) {
         });
       }
 
-      await prisma.$transaction(async (tx) => {
+      const newPasswordHash = await hashPassword(body.password);
+
+      try {
+        await prisma.$transaction(async (tx) => {
+        // Consumo atômico: só um reset concorrente vence.
+        const consumed = await tx.passwordResetToken.updateMany({
+          where: { id: resetToken.id, usedAt: null },
+          data: { usedAt: new Date() }
+        });
+        if (consumed.count === 0) {
+          throw new Error("RESET_TOKEN_ALREADY_USED");
+        }
+
         await tx.user.update({
           where: { id: resetToken.userId },
           data: {
-            passwordHash: await hashPassword(body.password)
-          }
-        });
-
-        await tx.passwordResetToken.update({
-          where: { id: resetToken.id },
-          data: {
-            usedAt: new Date()
+            passwordHash: newPasswordHash,
+            // Revoga todos os JWTs emitidos antes da troca de senha.
+            tokenVersion: { increment: 1 }
           }
         });
 
@@ -662,7 +685,15 @@ export async function registerAuthRoutes(app: FastifyInstance) {
             }
           }
         });
-      });
+        });
+      } catch (error) {
+        if (error instanceof Error && error.message === "RESET_TOKEN_ALREADY_USED") {
+          return reply.code(400).send({
+            message: "Link de redefinição inválido ou expirado."
+          });
+        }
+        throw error;
+      }
 
       return reply.send({
         message: "Senha redefinida com sucesso. Você já pode entrar com a nova senha."
@@ -713,7 +744,8 @@ export async function registerAuthRoutes(app: FastifyInstance) {
           role: true,
           status: true,
           deletedAt: true,
-          provider: true
+          provider: true,
+          tokenVersion: true
         }
       });
 
@@ -731,6 +763,7 @@ export async function registerAuthRoutes(app: FastifyInstance) {
         role: "USER" as const,
         phone: dbUser.phone ?? null,
         provider: dbUser.provider ?? "EMAIL",
+        tokenVersion: dbUser.tokenVersion,
         previewMode: true,
         adminId: dbUser.id,
         canReturnToAdmin: true

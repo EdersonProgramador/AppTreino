@@ -1221,6 +1221,7 @@ export async function registerAdminRoutes(app: FastifyInstance) {
         email: body.email?.toLowerCase(),
         phone: body.phone === undefined ? undefined : body.phone || null,
         passwordHash: password ? await hashPassword(password) : undefined,
+        ...(password ? { tokenVersion: { increment: 1 } } : {}),
         profile: {
           upsert: {
             create: {
@@ -1784,6 +1785,7 @@ export async function registerAdminRoutes(app: FastifyInstance) {
         email: userData.email?.toLowerCase(),
         phone,
         passwordHash: password ? await hashPassword(password) : undefined,
+        ...(password ? { tokenVersion: { increment: 1 } } : {}),
         profile: {
           upsert: {
             create: {
