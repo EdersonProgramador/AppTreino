@@ -72,7 +72,7 @@ export function attachCoachRoutes(app: FastifyInstance, prefix: string) {
     }
   });
 
-  app.post(`${prefix}/chat`, async (request, reply) => {
+  app.post(`${prefix}/chat`, { config: { rateLimit: { max: 20, timeWindow: "1 minute" } } }, async (request, reply) => {
     const authUser = await requireAuth(app, request);
     await assertModuleEnabled("module_ai", "Coach IA desativado.");
     const body = chatBodySchema.parse(request.body);
@@ -108,7 +108,7 @@ export function attachCoachRoutes(app: FastifyInstance, prefix: string) {
     });
   });
 
-  app.post(`${prefix}/transcribe`, async (request, reply) => {
+  app.post(`${prefix}/transcribe`, { config: { rateLimit: { max: 10, timeWindow: "1 minute" } } }, async (request, reply) => {
     await requireAuth(app, request);
     await assertModuleEnabled("module_ai", "Coach IA desativado.");
     if (!whisperConfigured()) {
