@@ -35,7 +35,7 @@ import { registerOrgTrainingRoutes } from "./modules/org-training.routes.js";
 import { registerCoachAffiliateRoutes } from "./modules/coach-affiliate.routes.js";
 import { registerAgendaRoutes } from "./modules/agenda.routes.js";
 import { registerAppleIapRoutes } from "./modules/apple-iap.routes.js";
-import type { Server as HttpServer } from "node:http";
+import type { IncomingMessage, Server as HttpServer, ServerResponse } from "node:http";
 
 function sanitizeLogUrl(url: string) {
   try {
@@ -49,7 +49,7 @@ function sanitizeLogUrl(url: string) {
   }
 }
 
-const app = Fastify({
+const app = Fastify<HttpServer, IncomingMessage, ServerResponse>({
   logger: {
     serializers: {
       req(request) {
@@ -64,7 +64,7 @@ const app = Fastify({
   },
   // Render fica na frente (1 hop). Confiar só no primeiro proxy evita
   // spoofing de X-Forwarded-For por clientes diretos.
-  trustProxy: 1,
+  trustProxy: (_address, hop) => hop < 1,
   // Corpos JSON grandes não são necessários (uploads vão por multipart,
   // com limite próprio). 10 MB cobre trilhas GPS extensas com folga.
   bodyLimit: 10 * 1024 * 1024
@@ -140,9 +140,10 @@ app.setErrorHandler((error, _request, reply) => {
     }
   }
 
-  const statusCode = "statusCode" in error && typeof error.statusCode === "number" ? error.statusCode : 500;
-  const isCorsOriginError =
-    typeof error.message === "string" && error.message.includes("Origem nao permitida pelo CORS");
+  const err = (error ?? {}) as { statusCode?: unknown; message?: unknown };
+  const statusCode = typeof err.statusCode === "number" ? err.statusCode : 500;
+  const errorMessage = typeof err.message === "string" ? err.message : "";
+  const isCorsOriginError = errorMessage.includes("Origem nao permitida pelo CORS");
 
   app.log.error({ err: error }, "request error");
 
@@ -159,7 +160,7 @@ app.setErrorHandler((error, _request, reply) => {
   }
 
   return reply.code(statusCode).send({
-    message: error.message || "Erro interno do servidor."
+    message: errorMessage || "Erro interno do servidor."
   });
 });
 
@@ -278,18 +279,18 @@ await app.register(staticFiles, {
   prefix: "/uploads/",
   // Filenames já são únicos (timestamp + uuid) → cache longo seguro.
   setHeaders: (response, filePath) => {
-    response.setHeader("X-Content-Type-Options", "nosniff");
-    response.setHeader("Cache-Control", mediaCacheControl(true));
+    response.header("X-Content-Type-Options", "nosniff");
+    response.header("Cache-Control", mediaCacheControl(true));
     const isPlayableMedia = /\.(mp4|webm|ogv|mov|mp3|m4a|aac|ogg|wav|flac|opus)$/i.test(filePath);
     const isRasterImage = /\.(jpe?g|png|webp|gif|avif)$/i.test(filePath);
     if (isPlayableMedia || isRasterImage) {
-      response.setHeader("Access-Control-Allow-Origin", "*");
+      response.header("Access-Control-Allow-Origin", "*");
     }
     if (isPlayableMedia) {
       // Sem CSP no media: sandbox/default-src no response já quebrou <audio> no Chrome.
-      response.setHeader("Accept-Ranges", "bytes");
+      response.header("Accept-Ranges", "bytes");
     } else {
-      response.setHeader("Content-Security-Policy", "default-src 'none'; sandbox");
+      response.header("Content-Security-Policy", "default-src 'none'; sandbox");
     }
   }
 });
