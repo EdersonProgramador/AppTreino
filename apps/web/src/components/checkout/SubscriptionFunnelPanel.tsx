@@ -10,6 +10,7 @@ import {
   isCheckoutEligiblePlan,
   planAllowsCreditCardCheckout,
   planHasPromoDiscount,
+  visibleCardBenefits,
   type CatalogPlan
 } from "../../lib/plan-catalog";
 import { NativeCheckoutPayment, type NativeBillingType } from "./NativeCheckoutPayment";
@@ -21,6 +22,8 @@ type SubscriptionFunnelPanelProps = {
   step: 1 | 2 | 3;
   plans: CatalogPlan[];
   plansLoading?: boolean;
+  plansError?: string | null;
+  onRetryPlans?: () => void;
   monthlyBaseline?: CatalogPlan | null;
   selectedPlanCode: string;
   onSelectPlan: (code: string) => void;
@@ -84,17 +87,20 @@ function toNativeBillingType(value: BillingType): NativeBillingType | null {
 
 function PlanCard({
   plan,
+  catalogPlans,
   monthlyBaseline,
   selected,
   onSelect
 }: {
   plan: CatalogPlan;
+  catalogPlans: CatalogPlan[];
   monthlyBaseline: CatalogPlan | null;
   selected: boolean;
   onSelect: () => void;
 }) {
   const priceLines = formatPlanPriceLines(plan, monthlyBaseline);
-  const benefits = plan.cardBenefits.length > 0 ? plan.cardBenefits : ["Acesso completo ao ecossistema ATLLY"];
+  const visibleBenefits = visibleCardBenefits(plan, catalogPlans);
+  const benefits = visibleBenefits.length > 0 ? visibleBenefits : ["Acesso completo ao ecossistema ATLLY"];
   const featured = plan.isFeatured || Boolean(plan.badgeLabel);
   const minimumMessage = getCheckoutMinimumAmountMessage(plan);
   const hasPromoPrice = Boolean(priceLines.anchor);
@@ -102,7 +108,7 @@ function PlanCard({
   return (
     <button
       type="button"
-      className={`activate-plan-card${featured ? " is-featured" : ""}${selected ? " is-selected" : ""}${minimumMessage ? " is-below-minimum" : ""}${hasPromoPrice ? " has-promo-price" : ""}`}
+      className={`activate-plan-card${featured ? " is-featured" : ""}${selected ? " is-selected" : ""}${minimumMessage ? " is-below-minimum" : ""}${hasPromoPrice ? " has-promo-price" : ""}${plan.badgeLabel ? " has-badge" : ""}`}
       onClick={onSelect}
     >
       {plan.badgeLabel ? <span className="activate-plan-card__badge">{plan.badgeLabel}</span> : null}
@@ -135,6 +141,8 @@ export function SubscriptionFunnelPanel({
   step,
   plans,
   plansLoading,
+  plansError = null,
+  onRetryPlans,
   monthlyBaseline = null,
   selectedPlanCode,
   onSelectPlan,
@@ -182,7 +190,9 @@ export function SubscriptionFunnelPanel({
 }: SubscriptionFunnelPanelProps) {
   const progressStep = stepIndicator ?? step;
   const resolvedPlanEyebrow =
-    planStageEyebrow === null ? null : planStageEyebrow ?? (variant === "student" ? "Plano ATLLY" : brand.areaEyebrow);
+    planStageEyebrow === null
+      ? null
+      : planStageEyebrow ?? (variant === "student" ? "Plano ATLLY" : "Passo 1 de 3 · Plano");
   const resolvedPlanTitle = planStageTitle ?? "Escolha seu plano";
   const resolvedPlanCopy =
     planStageCopy ??
@@ -252,13 +262,16 @@ export function SubscriptionFunnelPanel({
           </header>
 
           {plansLoading && plans.length === 0 ? (
-            <p className="activate-plan-loading">Carregando planos…</p>
+            <p className="activate-plan-loading" aria-busy="true">
+              Carregando planos…
+            </p>
           ) : plans.length > 0 ? (
             <div className="activate-plan-grid">
               {plans.map((plan) => (
                 <PlanCard
                   key={plan.code}
                   plan={plan}
+                  catalogPlans={plans}
                   monthlyBaseline={monthlyBaseline ?? null}
                   selected={selectedPlanCode === plan.code}
                   onSelect={() => onSelectPlan(plan.code)}
@@ -266,7 +279,14 @@ export function SubscriptionFunnelPanel({
               ))}
             </div>
           ) : (
-            <p className="activate-plan-loading">Nenhum plano disponível no momento.</p>
+            <div className="activate-plan-error" role="alert">
+              <p>{plansError ?? "Nenhum plano disponível no momento."}</p>
+              {onRetryPlans ? (
+                <button type="button" className="activate-plan-retry" onClick={onRetryPlans}>
+                  Tentar novamente
+                </button>
+              ) : null}
+            </div>
           )}
 
           {(step === 1 || showPaymentStep) && onApplyCoupon && onCouponDraftChange ? (
@@ -347,7 +367,7 @@ export function SubscriptionFunnelPanel({
       {step === 2 && accountSlot ? (
         <section className="activate-account-stage">
           <header className="activate-plan-stage__head">
-            <span className="home-telemetry-label">Passo 2</span>
+            <span className="home-telemetry-label">Passo 2 de 3 · Conta</span>
             <h2 className="activate-plan-stage__title">Crie sua conta ou entre</h2>
             <p className="activate-plan-stage__copy">
               Plano selecionado:{" "}
@@ -362,10 +382,10 @@ export function SubscriptionFunnelPanel({
         </section>
       ) : null}
 
-      {showPaymentSection ? (
+      {showPaymentSection && selectedPlan && checkoutToken ? (
         <section className="activate-payment-stage">
           <header className="activate-plan-stage__head">
-            <span className="home-telemetry-label">{variant === "student" ? "Pagamento" : "Passo 3"}</span>
+            <span className="home-telemetry-label">{variant === "student" ? "Pagamento" : "Passo 3 de 3 · Pagamento"}</span>
             <h2 className="activate-plan-stage__title">
               {variant === "student" ? "Finalize sua assinatura" : "Finalize sua ativação"}
             </h2>
@@ -430,7 +450,10 @@ export function SubscriptionFunnelPanel({
 
       <div className="activate-funnel-ai-note">
         <Sparkles size={16} />
-        <span>Inclui {brand.aiCoach} · treinos, corrida e performance em um único sistema.</span>
+        <span>
+          Inclui {brand.aiCoach} para assinantes com matrícula ativa · treinos, corrida e performance em um
+          único sistema.
+        </span>
       </div>
     </div>
   );

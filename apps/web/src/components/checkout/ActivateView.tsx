@@ -102,6 +102,8 @@ export function ActivateView() {
     plans: catalogPlans,
     allPlans,
     loading,
+    error: plansError,
+    retry: retryPlans,
     monthlyBaseline,
     initialPlanCode,
     couponCatalogReady,
@@ -312,6 +314,8 @@ export function ActivateView() {
         step={step}
         plans={plans}
         plansLoading={loading}
+        plansError={plansError}
+        onRetryPlans={retryPlans}
         monthlyBaseline={monthlyBaseline}
         selectedPlanCode={selectedPlan}
         onSelectPlan={(code) => {

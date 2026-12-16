@@ -14,7 +14,8 @@ import { pickPendingCheckoutPayment, syncCheckoutPaymentStatus } from "../../lib
 import { fetchStudentPortalAccess, hasStudentPortalAccess } from "../../lib/student-portal-access";
 import { uiSounds } from "../../lib/ui-sounds";
 import { trackInitiateCheckout, trackPurchase, trackViewContent } from "../../lib/analytics";
-import type { CheckoutSessionResponse, NativeCheckoutPayload, PaymentRow, PlanCode } from "../../types/shared";
+import type { PlanCode } from "@app-treino/shared";
+import type { CheckoutSessionResponse, NativeCheckoutPayload, PaymentRow } from "../../types/shared";
 import type { StudentMembershipRow, StudentProfile } from "../../types/student";
 import { SubscriptionCheckoutShell } from "./SubscriptionCheckoutShell";
 import { SubscriptionFunnelPanel, type BillingType } from "./SubscriptionFunnelPanel";
@@ -145,6 +146,8 @@ export function ActivatePendingCheckout() {
     plans: catalogPlans,
     allPlans,
     loading: catalogPlansLoading,
+    error: catalogPlansError,
+    retry: retryCatalogPlans,
     monthlyBaseline,
     initialPlanCode,
     couponCatalogReady,
@@ -462,6 +465,8 @@ export function ActivatePendingCheckout() {
         }
         plans={plans}
         plansLoading={catalogPlansLoading}
+        plansError={catalogPlansError}
+        onRetryPlans={retryCatalogPlans}
         monthlyBaseline={monthlyBaseline}
         selectedPlanCode={selectedPlan}
         onSelectPlan={(code) => {
