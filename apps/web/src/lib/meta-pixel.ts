@@ -99,14 +99,15 @@ export function initMetaPixel(): boolean {
   return true;
 }
 
-function trackMeta(event: string, payload: Record<string, unknown>, eventId?: string) {
-  if (!initMetaPixel()) return;
-  if (typeof window.fbq !== "function") return;
+function trackMeta(event: string, payload: Record<string, unknown>, eventId?: string): boolean {
+  if (!initMetaPixel()) return false;
+  if (typeof window.fbq !== "function") return false;
   if (eventId) {
     window.fbq("track", event, payload, { eventID: eventId });
   } else {
     window.fbq("track", event, payload);
   }
+  return true;
 }
 
 /** PageView SPA-aware: deduplica repetições do mesmo pathname. */
@@ -117,8 +118,8 @@ export function trackMetaPageView(pathname: string) {
   window.fbq!("track", "PageView");
 }
 
-export function trackMetaViewContent(input: MetaPayloadInput & { eventId?: string }) {
-  trackMeta("ViewContent", buildMetaPayload(input), input.eventId ?? newMetaEventId());
+export function trackMetaViewContent(input: MetaPayloadInput & { eventId?: string }): boolean {
+  return trackMeta("ViewContent", buildMetaPayload(input), input.eventId ?? newMetaEventId());
 }
 
 export function trackMetaCompleteRegistration(input: MetaPayloadInput & { eventId?: string }) {
