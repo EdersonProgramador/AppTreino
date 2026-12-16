@@ -107,7 +107,15 @@ export function HomePricingSection({
               <SectionEyebrow>Comparativo</SectionEyebrow>
               <h3 className="home-plan-comparison__title">O que muda em cada plano</h3>
             </div>
-            <div className="home-plan-comparison__table-wrap">
+            <p className="home-plan-comparison__scroll-hint" aria-hidden="true">
+              Deslize para ver todos os planos →
+            </p>
+            <div
+              className="home-plan-comparison__table-wrap"
+              role="region"
+              aria-label="Tabela comparativa de planos (rolável na horizontal em telas estreitas)"
+              tabIndex={0}
+            >
               <table className="home-plan-comparison__table">
                 <thead>
                   <tr>

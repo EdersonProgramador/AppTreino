@@ -95,9 +95,9 @@ describe("buildPlanComparison", () => {
   const row = (feature: string) => rows.find((item) => item.feature === feature);
 
   it("marca GPS, histórico e progresso como incluídos no Pro", () => {
-    assert.deepEqual(row("Corrida, caminhada e ciclismo GPS")?.included, [true, true]);
+    assert.deepEqual(row("Corrida, caminhada e ciclismo com GPS")?.included, [true, true]);
     assert.deepEqual(row("Histórico completo de atividades")?.included, [true, true]);
-    assert.deepEqual(row("Acompanhamento de progresso")?.included, [true, true]);
+    assert.deepEqual(row("Acompanhamento de progresso e evolução")?.included, [true, true]);
   });
 
   it("inclui ATLLY AI Coach para assinantes ativos dos dois planos", () => {
@@ -108,15 +108,68 @@ describe("buildPlanComparison", () => {
     assert.deepEqual(row("Suporte prioritário")?.included, [true, false]);
   });
 
-  it("plano restrito sem engines GPS não marca GPS como incluído", () => {
+  it("eventos e desafios seguem o card (Pro sim, Coach não)", () => {
+    assert.deepEqual(row("Eventos e desafios")?.included, [true, false]);
+  });
+
+  it("recursos Coach têm linha própria e só valem para o plano Coach", () => {
+    assert.deepEqual(row("Painel Coach ATLLY e estúdio de treinos")?.included, [false, true]);
+    assert.deepEqual(
+      row("Cadastro de alunos vinculados ao coach (sem plano individual)")?.included,
+      [false, true]
+    );
+    assert.deepEqual(row("Distribuição de programas e agenda")?.included, [false, true]);
+    assert.deepEqual(row("Corrida, treino ATLLY e histórico para seus alunos")?.included, [false, true]);
+  });
+
+  it("todo benefício visível dos cards aparece em alguma linha", () => {
+    const catalog = [proPlan, coachPlan];
+    for (const plan of catalog) {
+      for (const benefit of visibleCardBenefits(plan, catalog)) {
+        const covered = rows.some(
+          (item) =>
+            item.feature === benefit ||
+            (benefit.includes("GPS") && item.feature.includes("GPS")) ||
+            (benefit.includes("Histórico") && item.feature.includes("Histórico")) ||
+            (benefit.includes("progresso") && item.feature.includes("progresso")) ||
+            (benefit.includes("Eventos") && item.feature === "Eventos e desafios") ||
+            (benefit.includes("suporte prioritário") && item.feature === "Suporte prioritário")
+        );
+        assert.equal(covered, true, `benefício sem linha: ${benefit}`);
+      }
+    }
+  });
+
+  it("não emite linhas sem lastro nos cards nem nos entitlements", () => {
+    assert.equal(row("Registro de cargas e séries"), undefined);
+    assert.equal(row("Avaliação física e BioCore"), undefined);
+    assert.equal(row("Comunidade e desafios"), undefined);
+    assert.equal(rows.some((item) => item.feature.includes("Start")), false);
+  });
+
+  it("benefício de card sem linha canônica vira linha própria", () => {
+    const withExtra = normalizeCatalogPlan({
+      code: "extra",
+      name: "Extra",
+      priceInCents: 9990,
+      cardBenefits: ["Acesso a lives semanais exclusivas"],
+      featureKeys: ["fixed_training_programs"]
+    });
+    const extraRows = buildPlanComparison([withExtra, proPlan]);
+    const extra = extraRows.find((item) => item.feature === "Acesso a lives semanais exclusivas");
+    assert.deepEqual(extra?.included, [true, false]);
+  });
+
+  it("plano restrito sem engines GPS não marca GPS como incluído, mesmo com o benefício no card", () => {
     const restricted = normalizeCatalogPlan({
       code: "start",
       name: "Start",
       priceInCents: 4990,
+      cardBenefits: ["Corrida, caminhada e ciclismo com GPS"],
       featureKeys: ["fixed_training_programs", "running_engine"]
     });
     const restrictedRows = buildPlanComparison([restricted]);
-    const gps = restrictedRows.find((item) => item.feature === "Corrida, caminhada e ciclismo GPS");
+    const gps = restrictedRows.find((item) => item.feature === "Corrida, caminhada e ciclismo com GPS");
     assert.deepEqual(gps?.included, [false]);
   });
 });

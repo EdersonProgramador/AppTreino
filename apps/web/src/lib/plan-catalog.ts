@@ -333,10 +333,6 @@ export function planIncludesFeature(plan: CatalogPlan, featureKey: PlanFeatureKe
   return resolvePlanFeatureKeys(plan).includes(featureKey);
 }
 
-function planBenefitsMention(plan: CatalogPlan, pattern: RegExp): boolean {
-  return plan.cardBenefits.some((benefit) => pattern.test(benefit));
-}
-
 export type PlanComparisonRow = {
   feature: string;
   /** Alinhado à ordem dos planos recebidos. */
@@ -344,51 +340,127 @@ export type PlanComparisonRow = {
 };
 
 /**
- * Comparativo derivado dos dados reais de cada plano (featureKeys da API
- * + benefícios do card) — nunca de uma matriz fixa por posição.
+ * Comparativo derivado dos dados reais de cada plano — nunca de uma
+ * matriz fixa por posição. A tabela conta a mesma história dos cards:
  *
- * Linhas de "assinatura ativa" (BioCore, comunidade e ATLLY AI Coach) não
- * são gated por PlanFeature: o servidor libera para qualquer matrícula
- * ativa (AI Coach: requireCoachAccess + módulo module_ai). Como todo
- * plano do funil gera matrícula ativa após o pagamento, elas valem para
- * todos os planos exibidos.
+ * - Cada linha canônica nasce de um benefício de card (pattern) e/ou de
+ *   um entitlement da API (featureKeys). A linha só é emitida se algum
+ *   plano do catálogo sustenta o benefício ou o entitlement.
+ * - Linhas com entitlement mapeado (treinos, GPS, histórico, progresso)
+ *   marcam inclusão pelo entitlement — a verdade do servidor —, mesmo
+ *   quando o card resume o benefício em outras palavras.
+ * - Linhas sem entitlement (eventos, suporte, recursos Coach) marcam
+ *   inclusão apenas quando o benefício visível do card a promete.
+ * - Benefício visível que não casa com nenhuma linha canônica vira a
+ *   própria linha, para nenhum benefício de card ficar fora da tabela.
+ * - "ATLLY AI Coach" é a exceção declarada: o texto da seção de preços
+ *   promete o AI Coach para assinantes com matrícula ativa e o servidor
+ *   libera para qualquer matrícula ativa (requireCoachAccess + módulo
+ *   module_ai), sem gate por PlanFeature.
+ *
+ * Benefícios órfãos ("Tudo do plano Start" sem plano Start) são
+ * filtrados por visibleCardBenefits antes de qualquer linha nascer.
  */
-export function buildPlanComparison(plans: CatalogPlan[]): PlanComparisonRow[] {
-  const gpsKeys: PlanFeatureKey[] = ["running_engine", "walking_engine", "cycling_engine"];
-  const rows: Array<{ feature: string; includes: (plan: CatalogPlan) => boolean }> = [
-    {
-      feature: "Treinos digitais e programas",
-      includes: (plan) => planIncludesFeature(plan, "fixed_training_programs")
-    },
-    {
-      feature: "Registro de cargas e séries",
-      includes: (plan) => planIncludesFeature(plan, "fixed_training_programs")
-    },
-    { feature: "Avaliação física e BioCore", includes: () => true },
-    { feature: "Comunidade e desafios", includes: () => true },
-    {
-      feature: "Corrida, caminhada e ciclismo GPS",
-      includes: (plan) => gpsKeys.every((key) => planIncludesFeature(plan, key))
-    },
-    {
-      feature: "Histórico completo de atividades",
-      includes: (plan) => planIncludesFeature(plan, "activity_history")
-    },
-    {
-      feature: "Acompanhamento de progresso",
-      includes: (plan) => planIncludesFeature(plan, "progress_tracking")
-    },
-    {
-      feature: "Suporte prioritário",
-      includes: (plan) => planBenefitsMention(plan, /suporte\s+priorit/i)
-    },
-    { feature: "ATLLY AI Coach", includes: () => true }
-  ];
+type ComparisonRowSpec = {
+  feature: string;
+  benefitPattern: RegExp;
+  /** Entitlement que prova a inclusão; quando presente, ele decide. */
+  entitlement?: (plan: CatalogPlan) => boolean;
+};
 
-  return rows.map((row) => ({
-    feature: row.feature,
-    included: plans.map((plan) => row.includes(plan))
-  }));
+const COMPARISON_ROW_SPECS: ComparisonRowSpec[] = [
+  {
+    feature: "Treinos digitais e programas",
+    benefitPattern: /treinos?\b|programas?\b/i,
+    entitlement: (plan) => planIncludesFeature(plan, "fixed_training_programs")
+  },
+  {
+    feature: "Corrida, caminhada e ciclismo com GPS",
+    benefitPattern: /gps|ciclismo|caminhada/i,
+    entitlement: (plan) =>
+      (["running_engine", "walking_engine", "cycling_engine"] as PlanFeatureKey[]).every((key) =>
+        planIncludesFeature(plan, key)
+      )
+  },
+  {
+    feature: "Histórico completo de atividades",
+    benefitPattern: /hist[óo]rico/i,
+    entitlement: (plan) => planIncludesFeature(plan, "activity_history")
+  },
+  {
+    feature: "Acompanhamento de progresso e evolução",
+    benefitPattern: /progresso|evolu[çc][ãa]o/i,
+    entitlement: (plan) => planIncludesFeature(plan, "progress_tracking")
+  },
+  {
+    feature: "Eventos e desafios",
+    benefitPattern: /eventos?\b|desafios?\b/i
+  },
+  {
+    feature: "Suporte prioritário",
+    benefitPattern: /suporte\s+priorit/i
+  },
+  {
+    feature: "Painel Coach ATLLY e estúdio de treinos",
+    benefitPattern: /painel\s+coach|est[úu]dio\s+de\s+treinos/i
+  },
+  {
+    feature: "Cadastro de alunos vinculados ao coach (sem plano individual)",
+    benefitPattern: /alunos\s+vinculados|cadastro\s+de\s+alunos/i
+  },
+  {
+    feature: "Distribuição de programas e agenda",
+    benefitPattern: /distribui[çc][ãa]o\s+de\s+programas|agenda/i
+  },
+  {
+    feature: "Corrida, treino ATLLY e histórico para seus alunos",
+    benefitPattern: /para\s+seus\s+alunos/i
+  }
+];
+
+export function buildPlanComparison(plans: CatalogPlan[]): PlanComparisonRow[] {
+  const visibleBenefits = plans.map((plan) => visibleCardBenefits(plan, plans));
+  const mentions = (planIndex: number, pattern: RegExp) =>
+    visibleBenefits[planIndex].some((benefit) => pattern.test(benefit));
+
+  const rows: PlanComparisonRow[] = [];
+  const coveredBenefits = new Set<string>();
+
+  for (const spec of COMPARISON_ROW_SPECS) {
+    const included = plans.map((plan, index) =>
+      spec.entitlement ? spec.entitlement(plan) : mentions(index, spec.benefitPattern)
+    );
+    const sustained = plans.some(
+      (plan, index) => mentions(index, spec.benefitPattern) || (spec.entitlement ? spec.entitlement(plan) : false)
+    );
+    if (!sustained) continue;
+    rows.push({ feature: spec.feature, included });
+    for (const benefits of visibleBenefits) {
+      for (const benefit of benefits) {
+        if (spec.benefitPattern.test(benefit)) coveredBenefits.add(benefit);
+      }
+    }
+  }
+
+  // Benefício de card sem linha canônica vira linha própria (mesma
+  // história dos cards, sem inventar nem omitir promessa).
+  const leftoverBenefits: string[] = [];
+  for (const benefits of visibleBenefits) {
+    for (const benefit of benefits) {
+      if (!coveredBenefits.has(benefit) && !leftoverBenefits.includes(benefit)) {
+        leftoverBenefits.push(benefit);
+      }
+    }
+  }
+  for (const benefit of leftoverBenefits) {
+    rows.push({
+      feature: benefit,
+      included: visibleBenefits.map((benefits) => benefits.includes(benefit))
+    });
+  }
+
+  rows.push({ feature: "ATLLY AI Coach", included: plans.map(() => true) });
+  return rows;
 }
 
 const INHERITED_BENEFIT_PATTERN = /^\s*tudo\s+d[oa]\s+plano\s+(.+?)\s*$/i;
