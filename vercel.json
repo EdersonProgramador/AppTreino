@@ -4,6 +4,9 @@
   "buildCommand": "npm run build --workspace=@app-treino/shared && npm run build --workspace=@app-treino/web",
   "outputDirectory": "apps/web/dist",
   "framework": "vite",
+  "env": {
+    "VITE_META_PIXEL_ID": "2807082239694579"
+  },
   "rewrites": [
     {
       "source": "/public/share/:path*",
