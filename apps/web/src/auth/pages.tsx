@@ -9,7 +9,7 @@ import { AppDownloadSoonView } from "../components/home/AppDownloadSoonView";
 import { HomeView } from "../components/home/HomeView";
 import { CoachLandingView } from "../components/home/CoachLandingView";
 import { SharedPostPage } from "../components/shared/SharedPostPage";
-import { PrivacyPage, RefundPolicyPage, TermsPage } from "../components/legal/LegalPages";
+import { DeleteAccountPage, PrivacyPage, RefundPolicyPage, TermsPage } from "../components/legal/LegalPages";
 import { assetUrl } from "../lib/urls";
 import { brand } from "../lib/brand";
 import { useAuth } from "./AuthContext";
@@ -126,6 +126,14 @@ export function RefundPolicyPageRoute() {
   if (isTransitioning) return <TransitionScreen message={transitionMessage} />;
   if (user && token) return <Navigate to={homePathForRole(user.role)} replace />;
   return <RefundPolicyPage />;
+}
+
+export function DeleteAccountPageRoute() {
+  const { isTransitioning, transitionMessage } = useAuth();
+  if (isTransitioning) return <TransitionScreen message={transitionMessage} />;
+  // Acessível com ou sem login: o Google Play exige a página de exclusão
+  // alcançável por quem tem conta e por quem já desinstalou o app.
+  return <DeleteAccountPage />;
 }
 
 export function CoachAthleteInvitePage() {

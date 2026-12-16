@@ -17,7 +17,10 @@
       "bundleIdentifier": "com.edersonprogramador.apptreino",
       "buildNumber": "1",
       "infoPlist": {
-        "UIBackgroundModes": ["audio", "location"],
+        "UIBackgroundModes": [
+          "audio",
+          "location"
+        ],
         "ITSAppUsesNonExemptEncryption": false,
         "NSMotionUsageDescription": "O ATLLY usa movimento e passos para gravar caminhada, corrida e treinos.",
         "NSLocationWhenInUseUsageDescription": "Permitir a localização para gravar corrida, caminhada e ciclismo.",
@@ -44,11 +47,6 @@
         "ACTIVITY_RECOGNITION",
         "BODY_SENSORS",
         "HIGH_SAMPLING_RATE_SENSORS",
-        "android.permission.health.READ_HEART_RATE",
-        "android.permission.health.READ_STEPS",
-        "android.permission.health.READ_DISTANCE",
-        "android.permission.health.READ_EXERCISE",
-        "android.permission.health.READ_ACTIVE_CALORIES_BURNED",
         "ACCESS_FINE_LOCATION",
         "ACCESS_COARSE_LOCATION",
         "ACCESS_BACKGROUND_LOCATION",

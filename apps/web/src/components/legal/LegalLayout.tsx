@@ -34,6 +34,9 @@ export function LegalLayout({ title, children }: LegalLayoutProps) {
             <Link className="text-brand-gold hover:underline" to={paths.refundPolicy}>
               Reembolso
             </Link>
+            <Link className="text-brand-gold hover:underline" to={paths.deleteAccount}>
+              Excluir conta
+            </Link>
           </nav>
         </article>
       </main>

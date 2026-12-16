@@ -48,6 +48,7 @@ export const paths = {
   terms: "/termos",
   privacy: "/privacidade",
   refundPolicy: "/politica-reembolso",
+  deleteAccount: "/excluir-conta",
   admin: "/admin",
   student: "/aluno",
   coach: "/coach",
