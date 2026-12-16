@@ -12,6 +12,7 @@ import {
   HomePage,
   LoginPage,
   PrivacyPageRoute,
+  DeleteAccountPageRoute,
   RefundPolicyPageRoute,
   SharedPostRoute,
   StudentPage,
@@ -38,6 +39,7 @@ const AppRoutes = () => (
         <Route path={paths.terms} element={<TermsPageRoute />} />
         <Route path={paths.privacy} element={<PrivacyPageRoute />} />
         <Route path={paths.refundPolicy} element={<RefundPolicyPageRoute />} />
+        <Route path={paths.deleteAccount} element={<DeleteAccountPageRoute />} />
         <Route path={paths.sharedPost} element={<SharedPostRoute />} />
 
         <Route element={<GuestRoute />}>

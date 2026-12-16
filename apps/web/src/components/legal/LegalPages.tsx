@@ -171,3 +171,54 @@ export function RefundPolicyPage() {
     </LegalLayout>
   );
 }
+
+export function DeleteAccountPage() {
+  return (
+    <LegalLayout title="Excluir minha conta">
+      <p>
+        Você pode excluir sua conta do {brand.name} e os dados pessoais associados a qualquer momento, dentro do
+        aplicativo ou por e-mail. A exclusão é permanente e não pode ser desfeita.
+      </p>
+      <h2 className="text-base font-bold text-sand">Excluir pelo aplicativo</h2>
+      <ol className="list-decimal space-y-1 pl-5">
+        <li>Abra o aplicativo {brand.name} e entre na sua conta.</li>
+        <li>Acesse o seu perfil e toque em "Excluir conta".</li>
+        <li>Confirme a exclusão. Sua sessão é encerrada imediatamente.</li>
+      </ol>
+      <h2 className="text-base font-bold text-sand">Excluir sem o aplicativo</h2>
+      <p>
+        Envie um e-mail para{" "}
+        <a className="text-brand-gold underline" href={`mailto:${legalMeta.contactEmail}?subject=Excluir%20minha%20conta`}>
+          {legalMeta.contactEmail}
+        </a>{" "}
+        a partir do e-mail cadastrado na conta, com o assunto "Excluir minha conta". Confirmaremos a identidade do
+        solicitante e concluiremos a exclusão em até 15 dias, com confirmação por e-mail.
+      </p>
+      <h2 className="text-base font-bold text-sand">O que é excluído</h2>
+      <ul className="list-disc space-y-1 pl-5">
+        <li>Dados de cadastro: nome, e-mail, telefone e credenciais de acesso.</li>
+        <li>Histórico de treinos, atividades, métricas e dados de saúde registrados no aplicativo.</li>
+        <li>Publicações, fotos e interações na comunidade.</li>
+        <li>Vínculos com treinadores e academias.</li>
+      </ul>
+      <h2 className="text-base font-bold text-sand">O que pode ser mantido</h2>
+      <p>
+        Registros de pagamentos e documentos fiscais podem ser mantidos pelo prazo exigido pela legislação brasileira
+        (por exemplo, obrigações fiscais e de defesa do consumidor), de forma dissociada do seu perfil. Assinaturas
+        ativas são canceladas na exclusão; cobranças já confirmadas seguem a{" "}
+        <a className="text-brand-gold underline" href="/politica-reembolso">
+          Política de Reembolso
+        </a>
+        . Assinaturas feitas pela App Store ou pelo Google Play também devem ser canceladas na loja correspondente.
+      </p>
+      <h2 className="text-base font-bold text-sand">Dúvidas</h2>
+      <p>
+        Para qualquer dúvida sobre exclusão ou sobre seus dados pessoais, fale com{" "}
+        <a className="text-brand-gold underline" href={`mailto:${legalMeta.contactEmail}`}>
+          {legalMeta.contactEmail}
+        </a>
+        .
+      </p>
+    </LegalLayout>
+  );
+}
