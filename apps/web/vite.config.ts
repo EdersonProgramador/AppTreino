@@ -36,7 +36,13 @@ export default defineConfig({
   plugins: [
     react(),
     VitePWA({
-      registerType: "prompt",
+      /*
+       * autoUpdate + skipWaiting/clientsClaim: o build novo assume na
+       * próxima visita sem depender de o visitante aceitar um prompt.
+       * Com "prompt", quem ignorava/fechava o aviso continuava preso no
+       * CSS/HTML antigos do precache por tempo indeterminado.
+       */
+      registerType: "autoUpdate",
       injectRegister: false,
       includeAssets: ["assets/atlly-mark.png", "pwa/apple-touch-icon.png"],
       manifest: {
@@ -76,6 +82,9 @@ export default defineConfig({
         ]
       },
       workbox: {
+        skipWaiting: true,
+        clientsClaim: true,
+        cleanupOutdatedCaches: true,
         navigateFallback: `${pwaBase}index.html`,
         navigateFallbackDenylist: [/^\/api\//, new RegExp(`^${pwaPathPrefix || ""}/api/`)],
         globPatterns: ["**/*.{js,css,html,ico,png,svg,woff2}"],
@@ -85,7 +94,7 @@ export default defineConfig({
               url.origin === self.location.origin && url.pathname.startsWith(pwaAssetsPrefix),
             handler: "StaleWhileRevalidate",
             options: {
-              cacheName: "atlly-static-assets-v27",
+              cacheName: "atlly-static-assets-v28",
               expiration: { maxEntries: 80, maxAgeSeconds: 60 * 60 * 24 * 7 }
             }
           },

@@ -1,18 +1,31 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { readConsent, saveConsent } from "../../lib/consent";
+import { CONSENT_REOPEN_EVENT, readConsent, saveConsent, type ConsentState } from "../../lib/consent";
 
 export function ConsentBanner() {
   const [visible, setVisible] = useState(false);
+  const [current, setCurrent] = useState<ConsentState | null>(null);
+  const acceptRef = useRef<HTMLButtonElement | null>(null);
 
   useEffect(() => {
     setVisible(readConsent() === null);
+    const reopen = () => {
+      setCurrent(readConsent());
+      setVisible(true);
+    };
+    window.addEventListener(CONSENT_REOPEN_EVENT, reopen);
+    return () => window.removeEventListener(CONSENT_REOPEN_EVENT, reopen);
   }, []);
+
+  useEffect(() => {
+    if (visible && current !== null) acceptRef.current?.focus();
+  }, [visible, current]);
 
   if (!visible) return null;
 
   const choose = (granted: boolean) => {
     saveConsent({ analytics: granted, ads: granted });
+    setCurrent(null);
     setVisible(false);
   };
 
@@ -31,8 +44,15 @@ export function ConsentBanner() {
         </Link>
         .
       </p>
+      {current !== null ? (
+        <p className="mt-2 leading-relaxed text-sand-muted">
+          Sua escolha atual: {current.ads ? "aceitar" : "recusar"} cookies de medição e publicidade.
+          Ela continua valendo até você escolher de novo.
+        </p>
+      ) : null}
       <div className="mt-3 flex flex-wrap gap-2">
         <button
+          ref={acceptRef}
           type="button"
           onClick={() => choose(true)}
           className="rounded-full bg-brand-gold px-4 py-2 font-bold text-black"

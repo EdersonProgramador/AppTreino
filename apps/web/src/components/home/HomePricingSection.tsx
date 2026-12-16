@@ -110,12 +110,13 @@ export function HomePricingSection({
             <p className="home-plan-comparison__scroll-hint" aria-hidden="true">
               Deslize para ver todos os planos →
             </p>
-            <div
-              className="home-plan-comparison__table-wrap"
-              role="region"
-              aria-label="Tabela comparativa de planos (rolável na horizontal em telas estreitas)"
-              tabIndex={0}
-            >
+            <div className="home-plan-comparison__table-shell">
+              <div
+                className="home-plan-comparison__table-wrap"
+                role="region"
+                aria-label="Tabela comparativa de planos (rolável na horizontal em telas estreitas)"
+                tabIndex={0}
+              >
               <table className="home-plan-comparison__table">
                 <thead>
                   <tr>
@@ -153,6 +154,7 @@ export function HomePricingSection({
                   ))}
                 </tbody>
               </table>
+              </div>
             </div>
             {hasCoachPlan ? (
               <p className="home-plan-comparison__note">

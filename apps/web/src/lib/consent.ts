@@ -15,6 +15,7 @@ export type ConsentState = {
 
 export const CONSENT_STORAGE_KEY = "atlly-consent-v1";
 export const CONSENT_CHANGED_EVENT = "atlly-consent-changed";
+export const CONSENT_REOPEN_EVENT = "atlly-consent-reopen";
 
 export function parseConsent(raw: string | null | undefined): ConsentState | null {
   if (!raw) return null;
@@ -90,6 +91,16 @@ export function saveConsent(choice: { analytics: boolean; ads: boolean }): Conse
   }
   window.dispatchEvent(new CustomEvent(CONSENT_CHANGED_EVENT, { detail: state }));
   return state;
+}
+
+/**
+ * Reabre o banner de consentimento (controle "Preferências de cookies"
+ * no rodapé). Apenas mostra o banner: a escolha salva continua valendo
+ * até o visitante aceitar ou recusar de novo.
+ */
+export function requestConsentReview(): void {
+  if (typeof window === "undefined") return;
+  window.dispatchEvent(new CustomEvent(CONSENT_REOPEN_EVENT));
 }
 
 declare global {

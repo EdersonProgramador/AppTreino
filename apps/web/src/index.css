@@ -18654,6 +18654,18 @@ html.dark .app-store-icon-apple {
   color: var(--on-accent) !important;
 }
 
+/*
+ * O fundo do .ui-btn-primary é o gradiente coral/vermelho (--cinema-cta)
+ * nos dois temas: o rótulo precisa ser claro sempre. Sem esta regra, fora
+ * da landing (funil /ativar, login, checkout) o tema escuro herdava
+ * --on-accent (#05070c) e o texto sumia sobre o vermelho.
+ */
+.ui-btn-primary,
+.ui-btn-primary span,
+.ui-btn-primary svg {
+  color: #fff8f4 !important;
+}
+
 html.light .workspace-shell,
 html.light .workspace-content {
   color: var(--app-text);
@@ -26493,145 +26505,6 @@ html.is-pwa-standalone .student-pwa-install-banner {
   display: none;
 }
 
-.pwa-update-banner {
-  position: fixed;
-  inset: 0;
-  z-index: 300;
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-  padding: 12px;
-  padding-bottom: max(12px, env(safe-area-inset-bottom, constant(safe-area-inset-bottom, 0px)));
-  box-sizing: border-box;
-  pointer-events: auto;
-}
-
-html.has-portal-bottom-nav .pwa-update-banner,
-html.has-student-nav-pinned .pwa-update-banner {
-  padding-bottom: calc(var(--student-scroll-nav-clearance, 72px) + 10px);
-}
-
-.pwa-update-banner-backdrop {
-  position: absolute;
-  inset: 0;
-  border: 0;
-  margin: 0;
-  padding: 0;
-  background: rgba(5, 7, 12, 0.55);
-  backdrop-filter: blur(4px);
-  -webkit-backdrop-filter: blur(4px);
-  cursor: pointer;
-}
-
-.pwa-update-banner-panel {
-  position: relative;
-  z-index: 1;
-  width: min(100%, 420px);
-  border-radius: 20px;
-  border: 1px solid rgba(212, 175, 55, 0.35);
-  background: linear-gradient(165deg, rgba(212, 175, 55, 0.12), rgba(9, 9, 11, 0.98));
-  color: #f4f4f5;
-  box-shadow: 0 24px 56px rgba(0, 0, 0, 0.5);
-  overflow: hidden;
-}
-
-.pwa-update-banner-inner {
-  display: grid;
-  grid-template-columns: auto 1fr auto;
-  align-items: start;
-  gap: 12px;
-  padding: 16px 16px 12px;
-}
-
-.pwa-update-banner-icon {
-  flex-shrink: 0;
-  color: #e8c547;
-  margin-top: 2px;
-}
-
-.pwa-update-banner-copy {
-  min-width: 0;
-  display: grid;
-  gap: 6px;
-  font-size: 13px;
-  line-height: 1.4;
-}
-
-.pwa-update-banner-copy strong {
-  font-size: 15px;
-  font-weight: 800;
-  line-height: 1.25;
-}
-
-.pwa-update-banner-copy span {
-  color: rgba(244, 244, 245, 0.78);
-}
-
-.pwa-update-banner-actions {
-  display: grid;
-  grid-template-columns: 1fr 1.2fr;
-  gap: 10px;
-  padding: 0 16px 16px;
-}
-
-.pwa-update-banner-cta,
-.pwa-update-banner-secondary {
-  border: 0;
-  border-radius: 12px;
-  min-height: 44px;
-  padding: 10px 14px;
-  font-size: 14px;
-  font-weight: 800;
-  cursor: pointer;
-}
-
-.pwa-update-banner-cta {
-  background: linear-gradient(145deg, #d4af37, #b8922a);
-  color: #0a0a0a;
-}
-
-.pwa-update-banner-cta:disabled {
-  opacity: 0.7;
-  cursor: wait;
-}
-
-.pwa-update-banner-secondary {
-  background: rgba(244, 244, 245, 0.08);
-  color: rgba(244, 244, 245, 0.92);
-  border: 1px solid rgba(244, 244, 245, 0.14);
-}
-
-.pwa-update-banner-dismiss {
-  display: grid;
-  place-items: center;
-  border: 0;
-  background: transparent;
-  color: rgba(244, 244, 245, 0.55);
-  cursor: pointer;
-  padding: 4px;
-  margin: -4px -4px 0 0;
-}
-
-html.light .pwa-update-banner-panel {
-  background: linear-gradient(165deg, rgba(212, 175, 55, 0.1), rgba(250, 250, 250, 0.99));
-  color: #18181b;
-  border-color: rgba(212, 175, 55, 0.4);
-}
-
-html.light .pwa-update-banner-copy span {
-  color: rgba(24, 24, 27, 0.65);
-}
-
-html.light .pwa-update-banner-secondary {
-  background: rgba(24, 24, 27, 0.05);
-  color: #18181b;
-  border-color: rgba(24, 24, 27, 0.12);
-}
-
-html.has-pwa-update-prompt body {
-  overflow: hidden;
-}
-
 .student-pwa-install-banner.is-expanded {
   flex-direction: column;
   align-items: stretch;
@@ -30276,6 +30149,11 @@ html.light .student-app-shell .student-hero-card {
   isolation: isolate;
   overflow: hidden;
   border-block: 1px solid rgba(180, 210, 255, 0.08);
+  /* Base opaca própria: se alguma camada do backdrop falhar ao pintar
+     (WebKit em navegadores in-app), a seção continua escura e o texto
+     claro mantém o contraste em vez de cair sobre o fundo claro do app. */
+  background-color: #05070c;
+  color: #ecf2fa;
 }
 
 .home-pricing-cinema__backdrop {
@@ -30365,13 +30243,53 @@ html.light .student-app-shell .student-hero-card {
  * A regra global `html.light p { color: var(--app-text-muted) !important }`
  * atropelava a copy e a nota desta seção (sempre escura, mesmo no tema
  * claro do app). Override escopado para a cor pretendida valer nos dois temas.
+ * A seção é um bloco "cinema" sempre escuro: todos os textos dela ficam
+ * fixados aqui para nenhuma regra global do tema claro (h1–h6, p, small)
+ * lavar título, comparativo ou rodapé da tabela.
  */
+html.light .home-pricing-cinema__title {
+  color: #ecf2fa !important;
+}
+
+html.light .home-pricing-cinema__title-accent {
+  color: #d4af37 !important;
+}
+
+html.light .home-pricing-cinema .home-telemetry-label {
+  color: #7ad4f0 !important;
+}
+
 html.light .home-pricing-cinema__copy {
   color: #c9d6e8 !important;
 }
 
+html.light .home-plan-comparison__title {
+  color: #ecf2fa !important;
+}
+
+html.light .home-plan-comparison__scroll-hint {
+  color: #a4b2c6 !important;
+}
+
+html.light .home-plan-comparison__table thead th {
+  color: #e8c547 !important;
+}
+
+html.light .home-plan-comparison__table tbody th,
+html.light .home-plan-comparison__table td {
+  color: #c7d3e3 !important;
+}
+
 html.light .home-plan-comparison__note {
-  color: #93a5bd !important;
+  color: #a4b2c6 !important;
+}
+
+html.light .home-pricing-trust strong {
+  color: #ecf2fa !important;
+}
+
+html.light .home-pricing-trust p {
+  color: #a4b2c6 !important;
 }
 
 .home-plan-showcase-grid {
@@ -30529,8 +30447,8 @@ html.light .home-plan-comparison__note {
   margin: 1rem 0 0;
   font-size: 0.75rem;
   line-height: 1.55;
-  /* 12px precisa de margem: #93a5bd ≈ 8:1 sobre o fundo escuro */
-  color: #93a5bd;
+  /* 12px precisa de margem: #a4b2c6 ≈ 9.4:1 sobre o fundo escuro */
+  color: #a4b2c6;
 }
 
 .home-plan-showcase-card__glow {
@@ -30796,9 +30714,14 @@ html.light .home-plan-comparison__note {
   color: #ecf2fa;
 }
 
+.home-plan-comparison__table-shell {
+  position: relative;
+}
+
 .home-plan-comparison__table-wrap {
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
   scrollbar-width: thin;
   scrollbar-color: rgba(212, 175, 55, 0.45) rgba(255, 255, 255, 0.05);
 }
@@ -30822,33 +30745,33 @@ html.light .home-plan-comparison__note {
   font-size: 0.72rem;
   font-weight: 700;
   letter-spacing: 0.04em;
-  color: #93a5bd;
+  color: #a4b2c6;
 }
 
 .home-plan-comparison__table {
   width: 100%;
   min-width: 36rem;
-  border-collapse: collapse;
+  /*
+   * Bordas separadas (não "collapse"): com border-collapse: collapse o
+   * WebKit não pinta fundo/bordas de células sticky e pode apagar a
+   * tabela inteira em contêineres com rolagem. Fundos opacos explícitos
+   * em tabela e células garantem a pintura em qualquer motor.
+   */
+  border-collapse: separate;
+  border-spacing: 0;
+  background: #0a101c;
   font-size: 0.8125rem;
 }
 
 /*
  * Até 900px a tabela rola na horizontal com a coluna "Recurso" fixa:
  * nenhuma coluna de plano fica fora de alcance e o nome do recurso
- * continua visível durante a rolagem. O fade na borda direita e a
- * dica textual indicam que há mais colunas.
+ * continua visível durante a rolagem. A dica textual indica que há
+ * mais colunas. Sem mask-image no contêiner rolável: máscara + sticky
+ * é uma combinação que o WebKit pinta mal (conteúdo some/bloco preto);
+ * o fade da borda vira um overlay fora da área rolável (shell::after).
  */
 @media (max-width: 900px) {
-  .home-plan-comparison__scroll-hint {
-    display: block;
-  }
-
-  .home-plan-comparison__table-wrap {
-    position: relative;
-    mask-image: linear-gradient(to right, #000 calc(100% - 1.25rem), transparent 100%);
-    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 1.25rem), transparent 100%);
-  }
-
   .home-plan-comparison__table {
     min-width: 30rem;
     table-layout: fixed;
@@ -30874,10 +30797,32 @@ html.light .home-plan-comparison__note {
   }
 }
 
+/*
+ * Dica + fade só onde a tabela realmente transborda (contêiner < 30rem):
+ * em telas ~786px a tabela cabe inteira e o fade só cortaria o cabeçalho.
+ */
+@media (max-width: 600px) {
+  .home-plan-comparison__scroll-hint {
+    display: block;
+  }
+
+  .home-plan-comparison__table-shell::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: 1.25rem;
+    pointer-events: none;
+    background: linear-gradient(to right, rgba(10, 16, 28, 0), #0a101c);
+  }
+}
+
 .home-plan-comparison__table th,
 .home-plan-comparison__table td {
   padding: 0.75rem 0.65rem;
   border-bottom: 1px solid rgba(180, 210, 255, 0.08);
+  background: #0a101c;
   text-align: center;
 }
 
@@ -30887,12 +30832,17 @@ html.light .home-plan-comparison__note {
   font-weight: 800;
   letter-spacing: 0.06em;
   text-transform: uppercase;
+  background: #0d1524;
   color: #e8c547;
 }
 
 .home-plan-comparison__table tbody th {
   text-align: left;
   font-weight: 600;
+  color: #c7d3e3;
+}
+
+.home-plan-comparison__table td {
   color: #c7d3e3;
 }
 
@@ -30907,13 +30857,13 @@ html.light .home-plan-comparison__note {
 }
 
 .home-plan-comparison__yes {
-  background: rgba(52, 211, 153, 0.12);
+  background: rgba(52, 211, 153, 0.16);
   color: #86efac;
 }
 
 .home-plan-comparison__no {
-  background: rgba(255, 255, 255, 0.04);
-  color: #6e7c94;
+  background: rgba(255, 255, 255, 0.06);
+  color: #a4b2c6;
 }
 
 .home-pricing-trust {
