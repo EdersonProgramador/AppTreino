@@ -6701,7 +6701,7 @@ html.is-pwa-standalone.has-student-app-shell .student-app-shell.workout-immersiv
   place-items: center;
   border: 1px solid rgba(223, 102, 60, 0.55);
   border-radius: 10px;
-  background: linear-gradient(135deg, #e06a3c, #c73d2e);
+  background: linear-gradient(135deg, #b03a26, #9c2f20);
   color: #fff;
   box-shadow: 0 6px 16px rgba(199, 61, 46, 0.35);
   transition: transform 140ms ease, filter 140ms ease;
@@ -6864,7 +6864,7 @@ html.is-pwa-standalone.has-student-app-shell .student-app-shell.workout-immersiv
   place-items: center;
   border: 1px solid rgba(223, 102, 60, 0.55) !important;
   border-radius: 10px !important;
-  background: linear-gradient(135deg, #e06a3c, #c73d2e) !important;
+  background: linear-gradient(135deg, #b03a26, #9c2f20) !important;
   color: #fff !important;
   box-shadow: 0 6px 16px rgba(199, 61, 46, 0.35);
   transition: transform 140ms ease, filter 140ms ease;
@@ -19164,8 +19164,8 @@ html.light .student-sync-open {
 html.light .student-notification-close,
 html.light .student-streak-modal-close {
   color: #fff !important;
-  border-color: rgba(199, 61, 46, 0.55) !important;
-  background: linear-gradient(135deg, #e06a3c, #c73d2e) !important;
+  border-color: rgba(156, 47, 32, 0.55) !important;
+  background: linear-gradient(135deg, #b03a26, #9c2f20) !important;
   box-shadow: 0 6px 16px rgba(199, 61, 46, 0.28) !important;
 }
 
@@ -30165,7 +30165,8 @@ html.light .student-app-shell .student-hero-card {
 }
 
 .activate-funnel-step.is-current .activate-funnel-step__dot {
-  background: linear-gradient(145deg, #e06a3c, #c73d2e);
+  /* Número do passo em branco: stops AA (≥4.5:1), não o coral claro */
+  background: linear-gradient(145deg, #b03a26, #9c2f20);
   border-color: transparent;
   color: #fff;
 }
