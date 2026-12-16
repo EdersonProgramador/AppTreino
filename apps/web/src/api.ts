@@ -96,10 +96,37 @@ async function getErrorMessage(response: Response) {
 
 /** O Render free hiberna: a primeira chamada devolve 502/503 enquanto acorda. */
 const COLD_START_STATUSES = new Set([502, 503, 504]);
-const RETRY_DELAYS_MS = [2_000, 5_000];
+const RETRY_DELAYS_MS = [1_500, 4_000];
+
+/**
+ * Teto por tentativa de leitura. Sem timeout, um fetch pendurado (API
+ * acordando, conexão travada) deixa a UI em "Carregando…" para sempre;
+ * com timeout, a tentativa falha rápido e entra no retry.
+ */
+export const API_GET_TIMEOUT_MS = 12_000;
+
+/** Status 0 = falha de rede/timeout (sem resposta HTTP). */
+export function isRetryableGetStatus(status: number): boolean {
+  return status === 0 || COLD_START_STATUSES.has(status);
+}
 
 function sleep(ms: number) {
   return new Promise<void>((resolve) => setTimeout(resolve, ms));
+}
+
+async function fetchWithTimeout(url: string, init: RequestInit, timeoutMs: number): Promise<Response> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    return await fetch(url, { ...init, signal: controller.signal });
+  } catch (err) {
+    if (err instanceof DOMException && err.name === "AbortError") {
+      throw new ApiError(0, "A conexão demorou demais. Tentando novamente…");
+    }
+    throw new ApiError(0, "Falha de conexão com o servidor.");
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 /**
@@ -107,13 +134,17 @@ function sleep(ms: number) {
  * ao servidor, e repetir criaria post ou live duplicados; um upload repetido no
  * pior caso deixa um arquivo órfão.
  */
-async function withColdStartRetry<T>(attempt: () => Promise<T>, maxAttempts: number): Promise<T> {
+async function withColdStartRetry<T>(
+  attempt: () => Promise<T>,
+  maxAttempts: number,
+  isRetryable: (err: unknown) => boolean = (err) =>
+    err instanceof ApiError && COLD_START_STATUSES.has(err.status)
+): Promise<T> {
   for (let i = 0; ; i++) {
     try {
       return await attempt();
     } catch (err) {
-      const coldStart = err instanceof ApiError && COLD_START_STATUSES.has(err.status);
-      if (!coldStart || i >= maxAttempts - 1) throw err;
+      if (!isRetryable(err) || i >= maxAttempts - 1) throw err;
       await sleep(RETRY_DELAYS_MS[i]);
     }
   }
@@ -144,13 +175,19 @@ async function parseResponse<T>(response: Response, hadSessionToken: boolean): P
 }
 
 export async function apiGet<T>(path: string, token?: string | null): Promise<T> {
-  return withColdStartRetry(async () => {
-    const response = await fetch(`${apiUrl(path)}`, {
-      headers: authHeaders(token)
-    });
+  return withColdStartRetry(
+    async () => {
+      const response = await fetchWithTimeout(
+        `${apiUrl(path)}`,
+        { headers: authHeaders(token) },
+        API_GET_TIMEOUT_MS
+      );
 
-    return parseResponse<T>(response, Boolean(token));
-  }, RETRY_DELAYS_MS.length + 1);
+      return parseResponse<T>(response, Boolean(token));
+    },
+    RETRY_DELAYS_MS.length + 1,
+    (err) => err instanceof ApiError && isRetryableGetStatus(err.status)
+  );
 }
 
 export async function apiPost<T>(path: string, body: unknown, token?: string | null): Promise<T> {
