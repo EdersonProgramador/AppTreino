@@ -1,6 +1,5 @@
-import { Check, Minus, ShieldCheck } from "lucide-react";
-import { planComparisonMatrix } from "../../lib/home-content";
-import type { CatalogPlan } from "../../lib/plan-catalog";
+import { Check, Minus, RotateCcw, ShieldCheck } from "lucide-react";
+import { buildPlanComparison, planCountTitle, type CatalogPlan } from "../../lib/plan-catalog";
 import { PlanShowcaseCard } from "./PlanShowcaseCard";
 
 function SectionEyebrow({ children }: { children: React.ReactNode }) {
@@ -10,12 +9,30 @@ function SectionEyebrow({ children }: { children: React.ReactNode }) {
 type HomePricingSectionProps = {
   plans: CatalogPlan[];
   loading: boolean;
+  slowLoading?: boolean;
+  error?: string | null;
+  onRetry?: () => void;
   monthlyBaseline: CatalogPlan | null;
   onStart: (planCode?: string) => void;
 };
 
-export function HomePricingSection({ plans, loading, monthlyBaseline, onStart }: HomePricingSectionProps) {
-  const showComparison = !loading && plans.length >= 2 && plans.length <= 4;
+function isCoachPlan(plan: CatalogPlan): boolean {
+  return `${plan.code} ${plan.name}`.toLowerCase().includes("coach");
+}
+
+export function HomePricingSection({
+  plans,
+  loading,
+  slowLoading = false,
+  error = null,
+  onRetry,
+  monthlyBaseline,
+  onStart
+}: HomePricingSectionProps) {
+  const showComparison = !loading && plans.length >= 2;
+  const comparisonRows = showComparison ? buildPlanComparison(plans) : [];
+  const hasCoachPlan = plans.some(isCoachPlan);
+  const title = loading ? "Planos para cada momento" : planCountTitle(plans.length);
 
   return (
     <section id="planos" className="home-pricing-cinema">
@@ -29,32 +46,57 @@ export function HomePricingSection({ plans, loading, monthlyBaseline, onStart }:
         <header className="home-pricing-cinema__head">
           <SectionEyebrow>Planos ATLLY</SectionEyebrow>
           <h2 className="home-pricing-cinema__title ui-display">
-            Três níveis. Uma evolução.
+            {title}. Uma evolução.
             <span className="home-pricing-cinema__title-accent">Escolha seu comando.</span>
           </h2>
           <p className="home-pricing-cinema__copy">
-            Do primeiro passo à performance completa — com orientação inteligente quando você quiser ir além.
-            Acesso imediato após confirmação. Garantia de 7 dias.
+            Do primeiro passo à performance completa — com o ATLLY AI Coach incluído para assinantes com
+            matrícula ativa. Acesso imediato após confirmação. Garantia de 7 dias.
           </p>
         </header>
 
         <div className="home-plan-showcase-grid">
           {loading ? (
-            <article className="home-plan-showcase-card home-plan-showcase-card--loading">
+            <article
+              className="home-plan-showcase-card home-plan-showcase-card--loading"
+              aria-busy="true"
+              aria-live="polite"
+            >
+              <div className="home-plan-loading" aria-hidden="true">
+                <span className="home-plan-loading__bar home-plan-loading__bar--short" />
+                <span className="home-plan-loading__bar" />
+                <span className="home-plan-loading__bar" />
+                <span className="home-plan-loading__bar home-plan-loading__bar--cta" />
+              </div>
               <p>Carregando planos…</p>
+              {slowLoading ? (
+                <p className="home-plan-loading__hint">
+                  A conexão está demorando — o servidor pode estar acordando. Aguarde alguns segundos.
+                </p>
+              ) : null}
             </article>
           ) : plans.length > 0 ? (
             plans.map((plan) => (
               <PlanShowcaseCard
                 key={plan.code}
                 plan={plan}
+                catalogPlans={plans}
                 monthlyBaseline={monthlyBaseline}
                 onActivate={() => onStart(plan.code)}
               />
             ))
           ) : (
-            <article className="home-plan-showcase-card home-plan-showcase-card--loading">
-              <p>Planos indisponíveis no momento.</p>
+            <article className="home-plan-showcase-card home-plan-showcase-card--error" role="alert">
+              <p>{error ?? "Planos indisponíveis no momento."}</p>
+              <p className="home-plan-loading__hint">
+                Verifique sua conexão e tente novamente — os preços são carregados direto do sistema ATLLY.
+              </p>
+              {onRetry ? (
+                <button type="button" className="home-plan-retry-btn" onClick={onRetry}>
+                  <RotateCcw size={16} />
+                  Tentar novamente
+                </button>
+              ) : null}
             </article>
           )}
         </div>
@@ -78,7 +120,7 @@ export function HomePricingSection({ plans, loading, monthlyBaseline, onStart }:
                   </tr>
                 </thead>
                 <tbody>
-                  {planComparisonMatrix.map((row) => (
+                  {comparisonRows.map((row) => (
                     <tr key={row.feature}>
                       <th scope="row">{row.feature}</th>
                       {plans.map((plan, index) => {
@@ -86,12 +128,14 @@ export function HomePricingSection({ plans, loading, monthlyBaseline, onStart }:
                         return (
                           <td key={`${row.feature}-${plan.code}`}>
                             {included ? (
-                              <span className="home-plan-comparison__yes" aria-label="Incluído">
-                                <Check size={16} />
+                              <span className="home-plan-comparison__yes">
+                                <Check size={16} aria-hidden="true" />
+                                <span className="sr-only">Incluído</span>
                               </span>
                             ) : (
-                              <span className="home-plan-comparison__no" aria-label="Não incluído">
-                                <Minus size={16} />
+                              <span className="home-plan-comparison__no">
+                                <Minus size={16} aria-hidden="true" />
+                                <span className="sr-only">Não incluído</span>
                               </span>
                             )}
                           </td>
@@ -102,6 +146,12 @@ export function HomePricingSection({ plans, loading, monthlyBaseline, onStart }:
                 </tbody>
               </table>
             </div>
+            {hasCoachPlan ? (
+              <p className="home-plan-comparison__note">
+                Os recursos de atleta valem para o assinante de cada plano. No plano para profissionais, os
+                alunos vinculados ao coach têm acesso conforme o vínculo — veja os benefícios no card do plano.
+              </p>
+            ) : null}
           </div>
         ) : null}
 

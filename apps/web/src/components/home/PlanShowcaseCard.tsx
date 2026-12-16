@@ -1,8 +1,9 @@
-import { ArrowRight, Check, Sparkles } from "lucide-react";
-import { formatPlanPriceLines, type CatalogPlan } from "../../lib/plan-catalog";
+import { ArrowRight, Check, Users } from "lucide-react";
+import { formatPlanPriceLines, visibleCardBenefits, type CatalogPlan } from "../../lib/plan-catalog";
 
 type PlanShowcaseCardProps = {
   plan: CatalogPlan;
+  catalogPlans: CatalogPlan[];
   monthlyBaseline: CatalogPlan | null;
   onActivate: () => void;
 };
@@ -12,15 +13,16 @@ function isCoachTier(plan: CatalogPlan): boolean {
   return haystack.includes("coach");
 }
 
-export function PlanShowcaseCard({ plan, monthlyBaseline, onActivate }: PlanShowcaseCardProps) {
+export function PlanShowcaseCard({ plan, catalogPlans, monthlyBaseline, onActivate }: PlanShowcaseCardProps) {
   const priceLines = formatPlanPriceLines(plan, monthlyBaseline);
-  const benefits = plan.cardBenefits.length > 0 ? plan.cardBenefits : ["Acesso completo ao ecossistema ATLLY"];
+  const visibleBenefits = visibleCardBenefits(plan, catalogPlans);
+  const benefits = visibleBenefits.length > 0 ? visibleBenefits : ["Acesso completo ao ecossistema ATLLY"];
   const featured = plan.isFeatured || Boolean(plan.badgeLabel);
   const coachTier = isCoachTier(plan);
 
   return (
     <article
-      className={`home-plan-showcase-card${featured ? " is-featured" : ""}${coachTier ? " is-coach" : ""}`}
+      className={`home-plan-showcase-card${featured ? " is-featured" : ""}${coachTier ? " is-coach" : ""}${plan.badgeLabel ? " has-badge" : ""}`}
     >
       <div className="home-plan-showcase-card__glow" aria-hidden="true" />
       <div className="home-plan-showcase-card__scan" aria-hidden="true" />
@@ -31,8 +33,8 @@ export function PlanShowcaseCard({ plan, monthlyBaseline, onActivate }: PlanShow
         <div>
           {coachTier ? (
             <span className="home-plan-showcase-card__eyebrow">
-              <Sparkles size={12} />
-              Orientação inteligente
+              <Users size={12} />
+              Para profissionais
             </span>
           ) : featured ? (
             <span className="home-plan-showcase-card__eyebrow home-plan-showcase-card__eyebrow--gold">Performance completa</span>

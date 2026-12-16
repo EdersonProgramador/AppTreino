@@ -225,18 +225,12 @@ export const audienceSegments: Array<{ title: string; text: string; featured?: b
  * "Constância na prática" (cenários de uso, sem pessoas fictícias).
  */
 
-/** Matriz comparativa alinhada à ordem Start → Pro → Atlly Coach (sortOrder no admin). */
-export const planComparisonMatrix = [
-  { feature: "Treinos digitais e programas", included: [true, true, true] },
-  { feature: "Registro de cargas e séries", included: [true, true, true] },
-  { feature: "Avaliação física e BioCore", included: [true, true, true] },
-  { feature: "Comunidade e desafios", included: [true, true, true] },
-  { feature: "Corrida, caminhada e ciclismo GPS", included: [false, true, true] },
-  { feature: "Histórico completo de atividades", included: [false, true, true] },
-  { feature: "Acompanhamento de progresso", included: [false, true, true] },
-  { feature: "Suporte prioritário", included: [false, true, true] },
-  { feature: "ATLLY AI Coach", included: [false, false, true] }
-] as const;
+/**
+ * O comparativo de planos NÃO mora aqui: ele é derivado dos dados reais
+ * de cada plano (featureKeys + benefícios do card) em
+ * `buildPlanComparison` (lib/plan-catalog.ts). Matriz fixa por posição
+ * quebra sempre que o catálogo muda (plano criado/removido no admin).
+ */
 
 export const monthlyPlanPerks = [
   "Acesso à ATLLY",
