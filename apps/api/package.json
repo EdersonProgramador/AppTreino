@@ -37,7 +37,7 @@
   },
   "devDependencies": {
     "@types/ffmpeg-static": "^3.0.3",
-    "@types/node": "^20.14.10",
+    "@types/node": "^26.6.12",
     "tsx": "^4.16.2",
     "typescript": "^5.5.4"
   }
