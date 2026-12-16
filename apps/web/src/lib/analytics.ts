@@ -130,7 +130,7 @@ export function trackViewContent(input: {
   planCode: string;
   planName?: string | null;
   valueCents?: number | null;
-}) {
+}): boolean {
   const eventId = newMetaEventId();
   trackAnalyticsEvent("view_item", {
     plan_code: input.planCode,
@@ -139,7 +139,7 @@ export function trackViewContent(input: {
     meta_event_id: eventId
   });
   trackGa4ViewItem(input);
-  trackMetaViewContent({ ...input, eventId });
+  return trackMetaViewContent({ ...input, eventId });
 }
 
 export function trackCompleteRegistration(planCode?: string | null, valueCents?: number | null) {

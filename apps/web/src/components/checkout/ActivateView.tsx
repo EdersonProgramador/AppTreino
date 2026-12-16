@@ -160,15 +160,23 @@ export function ActivateView() {
     const key = `atlly-viewcontent-${selectedPlanRow.code}`;
     try {
       if (window.sessionStorage.getItem(key)) return;
-      window.sessionStorage.setItem(key, "1");
     } catch {
       // segue mesmo sem storage
     }
-    trackViewContent({
+    const dispatched = trackViewContent({
       planCode: selectedPlanRow.code,
       planName: selectedPlanRow.name,
       valueCents: getEffectivePriceCents(selectedPlanRow)
     });
+    // Só marca como disparado se o evento saiu (ex.: consentimento concedido);
+    // sem isso, aceitar cookies depois ainda dispara o ViewContent.
+    if (dispatched) {
+      try {
+        window.sessionStorage.setItem(key, "1");
+      } catch {
+        // sem storage, o efeito pode repetir; aceitável
+      }
+    }
   }, [loading, selectedPlanRow]);
   const checkoutCoupon = couponValidForSelection && appliedCoupon ? appliedCoupon : null;
 
