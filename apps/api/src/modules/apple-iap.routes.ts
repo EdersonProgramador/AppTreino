@@ -110,18 +110,15 @@ export async function registerAppleIapRoutes(app: FastifyInstance) {
     }
 
     const payload = z
-      .object({
-        event: z
-          .object({
-            type: z.string(),
-            app_user_id: z.string().optional().nullable(),
-            product_id: z.string().optional().nullable(),
-            transaction_id: z.string().optional().nullable(),
-            original_transaction_id: z.string().optional().nullable()
-          })
-          .passthrough()
+      .looseObject({
+        event: z.looseObject({
+          type: z.string(),
+          app_user_id: z.string().optional().nullable(),
+          product_id: z.string().optional().nullable(),
+          transaction_id: z.string().optional().nullable(),
+          original_transaction_id: z.string().optional().nullable()
+        })
       })
-      .passthrough()
       .parse(request.body ?? {});
 
     const userId = payload.event.app_user_id?.trim();

@@ -27,7 +27,7 @@ const registerBodySchema = z.object({
   unitId: z.string().min(1),
   name: z.string().trim().min(2).max(120),
   gender: z.enum(["MALE", "FEMALE"]),
-  email: z.string().trim().email().optional(),
+  email: z.string().trim().pipe(z.email()).optional(),
   phone: z.string().trim().min(8).max(20).optional(),
   initialPassword: z.string().min(8).max(72).optional()
 });

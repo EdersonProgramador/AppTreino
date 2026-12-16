@@ -72,8 +72,8 @@ const agendaSlotBodySchema = z.object({
   coachId: z.string().min(1),
   trainingType: z.string().trim().min(2).max(120),
   locationName: z.string().trim().min(2).max(160),
-  startsAt: z.string().datetime(),
-  endsAt: z.string().datetime(),
+  startsAt: z.iso.datetime(),
+  endsAt: z.iso.datetime(),
   capacity: z.number().int().positive().max(500).default(15),
   modalityId: z.string().optional()
 });

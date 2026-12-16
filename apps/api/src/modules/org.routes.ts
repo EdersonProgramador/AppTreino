@@ -137,7 +137,8 @@ async function createOrganizationWithUniqueSlug(input: {
 
 const organizationBodySchema = z.object({
   name: z.string().trim().min(2).max(120),
-  slug: z.preprocess((value) => (typeof value === "string" ? normalizeSlug(value) : value), slugSchema),
+  slug: z.transform((value) => (typeof value === "string" ? normalizeSlug(value) : value))
+    .pipe(slugSchema),
   type: z.enum(["ACADEMY", "BOX", "STUDIO", "RUNNING_TEAM", "OTHER"]).default("OTHER")
 });
 
@@ -1130,7 +1131,7 @@ export async function registerOrgRoutes(app: FastifyInstance) {
     description: z.string().trim().max(500).optional(),
     modalityId: z.string().optional(),
     capacity: z.number().int().positive().max(500).optional(),
-    scheduleData: z.record(z.unknown()).optional()
+    scheduleData: z.record(z.string(), z.unknown()).optional()
   });
 
   app.get("/org/organizations/:organizationId/classes", async (request) => {
@@ -1741,7 +1742,7 @@ export async function registerOrgRoutes(app: FastifyInstance) {
         modalityId: z.string().nullable().optional(),
         capacity: z.number().int().positive().max(500).nullable().optional(),
         status: z.enum(["ACTIVE", "INACTIVE", "ARCHIVED"]).optional(),
-        scheduleData: z.record(z.unknown()).optional()
+        scheduleData: z.record(z.string(), z.unknown()).optional()
       })
       .parse(request.body);
 
@@ -2273,7 +2274,7 @@ export async function registerOrgRoutes(app: FastifyInstance) {
       .object({
         organizationId: z.string().min(1),
         unitId: z.string().optional(),
-        email: z.string().trim().email(),
+        email: z.string().trim().pipe(z.email()),
         name: z.string().trim().min(2).max(120),
         role: z.enum(["ORGANIZATION_ADMIN", "UNIT_MANAGER", "COACH", "NUTRITIONIST"])
       })

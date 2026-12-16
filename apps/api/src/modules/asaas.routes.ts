@@ -101,7 +101,7 @@ const asaasWebhookSchema = z
 
       if (!externalReference && !asaasId) {
         ctx.addIssue({
-          code: z.ZodIssueCode.custom,
+          code: "custom",
           path: ["payment"],
           message: "Referência externa do pagamento é obrigatória."
         });

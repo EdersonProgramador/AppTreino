@@ -92,7 +92,7 @@ function assertMirrorUploadPath(input: string) {
 
 const userSchema = z.object({
   name: z.string().min(2),
-  email: z.string().email(),
+  email: z.email(),
   password: z.string().min(8).optional(),
   role: z.enum(["ADMIN", "USER"]).default("USER"),
   status: z.enum(["ACTIVE", "INACTIVE"]).default("ACTIVE"),
@@ -108,7 +108,7 @@ const userSchema = z.object({
 });
 
 const updateUserSchema = userSchema.partial().extend({
-  email: z.string().email().optional(),
+  email: z.email().optional(),
   password: z.string().min(8).optional().or(z.literal(""))
 });
 
@@ -140,7 +140,7 @@ const workoutProgramSchema = workoutSchema.extend({
   assignToActiveStudents: z.coerce.boolean().default(true)
 });
 
-const urlOrRelative = z.union([z.string().url(), z.literal(""), z.string().startsWith("/")]);
+const urlOrRelative = z.union([z.url(), z.literal(""), z.string().startsWith("/")]);
 
 const cmsExerciseSchema = z.object({
   title: z.string().min(2),
@@ -194,19 +194,19 @@ const cmsWorkoutExerciseSchema = z
   })
   .superRefine((value, context) => {
     if (["DURATION", "HOLD"].includes(value.prescriptionType) && !value.durationSeconds) {
-      context.addIssue({ code: z.ZodIssueCode.custom, path: ["durationSeconds"], message: "Informe a duração em segundos." });
+      context.addIssue({ code: "custom", path: ["durationSeconds"], message: "Informe a duração em segundos." });
     }
     if (value.prescriptionType === "DISTANCE" && !value.distanceMeters) {
-      context.addIssue({ code: z.ZodIssueCode.custom, path: ["distanceMeters"], message: "Informe a distância em metros." });
+      context.addIssue({ code: "custom", path: ["distanceMeters"], message: "Informe a distância em metros." });
     }
     if (value.prescriptionType === "INTERVAL" && !value.workSeconds) {
-      context.addIssue({ code: z.ZodIssueCode.custom, path: ["workSeconds"], message: "Informe o tempo de trabalho do intervalo." });
+      context.addIssue({ code: "custom", path: ["workSeconds"], message: "Informe o tempo de trabalho do intervalo." });
     }
     if (value.prescriptionType === "ROUNDS" && !value.rounds) {
-      context.addIssue({ code: z.ZodIssueCode.custom, path: ["rounds"], message: "Informe a quantidade de rounds." });
+      context.addIssue({ code: "custom", path: ["rounds"], message: "Informe a quantidade de rounds." });
     }
     if (value.repsMin && value.repsMax && value.repsMax < value.repsMin) {
-      context.addIssue({ code: z.ZodIssueCode.custom, path: ["repsMax"], message: "A repetição máxima deve ser maior ou igual à mínima." });
+      context.addIssue({ code: "custom", path: ["repsMax"], message: "A repetição máxima deve ser maior ou igual à mínima." });
     }
   });
 
@@ -265,19 +265,19 @@ const cmsProgramObjectSchema = z.object({
 
 const cmsProgramSchema = cmsProgramObjectSchema.superRefine((value, context) => {
     if (value.durationYears + value.durationMonths + value.durationWeeks + value.durationExtraDays === 0) {
-      context.addIssue({ code: z.ZodIssueCode.custom, path: ["durationWeeks"], message: "Informe uma duração maior que zero." });
+      context.addIssue({ code: "custom", path: ["durationWeeks"], message: "Informe uma duração maior que zero." });
     }
     if (value.days.some((day) => day.dayNumber > value.cycleLengthDays)) {
-      context.addIssue({ code: z.ZodIssueCode.custom, path: ["days"], message: "Existe uma sessão fora do tamanho do ciclo configurado." });
+      context.addIssue({ code: "custom", path: ["days"], message: "Existe uma sessão fora do tamanho do ciclo configurado." });
     }
     if (!value.days.some((day) => day.dayNumber === 1)) {
-      context.addIssue({ code: z.ZodIssueCode.custom, path: ["days"], message: "A posição 1 do ciclo é obrigatória." });
+      context.addIssue({ code: "custom", path: ["days"], message: "A posição 1 do ciclo é obrigatória." });
     }
     const seenDays = new Set<number>();
     for (const day of value.days) {
       if (seenDays.has(day.dayNumber)) {
         context.addIssue({
-          code: z.ZodIssueCode.custom,
+          code: "custom",
           path: ["days"],
           message: `Existem sessões duplicadas na posição ${day.dayNumber}.`
         });
@@ -286,7 +286,7 @@ const cmsProgramSchema = cmsProgramObjectSchema.superRefine((value, context) => 
       seenDays.add(day.dayNumber);
     }
     if (value.scheduleType === "WEEKLY" && value.cycleLengthDays !== 7) {
-      context.addIssue({ code: z.ZodIssueCode.custom, path: ["cycleLengthDays"], message: "A grade semanal deve ter exatamente 7 posições." });
+      context.addIssue({ code: "custom", path: ["cycleLengthDays"], message: "A grade semanal deve ter exatamente 7 posições." });
     }
   });
 
@@ -418,7 +418,7 @@ const planPromoCouponSchema = z
       (data.mode === "TARGET_PRICE" && data.targetPriceInCents != null);
     if (!valid) {
       ctx.addIssue({
-        code: z.ZodIssueCode.custom,
+        code: "custom",
         message: "Informe o valor do desconto conforme o modo selecionado."
       });
     }
@@ -1124,7 +1124,7 @@ export async function registerAdminRoutes(app: FastifyInstance) {
 
   const adminMeSchema = z.object({
     name: z.string().min(2).optional(),
-    email: z.string().email().optional(),
+    email: z.email().optional(),
     phone: z.string().optional().or(z.literal("")),
     document: z.string().optional().or(z.literal("")),
     birthDate: z.string().optional().or(z.literal("")),
@@ -4161,13 +4161,13 @@ export async function registerAdminRoutes(app: FastifyInstance) {
     .superRefine((data, ctx) => {
       if (!data.percentOff && !data.amountOffCents) {
         ctx.addIssue({
-          code: z.ZodIssueCode.custom,
+          code: "custom",
           message: "Informe desconto percentual ou valor fixo."
         });
       }
       if (data.percentOff && data.amountOffCents) {
         ctx.addIssue({
-          code: z.ZodIssueCode.custom,
+          code: "custom",
           message: "Informe apenas desconto percentual ou valor fixo, não os dois."
         });
       }

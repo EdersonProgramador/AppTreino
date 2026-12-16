@@ -40,7 +40,7 @@ const planCodeSchema = z.string().trim().min(1).max(80);
 const checkoutRegisterSchema = z
   .object({
     name: z.string().trim().min(2, "Informe seu nome."),
-    email: z.string().trim().email("Informe um e-mail valido.").optional().or(z.literal("")),
+    email: z.string().trim().pipe(z.email("Informe um e-mail valido.")).optional().or(z.literal("")),
     phone: z.string().trim().min(8, "Informe um telefone valido.").optional().or(z.literal("")),
     document: z
       .string()
@@ -49,7 +49,7 @@ const checkoutRegisterSchema = z
       .refine((value) => isValidCpf(value), "Informe um CPF valido."),
     password: z.string().min(8, "A senha deve ter pelo menos 8 caracteres."),
     gender: z.enum(["MALE", "FEMALE"], {
-      required_error: "Selecione o sexo para continuar."
+      error: "Selecione o sexo para continuar."
     }),
     birthDate: z.string().optional().or(z.literal("")),
     objective: z.string().min(3).optional(),
@@ -61,17 +61,17 @@ const checkoutRegisterSchema = z
     couponCode: z.string().trim().max(40).optional().nullable(),
     referralSlug: z.string().trim().max(80).optional().nullable(),
     acceptTerms: z.literal(true, {
-      errorMap: () => ({ message: "Aceite os Termos de Uso para continuar." })
+      error: "Aceite os Termos de Uso para continuar."
     }),
     acceptPrivacy: z.literal(true, {
-      errorMap: () => ({ message: "Aceite a Política de Privacidade para continuar." })
+      error: "Aceite a Política de Privacidade para continuar."
     }),
     marketingAttribution: marketingAttributionBodySchema
   })
   .superRefine((data, ctx) => {
     if (!data.email && !data.phone) {
       ctx.addIssue({
-        code: z.ZodIssueCode.custom,
+        code: "custom",
         message: "Informe e-mail ou telefone para continuar."
       });
     }
@@ -99,7 +99,7 @@ const checkoutCardPaymentSchema = z.object({
   expiryMonth: z.string().trim().min(2).max(2),
   expiryYear: z.string().trim().min(2).max(4),
   ccv: z.string().trim().min(3).max(4),
-  holderEmail: z.string().trim().email("Informe um e-mail válido."),
+  holderEmail: z.string().trim().pipe(z.email("Informe um e-mail válido.")),
   holderCpfCnpj: z
     .string()
     .trim()

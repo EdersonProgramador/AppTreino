@@ -1989,7 +1989,7 @@ export async function registerStudentRoutes(app: FastifyInstance) {
     expiryMonth: z.string().trim().min(2).max(2),
     expiryYear: z.string().trim().min(2).max(4),
     ccv: z.string().trim().min(3).max(4),
-    holderEmail: z.string().trim().email("Informe um e-mail válido."),
+    holderEmail: z.string().trim().pipe(z.email("Informe um e-mail válido.")),
     holderCpfCnpj: z
       .string()
       .trim()

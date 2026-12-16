@@ -38,7 +38,7 @@ type AuthRouteUser = {
 
 const loginSchema = z
   .object({
-    email: z.string().email().optional().or(z.literal("")),
+    email: z.email().optional().or(z.literal("")),
     phone: z.string().min(8).optional().or(z.literal("")),
     password: z.string().min(1).optional(),
     provider: z.enum(["EMAIL", "GOOGLE"]).default("EMAIL")
@@ -48,14 +48,14 @@ const loginSchema = z
 
     if (!hasIdentifier) {
       ctx.addIssue({
-        code: z.ZodIssueCode.custom,
+        code: "custom",
         message: "Informe um e-mail ou telefone."
       });
     }
 
     if (data.provider === "EMAIL" && !data.password) {
       ctx.addIssue({
-        code: z.ZodIssueCode.custom,
+        code: "custom",
         message: "Informe uma senha para continuar."
       });
     }
@@ -64,7 +64,7 @@ const loginSchema = z
 const registerSchema = z
   .object({
     name: z.string().min(2).max(120),
-    email: z.string().email().optional().or(z.literal("")),
+    email: z.email().optional().or(z.literal("")),
     phone: z.string().min(8).optional().or(z.literal("")),
     document: z
       .string()
@@ -73,7 +73,7 @@ const registerSchema = z
       .refine((value) => isValidCpf(value), "Informe um CPF valido."),
     password: z.string().min(8).optional(),
     gender: z.enum(["MALE", "FEMALE"], {
-      required_error: "Selecione o sexo para continuar."
+      error: "Selecione o sexo para continuar."
     }),
     birthDate: z.string().optional().or(z.literal("")),
     objective: z.string().min(3).optional(),
@@ -82,10 +82,10 @@ const registerSchema = z
     equipmentTags: z.array(z.string().min(1)).optional(),
     provider: z.enum(["EMAIL", "GOOGLE"]).default("EMAIL"),
     acceptTerms: z.literal(true, {
-      errorMap: () => ({ message: "Aceite os Termos de Uso para continuar." })
+      error: "Aceite os Termos de Uso para continuar."
     }),
     acceptPrivacy: z.literal(true, {
-      errorMap: () => ({ message: "Aceite a Política de Privacidade para continuar." })
+      error: "Aceite a Política de Privacidade para continuar."
     }),
     referralSlug: z.string().trim().max(80).optional().nullable(),
     marketingAttribution: marketingAttributionBodySchema
@@ -95,21 +95,21 @@ const registerSchema = z
 
     if (!hasIdentifier) {
       ctx.addIssue({
-        code: z.ZodIssueCode.custom,
+        code: "custom",
         message: "Informe um e-mail ou telefone para criar a conta."
       });
     }
 
     if (data.provider === "EMAIL" && !data.password) {
       ctx.addIssue({
-        code: z.ZodIssueCode.custom,
+        code: "custom",
         message: "Informe uma senha para continuar."
       });
     }
   });
 
 const googleSchema = z.object({
-  email: z.string().email().optional().or(z.literal("")),
+  email: z.email().optional().or(z.literal("")),
   phone: z.string().optional().or(z.literal("")),
   name: z.string().optional().or(z.literal("")),
   gender: z.enum(["MALE", "FEMALE"]).optional().or(z.literal("")),
@@ -130,15 +130,15 @@ const forgotPasswordSchema = z
   .superRefine((data, ctx) => {
     if (!data.email && !data.phone) {
       ctx.addIssue({
-        code: z.ZodIssueCode.custom,
+        code: "custom",
         message: "Informe um e-mail ou telefone para recuperação de acesso."
       });
       return;
     }
 
-    if (data.email && !z.string().email().safeParse(data.email).success) {
+    if (data.email && !z.email().safeParse(data.email).success) {
       ctx.addIssue({
-        code: z.ZodIssueCode.custom,
+        code: "custom",
         path: ["email"],
         message: "Informe um e-mail válido."
       });
@@ -155,16 +155,16 @@ const registerCoachAthleteSchema = z
     inviteToken: z.string().min(10),
     name: z.string().trim().min(2).max(120),
     gender: z.enum(["MALE", "FEMALE"], {
-      errorMap: () => ({ message: "Selecione o sexo biológico para montar os treinos." })
+      error: "Selecione o sexo biológico para montar os treinos."
     }),
     email: z.string().optional().or(z.literal("")),
     phone: z.string().optional().or(z.literal("")),
     password: z.string().min(8, "A senha deve ter pelo menos 8 caracteres."),
     acceptTerms: z.literal(true, {
-      errorMap: () => ({ message: "Aceite os Termos de Uso para continuar." })
+      error: "Aceite os Termos de Uso para continuar."
     }),
     acceptPrivacy: z.literal(true, {
-      errorMap: () => ({ message: "Aceite a Política de Privacidade para continuar." })
+      error: "Aceite a Política de Privacidade para continuar."
     })
   })
   .superRefine((data, ctx) => {
@@ -172,7 +172,7 @@ const registerCoachAthleteSchema = z
     const phone = normalizePhone(data.phone);
     if (!email && !phone) {
       ctx.addIssue({
-        code: z.ZodIssueCode.custom,
+        code: "custom",
         message: "Informe e-mail ou telefone."
       });
     }

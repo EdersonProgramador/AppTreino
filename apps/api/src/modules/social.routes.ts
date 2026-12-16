@@ -84,23 +84,22 @@ const goalsSchema = z
   })
   .optional();
 
-const finiteOrNull = z.preprocess((value) => {
-  if (value == null) return null;
-  const n = typeof value === "number" ? value : Number(value);
-  return Number.isFinite(n) ? n : null;
-}, z.number().finite().nullable().optional());
-
-const pointSchema = z
-  .object({
-    lat: z.number().finite(),
-    lng: z.number().finite(),
-    t: z.number().finite(),
-    ele: finiteOrNull,
-    accuracy: finiteOrNull,
-    h3r9: z.string().optional(),
-    h3r11: z.string().optional()
+const finiteOrNull = z.transform((value): number | null | undefined => {
+    if (value == null) return null;
+    const n = typeof value === "number" ? value : Number(value);
+    return Number.isFinite(n) ? n : null;
   })
-  .passthrough();
+  .pipe(z.number().finite().nullable().optional());
+
+const pointSchema = z.looseObject({
+  lat: z.number().finite(),
+  lng: z.number().finite(),
+  t: z.number().finite(),
+  ele: finiteOrNull,
+  accuracy: finiteOrNull,
+  h3r9: z.string().optional(),
+  h3r11: z.string().optional()
+});
 
 const safeMediaUrl = z
   .string()
@@ -122,14 +121,14 @@ const finishBodySchema = z.object({
   goals: goalsSchema,
   publish: z.boolean().optional().default(true),
   trackingMeta: z
-    .object({
+    .looseObject({
       rawCount: z.number().optional(),
       compressedCount: z.number().optional(),
       maskedCount: z.number().optional(),
       h3r9: z.array(z.string().max(32)).max(5000).optional(),
       h3r11: z.array(z.string().max(32)).max(5000).optional(),
       antiCheat: z
-        .object({
+        .looseObject({
           ok: z.boolean().optional(),
           flags: z.array(z.string()).optional(),
           maxImpliedSpeedMps: z.number().optional(),
@@ -137,14 +136,12 @@ const finishBodySchema = z.object({
           spikeCount: z.number().optional(),
           score: z.number().optional()
         })
-        .passthrough()
         .optional(),
       privacy: z
-        .object({
+        .looseObject({
           homeRadiusM: z.number().optional(),
           masked: z.boolean().optional()
         })
-        .passthrough()
         .optional(),
       distanceM: z.number().optional(),
       movingTimeMs: z.number().optional(),
@@ -153,7 +150,7 @@ const finishBodySchema = z.object({
       avgHeartRateBpm: z.number().min(30).max(250).nullable().optional(),
       maxHeartRateBpm: z.number().min(30).max(250).nullable().optional(),
       weather: z
-        .object({
+        .looseObject({
           tempC: z.number(),
           code: z.number().optional(),
           label: z.string().optional(),
@@ -161,10 +158,8 @@ const finishBodySchema = z.object({
           humidity: z.number().optional(),
           capturedAt: z.string().optional()
         })
-        .passthrough()
         .optional()
     })
-    .passthrough()
     .optional()
 });
 
@@ -891,9 +886,9 @@ export async function registerSocialRoutes(app: FastifyInstance) {
         mediaItems: z
           .array(
             z.object({
-              url: z.string().url().or(z.string().startsWith("/")),
+              url: z.url().or(z.string().startsWith("/")),
               type: z.enum(["IMAGE", "VIDEO"]),
-              coverUrl: z.string().url().or(z.string().startsWith("/")).optional().nullable()
+              coverUrl: z.url().or(z.string().startsWith("/")).optional().nullable()
             })
           )
           .max(10)
