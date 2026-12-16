@@ -5,6 +5,7 @@ import { useCatalogPlans } from "../../hooks/useCatalogPlans";
 import { brand } from "../../lib/brand";
 import { isLegalIdentityPublic, legalMeta, legalPublicOperatorName } from "../../lib/legal-content";
 import { paths } from "../../auth/paths";
+import { requestConsentReview } from "../../lib/consent";
 import { assetUrl } from "../../lib/urls";
 import {
   audienceSegments,
@@ -654,6 +655,13 @@ export function HomeView({
               <Link to={paths.privacy} className="text-sand-muted hover:text-brand-gold">
                 Política de Privacidade
               </Link>
+              <button
+                type="button"
+                onClick={() => requestConsentReview()}
+                className="text-left text-sand-muted hover:text-brand-gold"
+              >
+                Preferências de cookies
+              </button>
             </nav>
           </div>
         </div>
