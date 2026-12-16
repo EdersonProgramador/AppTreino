@@ -1,7 +1,20 @@
 import { create } from "zustand";
-import { setSoundEnabled as setLibrarySoundEnabled } from "react-sounds";
 
 export type UiTheme = "dark" | "light";
+
+/**
+ * react-sounds/howler touches `document` at module load, so it must never be
+ * imported statically by stores that also run outside the browser (tests/SSR).
+ * Load it lazily in the browser only; failures keep the local pref as source of truth.
+ */
+function syncLibrarySoundEnabled(enabled: boolean) {
+  if (typeof window === "undefined") return;
+  void import("react-sounds")
+    .then((mod) => mod.setSoundEnabled(enabled))
+    .catch(() => {
+      // howler/react-sounds indisponível
+    });
+}
 
 const THEME_KEY = "app-treino-theme";
 const SOUND_KEY = "app-treino-sound-enabled";
@@ -48,11 +61,7 @@ export const useUiPrefsStore = create<UiPrefsState>((set, get) => ({
     const theme = readTheme();
     const soundEnabled = readSoundEnabled();
     applyDocumentTheme(theme);
-    try {
-      setLibrarySoundEnabled(soundEnabled);
-    } catch {
-      // howler/react-sounds indisponível
-    }
+    syncLibrarySoundEnabled(soundEnabled);
     set({ theme, soundEnabled });
   },
   setTheme: (theme) => {
@@ -74,11 +83,7 @@ export const useUiPrefsStore = create<UiPrefsState>((set, get) => ({
     } catch {
       // storage bloqueado
     }
-    try {
-      setLibrarySoundEnabled(enabled);
-    } catch {
-      // howler/react-sounds indisponível
-    }
+    syncLibrarySoundEnabled(enabled);
     set({ soundEnabled: enabled });
   },
   toggleSound: () => {
