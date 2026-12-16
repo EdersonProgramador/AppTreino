@@ -64,6 +64,8 @@ export interface PaymentRow {
   amountInCents: number;
   netAmountInCents?: number | null;
   providerFeeInCents?: number | null;
+  /** Presente nas linhas de /user/payments (modelo Payment). */
+  couponCode?: string | null;
   status: "PENDING" | "CONFIRMED" | "OVERDUE" | "REFUNDED" | "CANCELED";
   dueDate: string;
   paidAt?: string | null;

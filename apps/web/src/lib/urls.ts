@@ -193,3 +193,16 @@ export function optimizedMediaUrl(path?: string | null, options: OptimizedMediaO
 }
 
 export const googleClientId = import.meta.env?.VITE_GOOGLE_CLIENT_ID as string | undefined;
+
+/** URL de pagamento externa segura: somente HTTPS de domínios Asaas. */
+export function isSafePaymentUrl(raw: string | null | undefined): boolean {
+  if (!raw) return false;
+  try {
+    const url = new URL(raw);
+    if (url.protocol !== "https:") return false;
+    const host = url.hostname.toLowerCase();
+    return host === "asaas.com" || host.endsWith(".asaas.com") || host === "asaas.com.br" || host.endsWith(".asaas.com.br");
+  } catch {
+    return false;
+  }
+}

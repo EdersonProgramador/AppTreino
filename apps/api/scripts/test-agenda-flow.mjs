@@ -11,6 +11,10 @@ config({ path: resolve(root, "apps/api/.env") });
 
 const prisma = new PrismaClient();
 const apiBase = (process.env.PUBLIC_BASE_URL ?? "http://localhost:3333").replace(/\/$/, "");
+if (!/^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(apiBase) || /@(?!localhost|127\.0\.0\.1)/.test(process.env.DATABASE_URL ?? "")) {
+  console.error("test-agenda-flow só roda contra localhost (ele emite JWTs de usuários reais).");
+  process.exit(1);
+}
 const secret = process.env.JWT_SECRET;
 if (!secret) {
   console.error("JWT_SECRET missing");

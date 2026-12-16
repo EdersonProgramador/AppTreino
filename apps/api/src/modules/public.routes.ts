@@ -138,6 +138,29 @@ async function loadPublicPost(id: string) {
   };
 }
 
+/**
+ * Garante o plano Coach Pro no máximo 1× a cada 5 min por processo.
+ * Antes, todo GET /plans fazia um upsert (escrita) antes de ler — custo
+ * e latência desnecessários no caminho crítico da landing.
+ */
+const COACH_PLAN_ENSURE_TTL_MS = 5 * 60_000;
+let coachPlanEnsuredAt = 0;
+let coachPlanEnsureInflight: Promise<unknown> | null = null;
+
+async function ensureCoachProAnnualPlanThrottled() {
+  if (Date.now() - coachPlanEnsuredAt < COACH_PLAN_ENSURE_TTL_MS) return;
+  if (!coachPlanEnsureInflight) {
+    coachPlanEnsureInflight = ensureCoachProAnnualPlan()
+      .then(() => {
+        coachPlanEnsuredAt = Date.now();
+      })
+      .finally(() => {
+        coachPlanEnsureInflight = null;
+      });
+  }
+  await coachPlanEnsureInflight;
+}
+
 export async function registerPublicRoutes(app: FastifyInstance) {
   app.get("/public/coach-athlete-invite", async (request, reply) => {
     const query = z.object({ token: z.string().min(10) }).parse(request.query);
@@ -161,9 +184,15 @@ export async function registerPublicRoutes(app: FastifyInstance) {
     }
   });
 
-  app.get("/plans", async (request) => {
+  app.get("/plans", async (request, reply) => {
     const couponQuery = z.object({ coupon: z.string().trim().max(40).optional() }).parse(request.query ?? {});
     const explicitCoupon = couponQuery.coupon?.toUpperCase() || null;
+    // Catálogo público muda raramente: cache curto + revalidação em
+    // segundo plano corta a espera em visitas repetidas. Com cupom,
+    // sem cache — preço promocional é sempre fresco.
+    if (!explicitCoupon) {
+      reply.header("Cache-Control", "public, max-age=30, stale-while-revalidate=120");
+    }
     const fallbackPlans = initialPlans.map((plan, index) => ({
       code: plan.code,
       name: plan.name,
@@ -187,7 +216,7 @@ export async function registerPublicRoutes(app: FastifyInstance) {
       return { plans: fallbackPlans.filter((plan) => plan.showOnFunnel) };
     }
 
-    await ensureCoachProAnnualPlan();
+    await ensureCoachProAnnualPlanThrottled();
 
     const plans = await prisma.plan.findMany({
       where: { deletedAt: null, showOnFunnel: true },

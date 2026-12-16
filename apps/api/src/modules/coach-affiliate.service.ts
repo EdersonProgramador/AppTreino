@@ -464,17 +464,17 @@ export async function requestCoachWithdrawal(coachUserId: string, amountInCents:
 
   return prisma.$transaction(async (tx) => {
     const current = await tx.coachWallet.findUniqueOrThrow({ where: { coachUserId } });
-    if (current.availableInCents < amountInCents) {
-      throw new Error("Saldo disponível insuficiente.");
-    }
-
-    await tx.coachWallet.update({
-      where: { coachUserId },
+    // Débito condicional: requisições concorrentes não gastam o mesmo saldo.
+    const debited = await tx.coachWallet.updateMany({
+      where: { coachUserId, availableInCents: { gte: amountInCents } },
       data: {
-        availableInCents: current.availableInCents - amountInCents,
-        lockedInCents: current.lockedInCents + amountInCents
+        availableInCents: { decrement: amountInCents },
+        lockedInCents: { increment: amountInCents }
       }
     });
+    if (debited.count === 0) {
+      throw new Error("Saldo disponível insuficiente.");
+    }
 
     return tx.coachWithdrawalRequest.create({
       data: {
@@ -507,20 +507,8 @@ export async function markCoachWithdrawalPaid(withdrawalId: string, adminUserId:
   }
 
   return prisma.$transaction(async (tx) => {
-    const wallet = await tx.coachWallet.findUniqueOrThrow({
-      where: { coachUserId: withdrawal.coachUserId }
-    });
-
-    await tx.coachWallet.update({
-      where: { coachUserId: withdrawal.coachUserId },
-      data: {
-        lockedInCents: Math.max(0, wallet.lockedInCents - withdrawal.amountInCents),
-        withdrawnInCents: wallet.withdrawnInCents + withdrawal.amountInCents
-      }
-    });
-
-    return tx.coachWithdrawalRequest.update({
-      where: { id: withdrawalId },
+    const transitioned = await tx.coachWithdrawalRequest.updateMany({
+      where: { id: withdrawalId, status: { in: ["PENDING", "APPROVED"] } },
       data: {
         status: "PAID",
         approvedById: adminUserId,
@@ -528,6 +516,19 @@ export async function markCoachWithdrawalPaid(withdrawalId: string, adminUserId:
         paidAt: new Date()
       }
     });
+    if (transitioned.count === 0) {
+      throw new Error("Solicitação de saque inválida.");
+    }
+
+    await tx.coachWallet.update({
+      where: { coachUserId: withdrawal.coachUserId },
+      data: {
+        lockedInCents: { decrement: withdrawal.amountInCents },
+        withdrawnInCents: { increment: withdrawal.amountInCents }
+      }
+    });
+
+    return tx.coachWithdrawalRequest.findUniqueOrThrow({ where: { id: withdrawalId } });
   });
 }
 
@@ -540,25 +541,26 @@ export async function rejectCoachWithdrawal(withdrawalId: string, adminUserId: s
   }
 
   return prisma.$transaction(async (tx) => {
-    const wallet = await tx.coachWallet.findUniqueOrThrow({
-      where: { coachUserId: withdrawal.coachUserId }
-    });
-
-    await tx.coachWallet.update({
-      where: { coachUserId: withdrawal.coachUserId },
-      data: {
-        lockedInCents: Math.max(0, wallet.lockedInCents - withdrawal.amountInCents),
-        availableInCents: wallet.availableInCents + withdrawal.amountInCents
-      }
-    });
-
-    return tx.coachWithdrawalRequest.update({
-      where: { id: withdrawalId },
+    const transitioned = await tx.coachWithdrawalRequest.updateMany({
+      where: { id: withdrawalId, status: "PENDING" },
       data: {
         status: "REJECTED",
         approvedById: adminUserId,
         adminNote: adminNote?.trim() || null
       }
     });
+    if (transitioned.count === 0) {
+      throw new Error("Solicitação de saque inválida.");
+    }
+
+    await tx.coachWallet.update({
+      where: { coachUserId: withdrawal.coachUserId },
+      data: {
+        lockedInCents: { decrement: withdrawal.amountInCents },
+        availableInCents: { increment: withdrawal.amountInCents }
+      }
+    });
+
+    return tx.coachWithdrawalRequest.findUniqueOrThrow({ where: { id: withdrawalId } });
   });
 }

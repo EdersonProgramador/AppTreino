@@ -38,7 +38,9 @@ STAMP="$(date +%Y%m%d_%H%M%S)"
 OUTPUT="$BACKUP_DIR/app-treino_${STAMP}.sql.gz"
 
 echo "[backup] Iniciando dump -> $OUTPUT"
+umask 077
 pg_dump "$DATABASE_URL" --no-owner --no-privileges | gzip > "$OUTPUT"
+chmod 600 "$OUTPUT"
 echo "[backup] Dump concluído ($(du -h "$OUTPUT" | cut -f1))."
 
 DELETED=$(find "$BACKUP_DIR" -name 'app-treino_*.sql.gz' -mtime +"$RETENTION_DAYS" -print -delete)

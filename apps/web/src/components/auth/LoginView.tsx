@@ -200,8 +200,8 @@ export const LoginView = ({
                 name="password"
                 type="password"
                 autoComplete="new-password"
-                minLength={6}
-                placeholder="Mínimo 6 caracteres"
+                minLength={8}
+                placeholder="Mínimo 8 caracteres"
                 required
               />
             </label>
@@ -212,7 +212,7 @@ export const LoginView = ({
                 name="confirmPassword"
                 type="password"
                 autoComplete="new-password"
-                minLength={6}
+                minLength={8}
                 placeholder="Repita a nova senha"
                 required
               />
@@ -228,8 +228,7 @@ export const LoginView = ({
               name="password"
               type="password"
               autoComplete="current-password"
-              minLength={6}
-              placeholder="Mínimo 6 caracteres"
+              placeholder="Sua senha"
               required
             />
           </label>

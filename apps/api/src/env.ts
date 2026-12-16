@@ -20,59 +20,64 @@ for (const envPath of [...new Set(envCandidates)]) {
   }
 }
 
+const emptyToUndefined = <T extends z.ZodType>(schema: T) =>
+  z.transform((value) => (value === "" ? undefined : value))
+    .pipe(schema);
+
+const booleanFlag = (defaultValue: boolean) =>
+  z.transform((value) => value === "true" || value === "1")
+    .pipe(z.boolean())
+    .default(defaultValue);
+
 const envSchema = z.object({
   NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
-  API_PORT: z.preprocess((value) => value ?? process.env.PORT, z.coerce.number().default(3333)),
+  API_PORT: z.transform((value): unknown => value ?? process.env.PORT)
+    .pipe(z.coerce.number().default(3333)),
   DATABASE_URL: z.string().optional(),
   WEB_ORIGIN: z.string().default("http://localhost:5173"),
-  PUBLIC_BASE_URL: z.string().url().optional(),
+  PUBLIC_BASE_URL: z.url().optional(),
   JWT_SECRET: z.string().min(16).default("change-me-in-local-development"),
   GOOGLE_CLIENT_ID: z.string().optional(),
   ASAAS_API_KEY: z.string().optional(),
-  ASAAS_API_URL: z.string().url().default("https://api-sandbox.asaas.com/v3"),
+  ASAAS_API_URL: z.url().default("https://api-sandbox.asaas.com/v3"),
   ASAAS_WEBHOOK_TOKEN: z.string().optional(),
-  ASAAS_CALLBACK_URL: z.string().url().optional(),
+  ASAAS_CALLBACK_URL: z.url().optional(),
   ALLOW_MANUAL_PAYMENT_CONFIRMATION: z.enum(["true", "false"]).default("false"),
-  ENABLE_SANDBOX_CONFIRM: z
-    .preprocess((value) => value === "true" || value === "1", z.boolean())
-    .default(false),
+  ENABLE_SANDBOX_CONFIRM: booleanFlag(false),
   RESEND_API_KEY: z.string().optional(),
   EMAIL_FROM: z.string().optional(),
-  ENABLE_WEEKLY_DIGEST_EMAIL: z
-    .preprocess((value) => value === "true" || value === "1", z.boolean())
-    .default(false),
+  ENABLE_WEEKLY_DIGEST_EMAIL: booleanFlag(false),
   R2_ACCOUNT_ID: z.string().optional(),
   R2_ACCESS_KEY_ID: z.string().optional(),
   R2_SECRET_ACCESS_KEY: z.string().optional(),
   R2_BUCKET_NAME: z.string().optional(),
-  R2_PUBLIC_URL: z.string().url().optional(),
-  OPENAI_API_KEY: z.preprocess((value) => (value === "" ? undefined : value), z.string().optional()),
-  OPENAI_BASE_URL: z.string().url().default("https://api.openai.com/v1"),
+  R2_PUBLIC_URL: z.url().optional(),
+  OPENAI_API_KEY: emptyToUndefined(z.string().optional()),
+  OPENAI_BASE_URL: z.url().default("https://api.openai.com/v1"),
   OPENAI_MODEL: z.string().default("gpt-4o-mini"),
   OPENAI_EMBEDDING_MODEL: z.string().default("text-embedding-3-small"),
   LLM_PROVIDER: z.enum(["auto", "openai", "ollama"]).default("auto"),
-  OLLAMA_API_KEY: z.preprocess((value) => (value === "" ? undefined : value), z.string().optional()),
-  OLLAMA_BASE_URL: z.preprocess((value) => (value === "" ? undefined : value), z.string().url().optional()),
-  OLLAMA_HOST: z.preprocess((value) => (value === "" ? undefined : value), z.string().optional()),
-  OLLAMA_MODEL: z.preprocess((value) => (value === "" ? undefined : value), z.string().optional()),
+  OLLAMA_API_KEY: emptyToUndefined(z.string().optional()),
+  OLLAMA_BASE_URL: emptyToUndefined(z.url().optional()),
+  OLLAMA_HOST: emptyToUndefined(z.string().optional()),
+  OLLAMA_MODEL: emptyToUndefined(z.string().optional()),
   OLLAMA_EMBEDDING_MODEL: z.string().default("nomic-embed-text"),
-  MAPBOX_ACCESS_TOKEN: z.preprocess((value) => {
-    const direct = typeof value === "string" ? value.trim() : "";
-    const fromVite = String(process.env.VITE_MAPBOX_ACCESS_TOKEN ?? "").trim();
-    const token = direct || fromVite;
-    return token.length ? token : undefined;
-  }, z.string().optional()),
-  MELHOR_ENVIO_TOKEN: z.preprocess((value) => (value === "" ? undefined : value), z.string().optional()),
-  MELHOR_ENVIO_SANDBOX: z
-    .preprocess((value) => value === "true" || value === "1", z.boolean())
-    .default(true),
-  PLATFORM_OWNER_EMAIL: z
-    .preprocess((value) => {
+  MAPBOX_ACCESS_TOKEN: z.transform((value) => {
+      const direct = typeof value === "string" ? value.trim() : "";
+      const fromVite = String(process.env.VITE_MAPBOX_ACCESS_TOKEN ?? "").trim();
+      const token = direct || fromVite;
+      return token.length ? token : undefined;
+    })
+    .pipe(z.string().optional()),
+  MELHOR_ENVIO_TOKEN: emptyToUndefined(z.string().optional()),
+  MELHOR_ENVIO_SANDBOX: booleanFlag(true),
+  PLATFORM_OWNER_EMAIL: z.transform((value) => {
       const normalized = typeof value === "string" ? value.trim().toLowerCase() : "";
       return normalized.length ? normalized : "edersonprogramador@gmail.com";
-    }, z.string().email()),
-  REVENUECAT_SECRET_KEY: z.preprocess((value) => (value === "" ? undefined : value), z.string().optional()),
-  REVENUECAT_WEBHOOK_AUTH: z.preprocess((value) => (value === "" ? undefined : value), z.string().optional())
+    })
+    .pipe(z.email()),
+  REVENUECAT_SECRET_KEY: emptyToUndefined(z.string().optional()),
+  REVENUECAT_WEBHOOK_AUTH: emptyToUndefined(z.string().optional())
 });
 
 export const env = envSchema.parse(process.env);
@@ -111,6 +116,13 @@ if (env.NODE_ENV === "production") {
 
   if (!env.GOOGLE_CLIENT_ID) {
     throw new Error("GOOGLE_CLIENT_ID must be configured in production.");
+  }
+
+  const revenueCatConfigured = Boolean(env.REVENUECAT_SECRET_KEY || env.REVENUECAT_WEBHOOK_AUTH);
+  if (revenueCatConfigured && !(env.REVENUECAT_SECRET_KEY && env.REVENUECAT_WEBHOOK_AUTH)) {
+    throw new Error(
+      "REVENUECAT_SECRET_KEY and REVENUECAT_WEBHOOK_AUTH must be configured together in production."
+    );
   }
 
   if (env.ASAAS_API_KEY) {

@@ -84,44 +84,51 @@ const goalsSchema = z
   })
   .optional();
 
-const finiteOrNull = z.preprocess((value) => {
-  if (value == null) return null;
-  const n = typeof value === "number" ? value : Number(value);
-  return Number.isFinite(n) ? n : null;
-}, z.number().finite().nullable().optional());
-
-const pointSchema = z
-  .object({
-    lat: z.number().finite(),
-    lng: z.number().finite(),
-    t: z.number().finite(),
-    ele: finiteOrNull,
-    accuracy: finiteOrNull,
-    h3r9: z.string().optional(),
-    h3r11: z.string().optional()
+const finiteOrNull = z.transform((value): number | null | undefined => {
+    if (value == null) return null;
+    const n = typeof value === "number" ? value : Number(value);
+    return Number.isFinite(n) ? n : null;
   })
-  .passthrough();
+  .pipe(z.number().finite().nullable().optional());
+
+const pointSchema = z.looseObject({
+  lat: z.number().finite(),
+  lng: z.number().finite(),
+  t: z.number().finite(),
+  ele: finiteOrNull,
+  accuracy: finiteOrNull,
+  h3r9: z.string().optional(),
+  h3r11: z.string().optional()
+});
+
+const safeMediaUrl = z
+  .string()
+  .max(2000)
+  .refine(
+    (value) => value.startsWith("/uploads/") || /^https?:\/\//i.test(value),
+    "URL de mídia inválida."
+  );
 
 const finishBodySchema = z.object({
   caption: z.string().max(2000).nullish(),
-  photoUrl: z.string().nullish(),
-  videoUrl: z.string().nullish(),
+  photoUrl: safeMediaUrl.nullish(),
+  videoUrl: safeMediaUrl.nullish(),
   mapType: mapTypeSchema.optional(),
   activityMap: activityMapSchema.optional(),
   layers: layersSchema,
   is3d: z.boolean().optional(),
-  points: z.array(pointSchema).optional(),
+  points: z.array(pointSchema).max(20000).optional(),
   goals: goalsSchema,
   publish: z.boolean().optional().default(true),
   trackingMeta: z
-    .object({
+    .looseObject({
       rawCount: z.number().optional(),
       compressedCount: z.number().optional(),
       maskedCount: z.number().optional(),
-      h3r9: z.array(z.string()).optional(),
-      h3r11: z.array(z.string()).optional(),
+      h3r9: z.array(z.string().max(32)).max(5000).optional(),
+      h3r11: z.array(z.string().max(32)).max(5000).optional(),
       antiCheat: z
-        .object({
+        .looseObject({
           ok: z.boolean().optional(),
           flags: z.array(z.string()).optional(),
           maxImpliedSpeedMps: z.number().optional(),
@@ -129,14 +136,12 @@ const finishBodySchema = z.object({
           spikeCount: z.number().optional(),
           score: z.number().optional()
         })
-        .passthrough()
         .optional(),
       privacy: z
-        .object({
+        .looseObject({
           homeRadiusM: z.number().optional(),
           masked: z.boolean().optional()
         })
-        .passthrough()
         .optional(),
       distanceM: z.number().optional(),
       movingTimeMs: z.number().optional(),
@@ -145,7 +150,7 @@ const finishBodySchema = z.object({
       avgHeartRateBpm: z.number().min(30).max(250).nullable().optional(),
       maxHeartRateBpm: z.number().min(30).max(250).nullable().optional(),
       weather: z
-        .object({
+        .looseObject({
           tempC: z.number(),
           code: z.number().optional(),
           label: z.string().optional(),
@@ -153,10 +158,8 @@ const finishBodySchema = z.object({
           humidity: z.number().optional(),
           capturedAt: z.string().optional()
         })
-        .passthrough()
         .optional()
     })
-    .passthrough()
     .optional()
 });
 
@@ -293,6 +296,66 @@ async function loadAthleteWeightKg(userId: string) {
   });
   const kg = row?.weightKg;
   return typeof kg === "number" && kg > 30 && kg < 250 ? kg : 70;
+}
+
+async function blockedPeerIds(viewerId: string): Promise<Set<string>> {
+  const blocks = await prisma.socialBlock.findMany({
+    where: { OR: [{ blockerId: viewerId }, { blockedId: viewerId }] },
+    select: { blockerId: true, blockedId: true }
+  });
+  const ids = new Set<string>();
+  for (const block of blocks) {
+    ids.add(block.blockerId === viewerId ? block.blockedId : block.blockerId);
+  }
+  return ids;
+}
+
+async function canViewAuthor(viewerId: string, authorId: string): Promise<boolean> {
+  if (viewerId === authorId) return true;
+  const blocked = await prisma.socialBlock.findFirst({
+    where: {
+      OR: [
+        { blockerId: viewerId, blockedId: authorId },
+        { blockerId: authorId, blockedId: viewerId }
+      ]
+    },
+    select: { id: true }
+  });
+  if (blocked) return false;
+  const author = await prisma.user.findUnique({
+    where: { id: authorId },
+    select: { profile: { select: { isPrivate: true } } }
+  });
+  if (!author?.profile?.isPrivate) return true;
+  const follow = await prisma.socialFollow.findUnique({
+    where: { followerId_followingId: { followerId: viewerId, followingId: authorId } },
+    select: { id: true }
+  });
+  return Boolean(follow);
+}
+
+async function assertCanViewPost(viewerId: string, authorId: string) {
+  if (!(await canViewAuthor(viewerId, authorId))) {
+    throw httpError(404, "Publicação não encontrada.");
+  }
+}
+
+async function invisibleAuthorIds(viewerId: string, followingIds: string[]): Promise<string[]> {
+  const [blocked, privateAuthors] = await Promise.all([
+    blockedPeerIds(viewerId),
+    prisma.user.findMany({
+      where: {
+        profile: { isPrivate: true },
+        id: { notIn: [viewerId, ...followingIds] }
+      },
+      select: { id: true }
+    })
+  ]);
+  return [...new Set([...blocked, ...privateAuthors.map((row) => row.id)])];
+}
+
+function escapeLike(value: string) {
+  return value.replace(/[\\%_]/g, (char) => `\\${char}`);
 }
 
 function httpError(statusCode: number, message: string) {
@@ -748,11 +811,16 @@ export async function registerSocialRoutes(app: FastifyInstance) {
     });
     const followingIds = following.map((row) => row.followingId);
     const authorIds = [user.id, ...followingIds];
+    if (query.authorId && !(await canViewAuthor(user.id, query.authorId))) {
+      return { mode: query.mode, followingCount: followingIds.length, hasMore: false, nextCursor: null, posts: [] };
+    }
+    const hiddenAuthorIds = await invisibleAuthorIds(user.id, followingIds);
     const search = query.q?.trim();
     const pageSize = 12;
 
     const where = {
       hidden: false,
+      ...(hiddenAuthorIds.length ? { authorId: { notIn: hiddenAuthorIds } } : {}),
       ...(query.authorId ? { authorId: query.authorId } : {}),
       ...(query.mode === "following" && !search && !query.authorId
         ? { authorId: { in: authorIds } }
@@ -760,8 +828,8 @@ export async function registerSocialRoutes(app: FastifyInstance) {
       ...(search
         ? {
             OR: [
-              { body: { contains: search, mode: "insensitive" as const } },
-              { author: { name: { contains: search, mode: "insensitive" as const } } }
+              { body: { contains: escapeLike(search), mode: "insensitive" as const } },
+              { author: { name: { contains: escapeLike(search), mode: "insensitive" as const } } }
             ]
           }
         : {}),
@@ -813,14 +881,14 @@ export async function registerSocialRoutes(app: FastifyInstance) {
       .object({
         body: z.string().max(2000).optional(),
         intent: z.enum(["post", "note"]).optional().default("post"),
-        mediaUrl: z.string().url().or(z.string().startsWith("/")).optional(),
+        mediaUrl: safeMediaUrl.optional(),
         mediaType: z.enum(["IMAGE", "VIDEO"]).optional(),
         mediaItems: z
           .array(
             z.object({
-              url: z.string().url().or(z.string().startsWith("/")),
+              url: z.url().or(z.string().startsWith("/")),
               type: z.enum(["IMAGE", "VIDEO"]),
-              coverUrl: z.string().url().or(z.string().startsWith("/")).optional().nullable()
+              coverUrl: z.url().or(z.string().startsWith("/")).optional().nullable()
             })
           )
           .max(10)
@@ -880,6 +948,7 @@ export async function registerSocialRoutes(app: FastifyInstance) {
     const { reason } = z.object({ reason: z.string().min(3).max(500) }).parse(request.body);
     const post = await prisma.socialPost.findUnique({ where: { id } });
     if (!post || post.hidden) throw httpError(404, "Publicação não encontrada.");
+    await assertCanViewPost(user.id, post.authorId);
     await prisma.socialReport.create({
       data: { userId: user.id, postId: id, reason: reason.trim() }
     });
@@ -895,6 +964,7 @@ export async function registerSocialRoutes(app: FastifyInstance) {
       include: { author: { select: { id: true, name: true } } }
     });
     if (!post || post.hidden) throw httpError(404, "Publicação não encontrada.");
+    await assertCanViewPost(user.id, post.authorId);
 
     const existing = await prisma.socialLike.findUnique({
       where: { userId_postId: { userId: user.id, postId: id } }
@@ -919,6 +989,7 @@ export async function registerSocialRoutes(app: FastifyInstance) {
     const { id } = z.object({ id: z.string().min(1) }).parse(request.params);
     const post = await prisma.socialPost.findUnique({ where: { id } });
     if (!post || post.hidden) throw httpError(404, "Publicação não encontrada.");
+    await assertCanViewPost(user.id, post.authorId);
 
     const existing = await prisma.socialDislike.findUnique({
       where: { userId_postId: { userId: user.id, postId: id } }
@@ -938,8 +1009,9 @@ export async function registerSocialRoutes(app: FastifyInstance) {
     requireDatabase();
     const user = await requireAuth(app, request);
     const { id } = z.object({ id: z.string().min(1) }).parse(request.params);
-    const post = await prisma.socialPost.findUnique({ where: { id }, select: { id: true, hidden: true } });
+    const post = await prisma.socialPost.findUnique({ where: { id }, select: { id: true, hidden: true, authorId: true } });
     if (!post || post.hidden) throw httpError(404, "Publicação não encontrada.");
+    await assertCanViewPost(user.id, post.authorId);
     const comments = await prisma.socialComment.findMany({
       where: { postId: id, parentId: null },
       orderBy: { createdAt: "asc" },
@@ -972,6 +1044,7 @@ export async function registerSocialRoutes(app: FastifyInstance) {
       include: { author: { select: { id: true } } }
     });
     if (!post || post.hidden) throw httpError(404, "Publicação não encontrada.");
+    await assertCanViewPost(user.id, post.authorId);
     let resolvedParentId: string | null = null;
     if (parentId) {
       const parent = await prisma.socialComment.findFirst({
@@ -1002,8 +1075,12 @@ export async function registerSocialRoutes(app: FastifyInstance) {
     requireDatabase();
     const user = await requireAuth(app, request);
     const { id } = z.object({ id: z.string().min(1) }).parse(request.params);
-    const comment = await prisma.socialComment.findUnique({ where: { id }, select: { id: true, userId: true, postId: true } });
+    const comment = await prisma.socialComment.findUnique({
+      where: { id },
+      select: { id: true, userId: true, postId: true, post: { select: { authorId: true } } }
+    });
     if (!comment) throw httpError(404, "Comentário não encontrado.");
+    await assertCanViewPost(user.id, comment.post.authorId);
     const existing = await prisma.socialCommentLike.findUnique({
       where: { userId_commentId: { userId: user.id, commentId: id } }
     });
@@ -1023,8 +1100,16 @@ export async function registerSocialRoutes(app: FastifyInstance) {
     const user = await requireAuth(app, request);
     const now = new Date();
     await prisma.socialStory.deleteMany({ where: { expiresAt: { lte: now } } });
+    const followingRows = await prisma.socialFollow.findMany({
+      where: { followerId: user.id },
+      select: { followingId: true }
+    });
+    const hiddenAuthorIds = await invisibleAuthorIds(user.id, followingRows.map((row) => row.followingId));
     const stories = await prisma.socialStory.findMany({
-      where: { expiresAt: { gt: now } },
+      where: {
+        expiresAt: { gt: now },
+        ...(hiddenAuthorIds.length ? { authorId: { notIn: hiddenAuthorIds } } : {})
+      },
       include: {
         author: { select: { id: true, name: true, profile: { select: { avatarUrl: true } } } },
         views: { where: { userId: user.id }, select: { id: true } }
@@ -1105,9 +1190,9 @@ export async function registerSocialRoutes(app: FastifyInstance) {
     await assertModuleEnabled("module_social_momentos", "Momentos desativados.");
     const body = z
       .object({
-        mediaUrl: z.string().url().or(z.string().startsWith("/")),
+        mediaUrl: safeMediaUrl,
         mediaType: z.enum(["IMAGE", "VIDEO"]).optional().default("IMAGE"),
-        coverUrl: z.string().url().or(z.string().startsWith("/")).optional().nullable(),
+        coverUrl: safeMediaUrl.optional().nullable(),
         caption: z.string().max(200).optional(),
         mood: z.string().max(40).optional().default("vibe")
       })
@@ -1142,6 +1227,13 @@ export async function registerSocialRoutes(app: FastifyInstance) {
   app.post("/student/social/stories/:id/view", async (request) => {
     requireDatabase();
     const user = await requireAuth(app, request);
+    const storyForView = await prisma.socialStory.findUnique({
+      where: { id: z.object({ id: z.string().min(1) }).parse(request.params).id },
+      select: { authorId: true }
+    });
+    if (!storyForView || !(await canViewAuthor(user.id, storyForView.authorId))) {
+      throw httpError(404, "Momento não encontrado.");
+    }
     const { id } = z.object({ id: z.string().min(1) }).parse(request.params);
     const story = await prisma.socialStory.findUnique({ where: { id } });
     if (!story || story.expiresAt <= new Date()) throw httpError(404, "Momento expirado.");
@@ -1391,6 +1483,16 @@ export async function registerSocialRoutes(app: FastifyInstance) {
       select: { id: true, profile: { select: { isPrivate: true } } }
     });
     if (!target) throw httpError(404, "Aluno não encontrado.");
+    const blocked = await prisma.socialBlock.findFirst({
+      where: {
+        OR: [
+          { blockerId: user.id, blockedId: id },
+          { blockerId: id, blockedId: user.id }
+        ]
+      },
+      select: { id: true }
+    });
+    if (blocked) throw httpError(404, "Aluno não encontrado.");
     const existing = await prisma.socialFollow.findUnique({
       where: { followerId_followingId: { followerId: user.id, followingId: id } }
     });
@@ -2011,8 +2113,10 @@ export async function registerSocialRoutes(app: FastifyInstance) {
         }
       });
 
-      const cellsR9 = body.trackingMeta?.h3r9 ?? [];
-      const cellsR11 = body.trackingMeta?.h3r11 ?? [];
+      // Células H3 derivadas no servidor a partir dos pontos sanitizados
+      // (células enviadas pelo cliente são ignoradas).
+      const cellsR9 = [...new Set(points.map((point) => latLngToCell(point.lat, point.lng, 9)))];
+      const cellsR11 = [...new Set(points.map((point) => latLngToCell(point.lat, point.lng, 11)))];
       const cellRows = [
         ...cellsR9.map((cell) => ({ cell, resolution: 9 })),
         ...cellsR11.map((cell) => ({ cell, resolution: 11 }))

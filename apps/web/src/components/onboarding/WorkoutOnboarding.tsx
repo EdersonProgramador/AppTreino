@@ -144,14 +144,25 @@ export function WorkoutOnboarding({
     setValue("equipment", next, { shouldValidate: true, shouldDirty: true });
   }
 
+  // No cadastro (/ativar), este formulário é o Passo 2 (Conta) do funil:
+  // os títulos nomeiam cada parte sem competir com os passos 1–3 do funil.
+  const registerSubStepTitles: Record<number, string> = {
+    1: "Seus dados de acesso",
+    2: "Seu perfil e objetivo",
+    3: "Nível e equipamentos",
+    4: "Confirmação"
+  };
+
   return (
     <div className="mt-5 grid animate-fade-up gap-4">
       <div className="flex items-start justify-between gap-3">
         <div>
           <h2 className="font-display text-xl font-semibold text-brand-gold">
-            {mode === "register" ? "Monte seu treino" : "Complete seu perfil"}
+            {mode === "register" ? registerSubStepTitles[step] ?? "Sua conta" : "Complete seu perfil"}
           </h2>
-          <p className="mt-1 text-xs text-sand-muted">Etapa {step} de 4</p>
+          <p className="mt-1 text-xs text-sand-muted">
+            {mode === "register" ? `Passo 2 · Conta — parte ${step} de 4` : `Etapa ${step} de 4`}
+          </p>
         </div>
         {onCancel && (
           <button type="button" className="ui-btn-ghost" onClick={onCancel}>
@@ -240,7 +251,7 @@ export function WorkoutOnboarding({
                   {...register("password")}
                   className="ui-input"
                   type="password"
-                  placeholder="Mínimo 6 caracteres"
+                  placeholder="Mínimo 8 caracteres"
                   autoComplete="new-password"
                 />
                 {errors.password && <span className="text-xs font-bold text-[#ff8f7a]">{errors.password.message}</span>}

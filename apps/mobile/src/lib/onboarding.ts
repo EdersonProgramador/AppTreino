@@ -108,7 +108,7 @@ export function validateOnboardingStep(step: 1 | 2 | 3 | 4, values: OnboardingFo
           ? "Informe os 11 dígitos do CPF"
           : "CPF inválido";
     }
-    if (values.password.length < 6) errors.password = "Mínimo de 6 caracteres";
+    if (values.password.length < 8) errors.password = "Mínimo de 8 caracteres";
   }
 
   if (step === 2) {

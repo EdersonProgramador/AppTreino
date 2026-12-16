@@ -79,7 +79,7 @@ const storeCardPaymentSchema = z.object({
   expiryMonth: z.string().trim().min(2).max(2),
   expiryYear: z.string().trim().min(2).max(4),
   ccv: z.string().trim().min(3).max(4),
-  holderEmail: z.string().trim().email("Informe um e-mail válido."),
+  holderEmail: z.string().trim().pipe(z.email("Informe um e-mail válido.")),
   holderCpfCnpj: z
     .string()
     .trim()
@@ -143,7 +143,7 @@ const couponSchema = z
   .superRefine((data, ctx) => {
     if (!data.percentOff && !data.amountOffCents) {
       ctx.addIssue({
-        code: z.ZodIssueCode.custom,
+        code: "custom",
         message: "Informe desconto percentual ou valor fixo."
       });
     }

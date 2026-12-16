@@ -1,11 +1,13 @@
 import { Loader2, UserPlus } from "lucide-react";
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import type { AuthUser } from "@app-treino/shared";
 import { apiGet, apiPost } from "../../api";
 import { paths } from "../../auth/paths";
 import { fetchStudentPortalAccess } from "../../lib/student-portal-access";
 import { useAuthStore } from "../../stores/authStore";
 import { brand } from "../../lib/brand";
+import { trackCompleteRegistration } from "../../lib/analytics";
 
 type InvitePreview = {
   ok: true;
@@ -91,7 +93,7 @@ export function CoachAthleteInviteView() {
     try {
       const response = await apiPost<{
         token: string;
-        user: { id: string; name: string; email: string; role: string };
+        user: AuthUser;
       }>("/auth/register-coach-athlete", {
           inviteToken: token,
           name,
@@ -102,6 +104,7 @@ export function CoachAthleteInviteView() {
         acceptTerms: true,
         acceptPrivacy: true
       });
+      trackCompleteRegistration(undefined);
       const store = useAuthStore.getState();
       store.beginSignIn();
       let destination = store.establishSession(response);
@@ -207,7 +210,7 @@ export function CoachAthleteInviteView() {
             required
             minLength={6}
             autoComplete="new-password"
-            placeholder="Mínimo 6 caracteres"
+            placeholder="Mínimo 8 caracteres"
           />
         </label>
 

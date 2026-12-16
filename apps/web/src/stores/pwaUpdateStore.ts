@@ -9,7 +9,7 @@ type PwaUpdateState = {
   dismissForSession: () => void;
 };
 
-let reloadFallbackTimer: ReturnType<typeof setTimeout> | null = null;
+let reloadFallbackTimer: number | null = null;
 
 function scheduleReloadFallback() {
   if (reloadFallbackTimer) window.clearTimeout(reloadFallbackTimer);

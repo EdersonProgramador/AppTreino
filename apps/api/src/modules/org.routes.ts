@@ -3,6 +3,7 @@ import { Prisma } from "@prisma/client";
 import { createHash, randomBytes } from "node:crypto";
 import { z } from "zod";
 import { hashPassword, requireAuth } from "../auth.js";
+import { sendPasswordResetEmail } from "../email.js";
 import { env } from "../env.js";
 import { prisma } from "../prisma.js";
 import { authorize } from "./org-auth/authorize.js";
@@ -136,7 +137,8 @@ async function createOrganizationWithUniqueSlug(input: {
 
 const organizationBodySchema = z.object({
   name: z.string().trim().min(2).max(120),
-  slug: z.preprocess((value) => (typeof value === "string" ? normalizeSlug(value) : value), slugSchema),
+  slug: z.transform((value) => (typeof value === "string" ? normalizeSlug(value) : value))
+    .pipe(slugSchema),
   type: z.enum(["ACADEMY", "BOX", "STUDIO", "RUNNING_TEAM", "OTHER"]).default("OTHER")
 });
 
@@ -810,30 +812,66 @@ export async function registerOrgRoutes(app: FastifyInstance) {
   app.get("/org/users", async (request) => {
     const user = await requireAuth(app, request);
     const ctx = await loadOrgAuthContext(user);
-    denyUnlessAllowed(authorize({ ctx, permission: "athletes.view" }));
 
     const query = z
       .object({
-        q: z.string().trim().min(1).max(120),
+        q: z.string().trim().min(2).max(120),
+        organizationId: z.string().min(1),
         limit: z.coerce.number().int().min(1).max(30).default(15)
       })
       .parse(request.query);
 
+    denyUnlessAllowed(
+      authorize({ ctx, permission: "athletes.view", organizationId: query.organizationId })
+    );
+
+    const escapeLike = (value: string) => value.replace(/[\\%_]/g, (char) => `\\${char}`);
+    const normalized = query.q.toLowerCase();
+    const digits = query.q.replace(/\D/g, "");
+    const isExactContact = normalized.includes("@") || digits.length >= 8;
+
+    // Busca por substring só dentro da organização; contato exato (e-mail ou
+    // telefone completo) permite localizar um aluno para vincular sem
+    // enumerar a base inteira.
     const users = await prisma.user.findMany({
       where: {
         role: "USER",
         status: "ACTIVE",
-        OR: [
-          { email: { contains: query.q, mode: "insensitive" } },
-          { name: { contains: query.q, mode: "insensitive" } }
-        ]
+        ...(isExactContact
+          ? {
+              OR: [
+                { email: { equals: normalized, mode: "insensitive" as const } },
+                ...(digits.length >= 8 ? [{ phone: { contains: digits } }] : [])
+              ]
+            }
+          : {
+              athleteLinks: {
+                some: { organizationId: query.organizationId, status: "ACTIVE", deletedAt: null }
+              },
+              OR: [
+                { email: { contains: escapeLike(query.q), mode: "insensitive" as const } },
+                { name: { contains: escapeLike(query.q), mode: "insensitive" as const } }
+              ]
+            })
       },
       select: { id: true, name: true, email: true, profile: { select: { avatarUrl: true } } },
       orderBy: { name: "asc" },
       take: query.limit
     });
 
-    return { users };
+    const maskEmail = (email: string | null) => {
+      if (!email) return null;
+      const [local, domain] = email.split("@");
+      if (!domain) return "***";
+      return `${local.slice(0, 2)}***@${domain}`;
+    };
+
+    return {
+      users: users.map((row) => ({
+        ...row,
+        email: isExactContact ? row.email : maskEmail(row.email)
+      }))
+    };
   });
 
   app.get("/org/audit-logs", async (request) => {
@@ -1093,7 +1131,7 @@ export async function registerOrgRoutes(app: FastifyInstance) {
     description: z.string().trim().max(500).optional(),
     modalityId: z.string().optional(),
     capacity: z.number().int().positive().max(500).optional(),
-    scheduleData: z.record(z.unknown()).optional()
+    scheduleData: z.record(z.string(), z.unknown()).optional()
   });
 
   app.get("/org/organizations/:organizationId/classes", async (request) => {
@@ -1704,7 +1742,7 @@ export async function registerOrgRoutes(app: FastifyInstance) {
         modalityId: z.string().nullable().optional(),
         capacity: z.number().int().positive().max(500).nullable().optional(),
         status: z.enum(["ACTIVE", "INACTIVE", "ARCHIVED"]).optional(),
-        scheduleData: z.record(z.unknown()).optional()
+        scheduleData: z.record(z.string(), z.unknown()).optional()
       })
       .parse(request.body);
 
@@ -2236,7 +2274,7 @@ export async function registerOrgRoutes(app: FastifyInstance) {
       .object({
         organizationId: z.string().min(1),
         unitId: z.string().optional(),
-        email: z.string().trim().email(),
+        email: z.string().trim().pipe(z.email()),
         name: z.string().trim().min(2).max(120),
         role: z.enum(["ORGANIZATION_ADMIN", "UNIT_MANAGER", "COACH", "NUTRITIONIST"])
       })
@@ -2291,18 +2329,30 @@ export async function registerOrgRoutes(app: FastifyInstance) {
       }
     });
 
-    const rawToken = randomBytes(32).toString("hex");
-    const tokenHash = createHash("sha256").update(rawToken).digest("hex");
-    await prisma.passwordResetToken.deleteMany({ where: { userId: invited.id } });
-    await prisma.passwordResetToken.create({
-      data: {
-        userId: invited.id,
-        tokenHash,
-        expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000)
-      }
-    });
+    // Segurança: token de definição de senha só é gerado para contas NOVAS
+    // criadas por este convite. Para usuários existentes, gerar um token de
+    // reset e devolvê-lo ao convidante permitiria takeover da conta.
+    let inviteUrl = `${webAppOrigin()}/coach`;
+    let inviteEmailSent = false;
+    if (createdUser) {
+      const rawToken = randomBytes(32).toString("hex");
+      const tokenHash = createHash("sha256").update(rawToken).digest("hex");
+      await prisma.passwordResetToken.create({
+        data: {
+          userId: invited.id,
+          tokenHash,
+          expiresAt: new Date(Date.now() + 48 * 60 * 60 * 1000)
+        }
+      });
 
-    const inviteUrl = `${webAppOrigin()}/login?reset=${encodeURIComponent(rawToken)}&coach=1`;
+      inviteUrl = `${webAppOrigin()}/login?reset=${encodeURIComponent(rawToken)}&coach=1`;
+      try {
+        await sendPasswordResetEmail(email, inviteUrl, invited.name);
+        inviteEmailSent = true;
+      } catch (error) {
+        request.log.warn({ err: error, userId: invited.id }, "org invite email failed");
+      }
+    }
 
     await writeAuditLog({
       userId: user.id,
@@ -2321,6 +2371,7 @@ export async function registerOrgRoutes(app: FastifyInstance) {
       user: { id: invited.id, name: invited.name, email: invited.email },
       createdUser,
       inviteUrl,
+      inviteEmailSent,
       coachPanelUrl: `${webAppOrigin()}/coach`
     });
   });

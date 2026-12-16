@@ -3,7 +3,7 @@ import { z } from "zod";
 import { prisma } from "../prisma.js";
 import { parseRepetitionRange } from "./workout-program.utils.js";
 
-const urlOrRelative = z.union([z.string().url(), z.literal(""), z.string().startsWith("/")]);
+const urlOrRelative = z.union([z.url(), z.literal(""), z.string().startsWith("/")]);
 
 export const orgExerciseSchema = z.object({
   organizationId: z.string().min(1),

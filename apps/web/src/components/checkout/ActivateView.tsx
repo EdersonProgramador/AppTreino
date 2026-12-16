@@ -13,6 +13,7 @@ import { SubscriptionCheckoutShell } from "./SubscriptionCheckoutShell";
 import { SubscriptionFunnelPanel, type BillingType } from "./SubscriptionFunnelPanel";
 import { ActivatePendingCheckout } from "./ActivatePendingCheckout";
 import { fetchStudentPortalAccess } from "../../lib/student-portal-access";
+import { trackInitiateCheckout, trackViewContent } from "../../lib/analytics";
 
 export function ActivateView() {
   const { user, token, phase, loginState, loginError, selectedPlanCode, setSelectedPlanCode, submitAuth, submitRegisterOnboarding } =
@@ -101,6 +102,8 @@ export function ActivateView() {
     plans: catalogPlans,
     allPlans,
     loading,
+    error: plansError,
+    retry: retryPlans,
     monthlyBaseline,
     initialPlanCode,
     couponCatalogReady,
@@ -151,6 +154,22 @@ export function ActivateView() {
     return allPlans.find((plan) => plan.code === code) ?? null;
   }, [allPlans, selectedPlan]);
   const selectedPlanHasDiscount = planHasPromoDiscount(selectedPlanRow);
+
+  useEffect(() => {
+    if (loading || !selectedPlanRow) return;
+    const key = `atlly-viewcontent-${selectedPlanRow.code}`;
+    try {
+      if (window.sessionStorage.getItem(key)) return;
+      window.sessionStorage.setItem(key, "1");
+    } catch {
+      // segue mesmo sem storage
+    }
+    trackViewContent({
+      planCode: selectedPlanRow.code,
+      planName: selectedPlanRow.name,
+      valueCents: getEffectivePriceCents(selectedPlanRow)
+    });
+  }, [loading, selectedPlanRow]);
   const checkoutCoupon = couponValidForSelection && appliedCoupon ? appliedCoupon : null;
 
   useEffect(() => {
@@ -264,6 +283,10 @@ export function ActivateView() {
   }
 
   const handleContinuePlan = () => {
+    trackInitiateCheckout({
+      planCode: selectedPlan,
+      valueCents: selectedPlanRow ? getEffectivePriceCents(selectedPlanRow) : null
+    });
     syncSelectedPlan(selectedPlan, appliedCoupon);
     setStep(2);
     const base = activatePath(selectedPlan, appliedCoupon);
@@ -291,6 +314,8 @@ export function ActivateView() {
         step={step}
         plans={plans}
         plansLoading={loading}
+        plansError={plansError}
+        onRetryPlans={retryPlans}
         monthlyBaseline={monthlyBaseline}
         selectedPlanCode={selectedPlan}
         onSelectPlan={(code) => {

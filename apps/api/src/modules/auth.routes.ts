@@ -2,7 +2,8 @@ import type { FastifyInstance } from "fastify";
 import { createHash, randomBytes } from "node:crypto";
 import { z } from "zod";
 import { homePathForRole, isValidCpf, normalizeCpfDigits, permissionsFor, type UserRole } from "@app-treino/shared";
-import { getAuthUser, hashPassword, isAdminStudentPreview, toAuthUser, verifyPassword } from "../auth.js";
+import { getAuthUser, hashPassword, isAdminStudentPreview, toAuthUser, verifyPassword, verifyPasswordTimingDummy } from "../auth.js";
+import { getPlatformOwnerEmail } from "../platform-owner.js";
 import { buildPasswordResetUrl, isDeliverableEmail, sendPasswordResetEmail } from "../email.js";
 import { notifyWelcomeEmail } from "../email-notifications.js";
 import { env } from "../env.js";
@@ -37,9 +38,9 @@ type AuthRouteUser = {
 
 const loginSchema = z
   .object({
-    email: z.string().email().optional().or(z.literal("")),
+    email: z.email().optional().or(z.literal("")),
     phone: z.string().min(8).optional().or(z.literal("")),
-    password: z.string().min(6).optional(),
+    password: z.string().min(1).optional(),
     provider: z.enum(["EMAIL", "GOOGLE"]).default("EMAIL")
   })
   .superRefine((data, ctx) => {
@@ -47,14 +48,14 @@ const loginSchema = z
 
     if (!hasIdentifier) {
       ctx.addIssue({
-        code: z.ZodIssueCode.custom,
+        code: "custom",
         message: "Informe um e-mail ou telefone."
       });
     }
 
     if (data.provider === "EMAIL" && !data.password) {
       ctx.addIssue({
-        code: z.ZodIssueCode.custom,
+        code: "custom",
         message: "Informe uma senha para continuar."
       });
     }
@@ -62,17 +63,17 @@ const loginSchema = z
 
 const registerSchema = z
   .object({
-    name: z.string().min(2),
-    email: z.string().email().optional().or(z.literal("")),
+    name: z.string().min(2).max(120),
+    email: z.email().optional().or(z.literal("")),
     phone: z.string().min(8).optional().or(z.literal("")),
     document: z
       .string()
       .trim()
       .min(11, "Informe um CPF valido.")
       .refine((value) => isValidCpf(value), "Informe um CPF valido."),
-    password: z.string().min(6).optional(),
+    password: z.string().min(8).optional(),
     gender: z.enum(["MALE", "FEMALE"], {
-      required_error: "Selecione o sexo para continuar."
+      error: "Selecione o sexo para continuar."
     }),
     birthDate: z.string().optional().or(z.literal("")),
     objective: z.string().min(3).optional(),
@@ -81,10 +82,10 @@ const registerSchema = z
     equipmentTags: z.array(z.string().min(1)).optional(),
     provider: z.enum(["EMAIL", "GOOGLE"]).default("EMAIL"),
     acceptTerms: z.literal(true, {
-      errorMap: () => ({ message: "Aceite os Termos de Uso para continuar." })
+      error: "Aceite os Termos de Uso para continuar."
     }),
     acceptPrivacy: z.literal(true, {
-      errorMap: () => ({ message: "Aceite a Política de Privacidade para continuar." })
+      error: "Aceite a Política de Privacidade para continuar."
     }),
     referralSlug: z.string().trim().max(80).optional().nullable(),
     marketingAttribution: marketingAttributionBodySchema
@@ -94,21 +95,21 @@ const registerSchema = z
 
     if (!hasIdentifier) {
       ctx.addIssue({
-        code: z.ZodIssueCode.custom,
+        code: "custom",
         message: "Informe um e-mail ou telefone para criar a conta."
       });
     }
 
     if (data.provider === "EMAIL" && !data.password) {
       ctx.addIssue({
-        code: z.ZodIssueCode.custom,
+        code: "custom",
         message: "Informe uma senha para continuar."
       });
     }
   });
 
 const googleSchema = z.object({
-  email: z.string().email().optional().or(z.literal("")),
+  email: z.email().optional().or(z.literal("")),
   phone: z.string().optional().or(z.literal("")),
   name: z.string().optional().or(z.literal("")),
   gender: z.enum(["MALE", "FEMALE"]).optional().or(z.literal("")),
@@ -129,15 +130,15 @@ const forgotPasswordSchema = z
   .superRefine((data, ctx) => {
     if (!data.email && !data.phone) {
       ctx.addIssue({
-        code: z.ZodIssueCode.custom,
+        code: "custom",
         message: "Informe um e-mail ou telefone para recuperação de acesso."
       });
       return;
     }
 
-    if (data.email && !z.string().email().safeParse(data.email).success) {
+    if (data.email && !z.email().safeParse(data.email).success) {
       ctx.addIssue({
-        code: z.ZodIssueCode.custom,
+        code: "custom",
         path: ["email"],
         message: "Informe um e-mail válido."
       });
@@ -146,7 +147,7 @@ const forgotPasswordSchema = z
 
 const resetPasswordSchema = z.object({
   token: z.string().min(1, "Token de redefinição inválido."),
-  password: z.string().min(6, "A senha deve ter pelo menos 6 caracteres.")
+  password: z.string().min(8, "A senha deve ter pelo menos 8 caracteres.")
 });
 
 const registerCoachAthleteSchema = z
@@ -154,16 +155,16 @@ const registerCoachAthleteSchema = z
     inviteToken: z.string().min(10),
     name: z.string().trim().min(2).max(120),
     gender: z.enum(["MALE", "FEMALE"], {
-      errorMap: () => ({ message: "Selecione o sexo biológico para montar os treinos." })
+      error: "Selecione o sexo biológico para montar os treinos."
     }),
     email: z.string().optional().or(z.literal("")),
     phone: z.string().optional().or(z.literal("")),
-    password: z.string().min(6, "A senha deve ter pelo menos 6 caracteres."),
+    password: z.string().min(8, "A senha deve ter pelo menos 8 caracteres."),
     acceptTerms: z.literal(true, {
-      errorMap: () => ({ message: "Aceite os Termos de Uso para continuar." })
+      error: "Aceite os Termos de Uso para continuar."
     }),
     acceptPrivacy: z.literal(true, {
-      errorMap: () => ({ message: "Aceite a Política de Privacidade para continuar." })
+      error: "Aceite a Política de Privacidade para continuar."
     })
   })
   .superRefine((data, ctx) => {
@@ -171,7 +172,7 @@ const registerCoachAthleteSchema = z
     const phone = normalizePhone(data.phone);
     if (!email && !phone) {
       ctx.addIssue({
-        code: z.ZodIssueCode.custom,
+        code: "custom",
         message: "Informe e-mail ou telefone."
       });
     }
@@ -223,6 +224,7 @@ async function verifyGoogleIdToken(idToken?: string | null) {
   const payload = (await response.json()) as {
     sub?: string;
     aud?: string;
+    iss?: string;
     email?: string;
     email_verified?: string | boolean;
     name?: string;
@@ -236,7 +238,11 @@ async function verifyGoogleIdToken(idToken?: string | null) {
     throw new Error("Token do Google emitido para outro cliente.");
   }
 
-  if (!payload.sub || !payload.email || payload.email_verified === "false" || payload.email_verified === false) {
+  if (payload.iss !== "accounts.google.com" && payload.iss !== "https://accounts.google.com") {
+    throw new Error("Token do Google inválido.");
+  }
+
+  if (!payload.sub || !payload.email || !(payload.email_verified === true || payload.email_verified === "true")) {
     throw new Error("Conta Google sem e-mail verificado.");
   }
 
@@ -296,6 +302,7 @@ export async function registerAuthRoutes(app: FastifyInstance) {
         : null;
 
     if (!user) {
+      await verifyPasswordTimingDummy(credentials.password ?? "");
       return reply.code(401).send({
         message: loginAccountNotFoundMessage(identifierKind)
       });
@@ -351,6 +358,14 @@ export async function registerAuthRoutes(app: FastifyInstance) {
     if (body.provider !== "EMAIL") {
       return reply.code(400).send({
         message: "Crie a conta do Google pelo botão de login do Google."
+      });
+    }
+
+    // O e-mail do proprietário só entra via Google (e-mail verificado) ou
+    // criação manual — nunca por cadastro público com senha.
+    if (email && email === getPlatformOwnerEmail()) {
+      return reply.code(409).send({
+        message: "E-mail ou telefone já cadastrado."
       });
     }
 
@@ -419,6 +434,12 @@ export async function registerAuthRoutes(app: FastifyInstance) {
       const email = normalizeEmail(body.email);
       const phone = normalizePhone(body.phone);
       const consentAt = new Date();
+
+      if (email && email === getPlatformOwnerEmail()) {
+        return reply.code(409).send({
+          message: "E-mail ou telefone já cadastrado."
+        });
+      }
 
       try {
         const { athlete } = await registerCoachAthleteViaInvite({
@@ -513,11 +534,16 @@ export async function registerAuthRoutes(app: FastifyInstance) {
       await persistFirstTouchMarketingAttribution(user.id, body.marketingAttribution);
       notifyWelcomeEmail(user);
     } else if (!user.googleId) {
-      // Vincula Google a conta existente sem remover a senha de e-mail.
+      // Vincula Google a conta existente. A senha de e-mail é invalidada:
+      // ela pode ter sido criada por pré-registro de terceiro sem prova de
+      // posse do e-mail (pre-hijack). O dono pode redefinir a senha pelo
+      // fluxo "esqueci minha senha", que prova posse via e-mail.
       user = await prisma.user.update({
         where: { id: user.id },
         data: {
           googleId,
+          passwordHash: null,
+          tokenVersion: { increment: 1 },
           phone: user.phone ?? phone ?? undefined,
           profile: phone
             ? {
@@ -638,18 +664,25 @@ export async function registerAuthRoutes(app: FastifyInstance) {
         });
       }
 
-      await prisma.$transaction(async (tx) => {
+      const newPasswordHash = await hashPassword(body.password);
+
+      try {
+        await prisma.$transaction(async (tx) => {
+        // Consumo atômico: só um reset concorrente vence.
+        const consumed = await tx.passwordResetToken.updateMany({
+          where: { id: resetToken.id, usedAt: null },
+          data: { usedAt: new Date() }
+        });
+        if (consumed.count === 0) {
+          throw new Error("RESET_TOKEN_ALREADY_USED");
+        }
+
         await tx.user.update({
           where: { id: resetToken.userId },
           data: {
-            passwordHash: await hashPassword(body.password)
-          }
-        });
-
-        await tx.passwordResetToken.update({
-          where: { id: resetToken.id },
-          data: {
-            usedAt: new Date()
+            passwordHash: newPasswordHash,
+            // Revoga todos os JWTs emitidos antes da troca de senha.
+            tokenVersion: { increment: 1 }
           }
         });
 
@@ -662,7 +695,15 @@ export async function registerAuthRoutes(app: FastifyInstance) {
             }
           }
         });
-      });
+        });
+      } catch (error) {
+        if (error instanceof Error && error.message === "RESET_TOKEN_ALREADY_USED") {
+          return reply.code(400).send({
+            message: "Link de redefinição inválido ou expirado."
+          });
+        }
+        throw error;
+      }
 
       return reply.send({
         message: "Senha redefinida com sucesso. Você já pode entrar com a nova senha."
@@ -713,7 +754,8 @@ export async function registerAuthRoutes(app: FastifyInstance) {
           role: true,
           status: true,
           deletedAt: true,
-          provider: true
+          provider: true,
+          tokenVersion: true
         }
       });
 
@@ -731,6 +773,7 @@ export async function registerAuthRoutes(app: FastifyInstance) {
         role: "USER" as const,
         phone: dbUser.phone ?? null,
         provider: dbUser.provider ?? "EMAIL",
+        tokenVersion: dbUser.tokenVersion,
         previewMode: true,
         adminId: dbUser.id,
         canReturnToAdmin: true

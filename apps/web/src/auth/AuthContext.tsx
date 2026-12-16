@@ -8,7 +8,8 @@ import {
   type ReactNode
 } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import type { AuthUser } from "@app-treino/shared";
+import type { AuthUser, PlanCode } from "@app-treino/shared";
+import type { AuthMode } from "../types/auth";
 import { ApiError, apiGet, apiPost, setUnauthorizedHandler } from "../api";
 import type { NativeCheckoutPayload, PaymentRow } from "../types/shared";
 import type { WorkoutOnboardingSubmitPayload } from "../components/onboarding/WorkoutOnboarding";

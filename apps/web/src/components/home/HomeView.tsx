@@ -23,7 +23,6 @@ import {
   professionalRoles,
   socialProofMetrics,
   telemetryMetrics,
-  testimonials,
   withSystemItems,
   withoutSystemItems,
   workoutPerks,
@@ -56,7 +55,14 @@ export function HomeView({
   const [stickyVisible, setStickyVisible] = useState(false);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const scrollRootRef = useRef<HTMLElement | null>(null);
-  const { plans: funnelPlans, loading: plansLoading, monthlyBaseline } = useCatalogPlans();
+  const {
+    plans: funnelPlans,
+    loading: plansLoading,
+    slowLoading: plansSlowLoading,
+    error: plansError,
+    retry: retryPlans,
+    monthlyBaseline
+  } = useCatalogPlans();
 
   useEffect(() => {
     const root = scrollRootRef.current;
@@ -102,9 +108,9 @@ export function HomeView({
       {/* Header */}
       <header className="home-header sticky top-0 z-40 border-b border-white/10 bg-black/80 backdrop-blur-xl">
         <div className="mx-auto flex min-h-[64px] w-full max-w-6xl min-w-0 items-center justify-between gap-2 px-3 sm:min-h-[72px] sm:gap-3 sm:px-8">
-          <a href="#topo" className="flex min-w-0 max-w-[42%] shrink flex-col no-underline sm:max-w-none" aria-label={brand.name}>
+          <a href="#topo" className="flex min-w-0 max-w-[46%] shrink flex-col no-underline sm:max-w-[230px]" aria-label={brand.name}>
             <AtllyLogo className="h-8 w-auto max-w-full sm:h-9 sm:max-w-[160px]" />
-            <span className="mt-0.5 truncate text-[9px] font-bold uppercase tracking-[0.16em] text-brand-silver sm:tracking-[0.22em]">
+            <span className="mt-0.5 block whitespace-normal break-words text-[9px] font-bold uppercase leading-tight tracking-[0.12em] text-brand-silver">
               {brand.category}
             </span>
           </a>
@@ -185,9 +191,9 @@ export function HomeView({
         <div className="relative z-10 mx-auto flex w-full max-w-6xl flex-col px-4 pb-16 pt-24 sm:px-8 sm:pb-20 sm:pt-28 lg:min-h-[min(100svh,920px)] lg:justify-center lg:pb-24 lg:pt-32">
           <div className="animate-fade-up max-w-3xl">
             <SectionEyebrow telemetry>{brand.areaEyebrow}</SectionEyebrow>
-            <h1 className="home-brand-signal mt-6 text-[clamp(2.4rem,7.5vw,4.75rem)] leading-[0.92]">
+            <h1 className="home-brand-signal mt-6 text-[clamp(2.15rem,6vw,4.75rem)] leading-[0.95]">
               Comande sua mente.
-              <span className="mt-2 block text-[0.72em] tracking-[0.12em] text-sand">Evolua seu corpo.</span>
+              <span className="mt-2 block text-[0.72em] tracking-[0.06em] text-sand sm:tracking-[0.12em]">Evolua seu corpo.</span>
             </h1>
             <p className="mt-5 max-w-2xl text-lg font-semibold text-brand-silver">{brand.commandLine}</p>
             <p className="mt-4 max-w-2xl text-base leading-relaxed text-sand-muted">
@@ -244,9 +250,6 @@ export function HomeView({
               </div>
             ))}
           </div>
-          <p className="mt-6 text-[11px] text-sand-faint">
-            *Manter esses números somente se forem métricas reais e comprováveis da plataforma.
-          </p>
         </div>
       </section>
 
@@ -390,8 +393,8 @@ export function HomeView({
               ))}
             </div>
             <p className="mt-6 rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-sm text-sand-muted">
-              <strong className="text-brand-gold">ATLLY AI Coach</strong> — uma camada inteligente de orientação dentro da sua
-              jornada.* <span className="text-sand-faint">*Adequar às funcionalidades disponíveis na versão publicada.</span>
+              <strong className="text-brand-gold">ATLLY AI Coach</strong> — incluído para assinantes com matrícula
+              ativa: orientação inteligente dentro da sua jornada, sem custo extra por plano.
             </p>
           </div>
 
@@ -511,7 +514,7 @@ export function HomeView({
         </div>
       </section>
 
-      {/* Depoimentos */}
+      {/* Constância na prática */}
       <section id="resultados" className="px-4 py-16 sm:px-8">
         <div className="mx-auto max-w-6xl">
           <SectionEyebrow>Resultados</SectionEyebrow>
@@ -519,16 +522,21 @@ export function HomeView({
             Resultado não é um evento. É a consequência da constância.
           </h2>
           <div className="mt-10 grid gap-5 md:grid-cols-2">
-            {testimonials.map((item) => (
-              <figure key={item.name} className="home-panel rounded-3xl border border-white/10 p-6">
-                <blockquote className="text-base leading-relaxed text-sand">“{item.quote}”</blockquote>
-                <figcaption className="mt-4 text-sm font-bold text-sand-muted">
-                  — {item.name}, {item.meta}
-                </figcaption>
-              </figure>
-            ))}
+            <article className="home-panel rounded-3xl border border-white/10 p-6">
+              <h3 className="font-bold text-sand">Para quem está começando</h3>
+              <p className="mt-3 text-base leading-relaxed text-sand-muted">
+                Abra a ATLLY e saiba exatamente qual é o próximo treino: séries, repetições e cargas
+                organizadas, sem depender de papel, planilha ou memória.
+              </p>
+            </article>
+            <article className="home-panel rounded-3xl border border-white/10 p-6">
+              <h3 className="font-bold text-sand">Para quem já treina</h3>
+              <p className="mt-3 text-base leading-relaxed text-sand-muted">
+                Registre cargas e atividades para comparar períodos e enxergar a evolução com dados —
+                não só com a sensação de estar melhorando.
+              </p>
+            </article>
           </div>
-          <p className="mt-4 text-xs text-sand-faint">Utilize depoimentos somente se forem autênticos e autorizados.</p>
         </div>
       </section>
 
@@ -536,6 +544,9 @@ export function HomeView({
       <HomePricingSection
         plans={funnelPlans}
         loading={plansLoading}
+        slowLoading={plansSlowLoading}
+        error={plansError}
+        onRetry={retryPlans}
         monthlyBaseline={monthlyBaseline}
         onStart={onStart}
       />

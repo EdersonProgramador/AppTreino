@@ -1,4 +1,4 @@
-import { formatPriceInBRL } from "@app-treino/shared";
+import { formatPriceInBRL, PLAN_FEATURE_KEYS, type PlanFeatureKey } from "@app-treino/shared";
 
 export type CatalogPlan = {
   id?: string;
@@ -12,6 +12,8 @@ export type CatalogPlan = {
   isFeatured: boolean;
   sortOrder: number;
   showOnFunnel?: boolean;
+  /** Entitlements do plano vindos da API (`PlanFeature`). Ausente/vazio = sem restrição registrada. */
+  featureKeys?: string[];
   couponId?: string | null;
   couponCode?: string | null;
   originalPriceInCents?: number;
@@ -221,6 +223,10 @@ export function normalizeCatalogPlan(plan: Partial<CatalogPlan> & Pick<CatalogPl
     badgeLabel: plan.badgeLabel ?? null,
     isFeatured: Boolean(plan.isFeatured),
     sortOrder: typeof plan.sortOrder === "number" ? plan.sortOrder : 0,
+    showOnFunnel: plan.showOnFunnel !== false,
+    featureKeys: Array.isArray(plan.featureKeys)
+      ? plan.featureKeys.filter((key): key is string => typeof key === "string" && key.trim().length > 0)
+      : [],
     couponId: plan.couponId ?? null,
     couponCode: plan.couponCode ?? null,
     originalPriceInCents: plan.originalPriceInCents ?? plan.priceInCents,
@@ -308,6 +314,124 @@ export function formatPlanPriceLines(plan: CatalogPlan, monthlyBaseline: Catalog
     anchor: hasCouponDiscount ? formatPriceInBRL(listPrice) : null,
     discountLabel: hasCouponDiscount ? `Economia de ${formatPriceInBRL(plan.discountInCents ?? 0)}` : null
   };
+}
+
+/**
+ * Entitlements efetivos do plano para exibição pública.
+ * Espelha a regra do servidor (apps/api org-auth/entitlements.ts):
+ * plano sem nenhuma feature registrada concede todas as PLAN_FEATURE_KEYS.
+ */
+export function resolvePlanFeatureKeys(plan: CatalogPlan): PlanFeatureKey[] {
+  const registered = (plan.featureKeys ?? []).filter((key): key is PlanFeatureKey =>
+    (PLAN_FEATURE_KEYS as readonly string[]).includes(key)
+  );
+  if (registered.length === 0) return [...PLAN_FEATURE_KEYS];
+  return PLAN_FEATURE_KEYS.filter((key) => registered.includes(key));
+}
+
+export function planIncludesFeature(plan: CatalogPlan, featureKey: PlanFeatureKey): boolean {
+  return resolvePlanFeatureKeys(plan).includes(featureKey);
+}
+
+function planBenefitsMention(plan: CatalogPlan, pattern: RegExp): boolean {
+  return plan.cardBenefits.some((benefit) => pattern.test(benefit));
+}
+
+export type PlanComparisonRow = {
+  feature: string;
+  /** Alinhado à ordem dos planos recebidos. */
+  included: boolean[];
+};
+
+/**
+ * Comparativo derivado dos dados reais de cada plano (featureKeys da API
+ * + benefícios do card) — nunca de uma matriz fixa por posição.
+ *
+ * Linhas de "assinatura ativa" (BioCore, comunidade e ATLLY AI Coach) não
+ * são gated por PlanFeature: o servidor libera para qualquer matrícula
+ * ativa (AI Coach: requireCoachAccess + módulo module_ai). Como todo
+ * plano do funil gera matrícula ativa após o pagamento, elas valem para
+ * todos os planos exibidos.
+ */
+export function buildPlanComparison(plans: CatalogPlan[]): PlanComparisonRow[] {
+  const gpsKeys: PlanFeatureKey[] = ["running_engine", "walking_engine", "cycling_engine"];
+  const rows: Array<{ feature: string; includes: (plan: CatalogPlan) => boolean }> = [
+    {
+      feature: "Treinos digitais e programas",
+      includes: (plan) => planIncludesFeature(plan, "fixed_training_programs")
+    },
+    {
+      feature: "Registro de cargas e séries",
+      includes: (plan) => planIncludesFeature(plan, "fixed_training_programs")
+    },
+    { feature: "Avaliação física e BioCore", includes: () => true },
+    { feature: "Comunidade e desafios", includes: () => true },
+    {
+      feature: "Corrida, caminhada e ciclismo GPS",
+      includes: (plan) => gpsKeys.every((key) => planIncludesFeature(plan, key))
+    },
+    {
+      feature: "Histórico completo de atividades",
+      includes: (plan) => planIncludesFeature(plan, "activity_history")
+    },
+    {
+      feature: "Acompanhamento de progresso",
+      includes: (plan) => planIncludesFeature(plan, "progress_tracking")
+    },
+    {
+      feature: "Suporte prioritário",
+      includes: (plan) => planBenefitsMention(plan, /suporte\s+priorit/i)
+    },
+    { feature: "ATLLY AI Coach", includes: () => true }
+  ];
+
+  return rows.map((row) => ({
+    feature: row.feature,
+    included: plans.map((plan) => row.includes(plan))
+  }));
+}
+
+const INHERITED_BENEFIT_PATTERN = /^\s*tudo\s+d[oa]\s+plano\s+(.+?)\s*$/i;
+
+function normalizePlanRef(value: string): string {
+  return value
+    .normalize("NFD")
+    .replace(/[̀-ͯ]/g, "")
+    .trim()
+    .toLowerCase();
+}
+
+/**
+ * Benefícios exibíveis do card. Linhas do tipo "Tudo do plano X" só
+ * aparecem quando o plano X existe no catálogo carregado — sem plano de
+ * referência, a promessa não tem lastro e sai da vitrine (o texto segue
+ * no admin para o dono corrigir na origem).
+ */
+export function visibleCardBenefits(plan: CatalogPlan, catalogPlans: CatalogPlan[]): string[] {
+  const knownRefs = new Set<string>();
+  for (const item of catalogPlans) {
+    knownRefs.add(normalizePlanRef(item.name));
+    knownRefs.add(normalizePlanRef(item.code));
+  }
+
+  return plan.cardBenefits.filter((benefit) => {
+    const match = INHERITED_BENEFIT_PATTERN.exec(benefit);
+    if (!match) return true;
+    return knownRefs.has(normalizePlanRef(match[1]));
+  });
+}
+
+const PLAN_COUNT_WORDS: Record<number, string> = {
+  1: "Um nível",
+  2: "Dois níveis",
+  3: "Três níveis",
+  4: "Quatro níveis"
+};
+
+/** Título da seção de planos conforme a quantidade real do catálogo. */
+export function planCountTitle(planCount: number): string {
+  if (planCount <= 0) return "Planos para cada momento";
+  return PLAN_COUNT_WORDS[planCount] ?? `${planCount} níveis`;
 }
 
 export function parseBenefitsInput(value: string): string[] {

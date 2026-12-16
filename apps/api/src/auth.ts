@@ -21,6 +21,8 @@ export interface AuthTokenPayload {
   role: UserRole;
   phone?: string | null;
   provider?: string;
+  /** Versão da sessão: incrementada ao trocar a senha (revoga JWTs antigos). */
+  tokenVersion?: number;
   /** Sessão temporária: admin autenticado atuando como aluno. */
   previewMode?: boolean;
   adminId?: string;
@@ -53,6 +55,13 @@ export async function hashPassword(password: string): Promise<string> {
   return `${salt}:${derivedKey.toString("hex")}`;
 }
 
+const DUMMY_PASSWORD_HASH = `${"0".repeat(32)}:${"0".repeat(128)}`;
+
+/** Executa um scrypt descartável para igualar o tempo de login inexistente. */
+export async function verifyPasswordTimingDummy(password: string): Promise<void> {
+  await verifyPassword(password, DUMMY_PASSWORD_HASH).catch(() => false);
+}
+
 export async function verifyPassword(password: string, passwordHash: string | null | undefined): Promise<boolean> {
   if (!passwordHash) {
     return false;
@@ -77,6 +86,7 @@ export function toAuthUser(user: {
   role: UserRole;
   phone?: string | null;
   provider?: string | null;
+  tokenVersion?: number | null;
 }): AuthTokenPayload {
   return {
     id: user.id,
@@ -84,7 +94,8 @@ export function toAuthUser(user: {
     email: user.email ?? user.phone ?? "",
     role: normalizeRole(user.role),
     phone: user.phone ?? null,
-    provider: user.provider ?? "EMAIL"
+    provider: user.provider ?? "EMAIL",
+    tokenVersion: user.tokenVersion ?? 0
   };
 }
 
@@ -127,11 +138,17 @@ export async function getAuthUser(
       role: true,
       status: true,
       deletedAt: true,
-      provider: true
+      provider: true,
+      tokenVersion: true
     }
   });
 
   if (!dbUser || dbUser.status !== "ACTIVE" || dbUser.deletedAt) {
+    return null;
+  }
+
+  // Revogação: JWT emitido antes de uma troca de senha não vale mais.
+  if ((payload.tokenVersion ?? 0) !== dbUser.tokenVersion) {
     return null;
   }
 
@@ -154,6 +171,7 @@ export async function getAuthUser(
       role: "USER",
       phone: dbUser.phone ?? null,
       provider: dbUser.provider ?? "EMAIL",
+      tokenVersion: dbUser.tokenVersion,
       previewMode: true,
       adminId: dbUser.id,
       canReturnToAdmin: true
@@ -167,7 +185,8 @@ export async function getAuthUser(
     email: dbUser.email ?? dbUser.phone ?? "",
     role: dbRole,
     phone: dbUser.phone ?? null,
-    provider: dbUser.provider ?? "EMAIL"
+    provider: dbUser.provider ?? "EMAIL",
+    tokenVersion: dbUser.tokenVersion
   };
 }
 

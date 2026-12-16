@@ -1064,129 +1064,136 @@ async function main() {
     });
   }
 
-  const e2ePassword = process.env.E2E_STUDENT_PASSWORD ?? "Teste@123";
-  const e2eEmail = (process.env.E2E_STUDENT_EMAIL ?? "teste@gmail.com").trim().toLowerCase();
-  const e2ePhone = "11999990000";
-  const e2ePasswordHash = await hashPassword(e2ePassword);
+  // Usuários E2E (incl. ADMIN de teste) só são criados com opt-in explícito
+  // fora de produção — nunca com senha padrão conhecida em banco real.
+  if (process.env.SEED_E2E_USERS === "true" && process.env.NODE_ENV !== "production") {
+    const e2ePassword = process.env.E2E_STUDENT_PASSWORD ?? "Teste@123";
+    const e2eEmail = (process.env.E2E_STUDENT_EMAIL ?? "teste@gmail.com").trim().toLowerCase();
+    const e2ePhone = "11999990000";
+    const e2ePasswordHash = await hashPassword(e2ePassword);
 
-  const e2eUser = await prisma.user.upsert({
-    where: { email: e2eEmail },
-    create: {
-      name: "Aluno Teste",
-      email: e2eEmail,
-      phone: e2ePhone,
-      passwordHash: e2ePasswordHash,
-      provider: "EMAIL",
-      role: "USER",
-      status: "ACTIVE",
-      enrollmentStatus: "ACTIVE",
-      profile: {
-        create: {
-          phone: e2ePhone,
-          gender: "MALE",
-          objective: "Hipertrofia",
-          level: "Intermediario",
-          daysPerWeek: 4,
-          equipmentTags: ["Academia"]
+    const e2eUser = await prisma.user.upsert({
+      where: { email: e2eEmail },
+      create: {
+        name: "Aluno Teste",
+        email: e2eEmail,
+        phone: e2ePhone,
+        passwordHash: e2ePasswordHash,
+        provider: "EMAIL",
+        role: "USER",
+        status: "ACTIVE",
+        enrollmentStatus: "ACTIVE",
+        profile: {
+          create: {
+            phone: e2ePhone,
+            gender: "MALE",
+            objective: "Hipertrofia",
+            level: "Intermediario",
+            daysPerWeek: 4,
+            equipmentTags: ["Academia"]
+          }
         }
-      }
-    },
-    update: {
-      name: "Aluno Teste",
-      phone: e2ePhone,
-      passwordHash: e2ePasswordHash,
-      provider: "EMAIL",
-      role: "USER",
-      status: "ACTIVE",
-      enrollmentStatus: "ACTIVE",
-      deletedAt: null
-    }
-  });
-
-  // Acesso liberado como pós-pagamento Asaas / autorização admin: membership ACTIVE.
-  const e2ePlan = await prisma.plan.upsert({
-    where: { code: "monthly" },
-    create: {
-      code: "monthly",
-      name: "Mensal",
-      priceInCents: 9700,
-      billingCycle: "MONTHLY"
-    },
-    update: {
-      name: "Mensal",
-      priceInCents: 9700,
-      billingCycle: "MONTHLY",
-      deletedAt: null
-    }
-  });
-
-  const e2eStartsAt = new Date();
-  e2eStartsAt.setUTCHours(0, 0, 0, 0);
-  const e2eEndsAt = new Date(e2eStartsAt);
-  e2eEndsAt.setUTCMonth(e2eEndsAt.getUTCMonth() + 1);
-
-  const existingActiveMembership = await prisma.membership.findFirst({
-    where: {
-      userId: e2eUser.id,
-      status: "ACTIVE",
-      deletedAt: null
-    }
-  });
-
-  if (existingActiveMembership) {
-    await prisma.membership.update({
-      where: { id: existingActiveMembership.id },
-      data: {
-        planId: e2ePlan.id,
-        startsAt: e2eStartsAt,
-        endsAt: e2eEndsAt,
+      },
+      update: {
+        name: "Aluno Teste",
+        phone: e2ePhone,
+        passwordHash: e2ePasswordHash,
+        provider: "EMAIL",
+        role: "USER",
+        status: "ACTIVE",
+        enrollmentStatus: "ACTIVE",
         deletedAt: null
       }
     });
-  } else {
-    await prisma.membership.create({
-      data: {
-        userId: e2eUser.id,
-        planId: e2ePlan.id,
-        status: "ACTIVE",
-        startsAt: e2eStartsAt,
-        endsAt: e2eEndsAt
+
+    // Acesso liberado como pós-pagamento Asaas / autorização admin: membership ACTIVE.
+    const e2ePlan = await prisma.plan.upsert({
+      where: { code: "monthly" },
+      create: {
+        code: "monthly",
+        name: "Mensal",
+        priceInCents: 9700,
+        billingCycle: "MONTHLY"
+      },
+      update: {
+        name: "Mensal",
+        priceInCents: 9700,
+        billingCycle: "MONTHLY",
+        deletedAt: null
       }
     });
-  }
 
-  console.log(`Seed do CMS Fitness executado com sucesso. E2E student: ${e2eEmail} (membership ACTIVE)`);
+    const e2eStartsAt = new Date();
+    e2eStartsAt.setUTCHours(0, 0, 0, 0);
+    const e2eEndsAt = new Date(e2eStartsAt);
+    e2eEndsAt.setUTCMonth(e2eEndsAt.getUTCMonth() + 1);
 
-  const e2eAdminEmail = (process.env.E2E_ADMIN_EMAIL ?? "admin@apptreino.com").trim().toLowerCase();
-  const e2eAdminPassword = process.env.E2E_ADMIN_PASSWORD ?? "Admin@123";
-  const e2eAdminPhone = "11988880000";
-  const e2eAdminPasswordHash = await hashPassword(e2eAdminPassword);
+    const existingActiveMembership = await prisma.membership.findFirst({
+      where: {
+        userId: e2eUser.id,
+        status: "ACTIVE",
+        deletedAt: null
+      }
+    });
 
-  await prisma.user.upsert({
-    where: { email: e2eAdminEmail },
-    create: {
-      name: "Admin Teste",
-      email: e2eAdminEmail,
-      phone: e2eAdminPhone,
-      passwordHash: e2eAdminPasswordHash,
-      provider: "EMAIL",
-      role: "ADMIN",
-      status: "ACTIVE",
-      enrollmentStatus: "ACTIVE"
-    },
-    update: {
-      name: "Admin Teste",
-      phone: e2eAdminPhone,
-      passwordHash: e2eAdminPasswordHash,
-      provider: "EMAIL",
-      role: "ADMIN",
-      status: "ACTIVE",
-      enrollmentStatus: "ACTIVE",
-      deletedAt: null
+    if (existingActiveMembership) {
+      await prisma.membership.update({
+        where: { id: existingActiveMembership.id },
+        data: {
+          planId: e2ePlan.id,
+          startsAt: e2eStartsAt,
+          endsAt: e2eEndsAt,
+          deletedAt: null
+        }
+      });
+    } else {
+      await prisma.membership.create({
+        data: {
+          userId: e2eUser.id,
+          planId: e2ePlan.id,
+          status: "ACTIVE",
+          startsAt: e2eStartsAt,
+          endsAt: e2eEndsAt
+        }
+      });
     }
-  });
 
-  console.log(`E2E admin: ${e2eAdminEmail}`);
+    console.log(`Seed do CMS Fitness executado com sucesso. E2E student: ${e2eEmail} (membership ACTIVE)`);
+
+    const e2eAdminEmail = (process.env.E2E_ADMIN_EMAIL ?? "admin@apptreino.com").trim().toLowerCase();
+    const e2eAdminPassword = process.env.E2E_ADMIN_PASSWORD ?? "Admin@123";
+    const e2eAdminPhone = "11988880000";
+    const e2eAdminPasswordHash = await hashPassword(e2eAdminPassword);
+
+    await prisma.user.upsert({
+      where: { email: e2eAdminEmail },
+      create: {
+        name: "Admin Teste",
+        email: e2eAdminEmail,
+        phone: e2eAdminPhone,
+        passwordHash: e2eAdminPasswordHash,
+        provider: "EMAIL",
+        role: "ADMIN",
+        status: "ACTIVE",
+        enrollmentStatus: "ACTIVE"
+      },
+      update: {
+        name: "Admin Teste",
+        phone: e2eAdminPhone,
+        passwordHash: e2eAdminPasswordHash,
+        provider: "EMAIL",
+        role: "ADMIN",
+        status: "ACTIVE",
+        enrollmentStatus: "ACTIVE",
+        deletedAt: null
+      }
+    });
+
+    console.log(`E2E admin: ${e2eAdminEmail}`);
+
+  } else {
+    console.log("Seed: usuários E2E ignorados (defina SEED_E2E_USERS=true fora de produção para criar).");
+  }
 
   const platformOwnerEmail = DEFAULT_PLATFORM_OWNER_EMAIL;
   const platformOwner = await prisma.user.findUnique({ where: { email: platformOwnerEmail } });

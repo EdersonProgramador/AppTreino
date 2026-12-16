@@ -66,7 +66,7 @@ export function pickActiveAppleProductFromSubscriber(
     const expiresAt = new Date(entitlement.expires_date);
     if (expiresAt > new Date()) {
       const productId = entitlement.product_identifier?.trim();
-      if (productId) {
+      if (productId && (!expectedProductId || productId === expectedProductId)) {
         const subscription = subscriber.subscriber.subscriptions?.[productId];
         return {
           productId,

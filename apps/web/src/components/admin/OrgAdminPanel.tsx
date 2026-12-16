@@ -248,8 +248,11 @@ export function OrgAdminPanel({ token }: Props) {
   const orgSlugPreview = useMemo(() => slugify(orgSlug.trim() || orgName), [orgName, orgSlug]);
 
   const searchUsers = async (query: string) => {
-    if (query.trim().length < 2) return [] as OrgUser[];
-    const data = await apiGet<{ users: OrgUser[] }>(`/org/users?q=${encodeURIComponent(query.trim())}`, token);
+    if (query.trim().length < 2 || !selectedOrgId) return [] as OrgUser[];
+    const data = await apiGet<{ users: OrgUser[] }>(
+      `/org/users?q=${encodeURIComponent(query.trim())}&organizationId=${encodeURIComponent(selectedOrgId)}`,
+      token
+    );
     return data.users;
   };
 

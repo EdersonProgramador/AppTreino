@@ -105,6 +105,7 @@ export interface TodayWorkoutResponse {
   workout: {
     programId: string;
     programTitle: string;
+    sourceType?: "PLATFORM" | "ORGANIZATION" | "COACH" | null;
     assignmentId: string;
     dayNumber: number;
     totalDays: number;

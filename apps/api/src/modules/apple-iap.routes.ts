@@ -1,3 +1,4 @@
+import { timingSafeEqual } from "node:crypto";
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
 import { isAdminStudentPreview, requireAuth } from "../auth.js";
@@ -30,7 +31,7 @@ function requireDatabase() {
 }
 
 export async function registerAppleIapRoutes(app: FastifyInstance) {
-  app.post("/checkout/apple/session", async (request, reply) => {
+  app.post("/checkout/apple/session", { config: { rateLimit: { max: 20, timeWindow: "1 minute" } } }, async (request, reply) => {
     requireDatabase();
     const authUser = await requireAuth(app, request);
     if (isAdminStudentPreview(authUser)) {
@@ -50,7 +51,7 @@ export async function registerAppleIapRoutes(app: FastifyInstance) {
     });
   });
 
-  app.post("/checkout/apple/confirm", async (request, reply) => {
+  app.post("/checkout/apple/confirm", { config: { rateLimit: { max: 20, timeWindow: "1 minute" } } }, async (request, reply) => {
     requireDatabase();
     const authUser = await requireAuth(app, request);
     if (isAdminStudentPreview(authUser)) {
@@ -76,7 +77,7 @@ export async function registerAppleIapRoutes(app: FastifyInstance) {
     });
   });
 
-  app.post("/checkout/apple/restore", async (request, reply) => {
+  app.post("/checkout/apple/restore", { config: { rateLimit: { max: 20, timeWindow: "1 minute" } } }, async (request, reply) => {
     requireDatabase();
     const authUser = await requireAuth(app, request);
     const result = await syncAppleMembershipFromRevenueCat(authUser.id);
@@ -90,27 +91,34 @@ export async function registerAppleIapRoutes(app: FastifyInstance) {
     });
   });
 
-  app.post("/webhooks/revenuecat", async (request, reply) => {
+  app.post(
+    "/webhooks/revenuecat",
+    { config: { rateLimit: { max: 120, timeWindow: "1 minute" } } },
+    async (request, reply) => {
     requireDatabase();
     const authHeader = request.headers.authorization?.trim() ?? "";
     const expected = env.REVENUECAT_WEBHOOK_AUTH?.trim();
-    if (expected && authHeader !== `Bearer ${expected}`) {
+    // Fail-closed: sem segredo configurado o webhook fica desativado.
+    // (Antes, a ausência do segredo aceitava qualquer requisição.)
+    if (!expected) {
+      return reply.code(503).send({ message: "Webhook RevenueCat não configurado." });
+    }
+    const candidate = Buffer.from(authHeader);
+    const expectedBuffer = Buffer.from(`Bearer ${expected}`);
+    if (candidate.length !== expectedBuffer.length || !timingSafeEqual(candidate, expectedBuffer)) {
       return reply.code(401).send({ message: "Unauthorized webhook." });
     }
 
     const payload = z
-      .object({
-        event: z
-          .object({
-            type: z.string(),
-            app_user_id: z.string().optional().nullable(),
-            product_id: z.string().optional().nullable(),
-            transaction_id: z.string().optional().nullable(),
-            original_transaction_id: z.string().optional().nullable()
-          })
-          .passthrough()
+      .looseObject({
+        event: z.looseObject({
+          type: z.string(),
+          app_user_id: z.string().optional().nullable(),
+          product_id: z.string().optional().nullable(),
+          transaction_id: z.string().optional().nullable(),
+          original_transaction_id: z.string().optional().nullable()
+        })
       })
-      .passthrough()
       .parse(request.body ?? {});
 
     const userId = payload.event.app_user_id?.trim();

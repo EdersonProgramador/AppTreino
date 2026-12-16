@@ -28,7 +28,7 @@ const cpfDocumentFieldSchema = z.string().trim().superRefine((value, ctx) => {
   const state = resolveCpfValidationState(value);
   if (state === "valid") return;
   ctx.addIssue({
-    code: z.ZodIssueCode.custom,
+    code: "custom",
     message: getCpfValidationMessage(state, normalizeCpfDigits(value).length)
   });
 });
@@ -36,7 +36,7 @@ const cpfDocumentFieldSchema = z.string().trim().superRefine((value, ctx) => {
 function addEmailOrPhoneIssue(data: { email?: string; phone?: string }, ctx: z.RefinementCtx) {
   if (!data.email && !data.phone) {
     ctx.addIssue({
-      code: z.ZodIssueCode.custom,
+      code: "custom",
       message: "Informe e-mail ou telefone",
       path: ["email"]
     });
@@ -45,13 +45,12 @@ function addEmailOrPhoneIssue(data: { email?: string; phone?: string }, ctx: z.R
 
 const onboardingObjectSchema = z.object({
   name: z.string().trim().min(2, "Informe seu nome"),
-  email: z.string().trim().email("E-mail inválido").optional().or(z.literal("")),
+  email: z.string().trim().pipe(z.email("E-mail inválido")).optional().or(z.literal("")),
   phone: z.string().trim().min(8, "Telefone inválido").optional().or(z.literal("")),
   document: z.string().trim().optional().or(z.literal("")),
-  password: z.string().min(6, "Mínimo de 6 caracteres").optional().or(z.literal("")),
+  password: z.string().min(8, "Mínimo de 8 caracteres").optional().or(z.literal("")),
   gender: z.enum(["MALE", "FEMALE"], {
-    required_error: "Selecione o sexo",
-    invalid_type_error: "Selecione o sexo"
+    error: "Selecione o sexo"
   }),
   birthYear: z
     .string()
@@ -63,13 +62,13 @@ const onboardingObjectSchema = z.object({
       return year >= current - 100 && year <= current - 12;
     }, "Informe um ano de nascimento válido"),
   goal: z.enum(["hypertrophy", "fat_loss", "conditioning"], {
-    required_error: "Selecione um objetivo"
+    error: "Selecione um objetivo"
   }),
   daysPerWeek: z.enum(["3", "4", "5", "6"], {
-    required_error: "Selecione a frequência"
+    error: "Selecione a frequência"
   }),
   level: z.enum(["beginner", "intermediate", "advanced"], {
-    required_error: "Selecione seu nível"
+    error: "Selecione seu nível"
   }),
   equipment: z.array(z.enum(["gym", "dumbbells", "bodyweight", "bands"])).min(1, "Selecione ao menos um equipamento"),
   billingType: z.enum(["UNDEFINED", "PIX", "CREDIT_CARD"]).optional().default("UNDEFINED"),
@@ -85,23 +84,23 @@ export const registerOnboardingSchema = onboardingObjectSchema
   })
   .superRefine(addEmailOrPhoneIssue)
   .superRefine((data, ctx) => {
-    if (!data.password || data.password.length < 6) {
+    if (!data.password || data.password.length < 8) {
       ctx.addIssue({
-        code: z.ZodIssueCode.custom,
-        message: "Mínimo de 6 caracteres",
+        code: "custom",
+        message: "Mínimo de 8 caracteres",
         path: ["password"]
       });
     }
     if (!data.acceptTerms) {
       ctx.addIssue({
-        code: z.ZodIssueCode.custom,
+        code: "custom",
         message: "Aceite os Termos de Uso para continuar.",
         path: ["acceptTerms"]
       });
     }
     if (!data.acceptPrivacy) {
       ctx.addIssue({
-        code: z.ZodIssueCode.custom,
+        code: "custom",
         message: "Aceite a Política de Privacidade para continuar.",
         path: ["acceptPrivacy"]
       });

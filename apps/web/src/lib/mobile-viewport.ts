@@ -89,7 +89,8 @@ export function readVisualViewportMetrics() {
 /** When env(safe-area-inset-bottom) is 0 (comum no PWA iOS), estima pelo gap ou tamanho da tela. */
 export function estimateBottomSafeInset(layoutGap: number): number {
   if (layoutGap >= 4) return Math.round(layoutGap);
-  if (typeof window === "undefined") return 0;
+  // Sem contexto standalone (ex.: testes/SSR), o gap medido continua valendo.
+  if (typeof window === "undefined") return layoutGap >= 1 ? Math.round(layoutGap) : 0;
 
   if (isStandalonePwa() && isIphoneDevice()) {
     const shortSide = Math.min(window.screen.width, window.screen.height);

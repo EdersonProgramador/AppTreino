@@ -164,8 +164,8 @@ export async function registerSocialInfraRoutes(app: FastifyInstance) {
     await assertModuleEnabled("module_social_clipes", "Clipes desativados.");
     const body = z
       .object({
-        videoUrl: z.string().url().or(z.string().startsWith("/")),
-        coverUrl: z.string().url().or(z.string().startsWith("/")).optional().nullable(),
+        videoUrl: z.url().or(z.string().startsWith("/")),
+        coverUrl: z.url().or(z.string().startsWith("/")).optional().nullable(),
         caption: z.string().max(300).optional().default(""),
         mood: z.string().max(40).optional()
       })

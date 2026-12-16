@@ -19,6 +19,7 @@ import {
   syncReferralAttributionMembershipStatus
 } from "./coach-affiliate.service.js";
 import { syncCoachReferralEligibility } from "./coach-eligibility.js";
+import { syncUserEnrollmentFromMemberships } from "./membership.utils.js";
 
 type PaymentWithMembership = Payment & {
   membership: Membership & {
@@ -52,20 +53,37 @@ export async function applySubscriptionPaymentConfirmation(
 ): Promise<SubscriptionPaymentSyncResult> {
   const nextStatus = asaasStatusToPaymentStatus(input.status);
   const wasConfirmed = payment.status === "CONFIRMED";
+
+  // Anti-replay/regressão: um evento antigo (PENDING/OVERDUE) nunca desfaz
+  // um pagamento já confirmado. REFUNDED/CANCELED continuam permitidos.
+  if (wasConfirmed && (nextStatus === "PENDING" || nextStatus === "OVERDUE")) {
+    return {
+      payment,
+      membership: payment.membership,
+      activated: false,
+      syncedFromAsaas: false
+    };
+  }
+
   const shouldActivate = shouldActivateMembership(nextStatus);
   const membershipNeedsActivation = payment.membership.status !== "ACTIVE";
   const shouldExtendMembership = shouldActivate && (!wasConfirmed || membershipNeedsActivation);
 
+  // Subpagamento nunca ativa: valor recebido menor que o esperado bloqueia.
+  // Valor maior é tolerado (juros/multa de boleto vencido no Asaas).
   if (
     shouldExtendMembership &&
     input.amountInCents != null &&
-    input.amountInCents !== payment.amountInCents
+    input.amountInCents < payment.amountInCents
   ) {
-    throw new Error("Payment value mismatch");
+    throw new Error("Payment value below expected amount");
   }
 
-  const updatedPayment = await prisma.payment.update({
-    where: { id: payment.id },
+  // Transição otimista: só quem vence a mudança de status (status ainda é o
+  // lido) estende a assinatura/incrementa cupom. Entregas duplicadas ou
+  // concorrentes do webhook viram no-op idempotente.
+  const transition = await prisma.payment.updateMany({
+    where: { id: payment.id, status: payment.status },
     data: {
       ...(input.asaasPaymentId ? { asaasPaymentId: input.asaasPaymentId } : {}),
       status: nextStatus,
@@ -79,7 +97,27 @@ export async function applySubscriptionPaymentConfirmation(
             providerFeeInCents: input.providerFeeInCents ?? 0
           }
         : {})
-    },
+    }
+  });
+
+  if (transition.count === 0) {
+    const current = await prisma.payment.findUnique({
+      where: { id: payment.id },
+      include: { membership: { include: { plan: true } } }
+    });
+    if (current?.membership) {
+      return {
+        payment: current as PaymentWithMembership,
+        membership: current.membership,
+        activated: false,
+        syncedFromAsaas: false
+      };
+    }
+    return { payment, membership: payment.membership, activated: false, syncedFromAsaas: false };
+  }
+
+  const updatedPayment = await prisma.payment.findUniqueOrThrow({
+    where: { id: payment.id },
     include: {
       membership: {
         include: {
@@ -90,8 +128,15 @@ export async function applySubscriptionPaymentConfirmation(
   });
 
   if (shouldExtendMembership && !wasConfirmed && payment.couponId) {
-    await prisma.coupon.update({
+    const coupon = await prisma.coupon.findUnique({
       where: { id: payment.couponId },
+      select: { maxUses: true }
+    });
+    await prisma.coupon.updateMany({
+      where: {
+        id: payment.couponId,
+        ...(coupon?.maxUses != null ? { usedCount: { lt: coupon.maxUses } } : {})
+      },
       data: { usedCount: { increment: 1 } }
     });
   }
@@ -166,6 +211,23 @@ export async function applySubscriptionPaymentConfirmation(
     });
   } else if (nextStatus === "REFUNDED") {
     await reverseCoachCommissionForPayment(updatedPayment.id);
+    if (wasConfirmed) {
+      // Estorno do pagamento que financiava o ciclo atual encerra o acesso.
+      membership = await prisma.membership.update({
+        where: { id: membership.id },
+        data: { status: "CANCELED" },
+        include: { plan: true }
+      });
+      await syncUserEnrollmentFromMemberships(prisma, membership.userId);
+    }
+  } else if (nextStatus === "CANCELED" && wasConfirmed) {
+    membership = await prisma.membership.update({
+      where: { id: membership.id },
+      data: { status: "CANCELED" },
+      include: { plan: true }
+    });
+    await syncUserEnrollmentFromMemberships(prisma, membership.userId);
+    await syncReferralAttributionMembershipStatus(membership.userId, membership.status);
   } else if (["CANCELED", "OVERDUE"].includes(nextStatus)) {
     await syncReferralAttributionMembershipStatus(membership.userId, membership.status);
   }
@@ -235,8 +297,8 @@ export async function syncSubscriptionPaymentFromAsaas(
           confirmedDate: remote.confirmedDate
         })
       : undefined,
-    // Confia no status consultado diretamente no Asaas (evita falso negativo no polling).
-    amountInCents: null,
+    // Status e valor consultados diretamente no Asaas (server-to-server).
+    amountInCents: shouldActivateMembership(remoteStatus) ? asaasAmounts.grossCents : null,
     ...(shouldActivateMembership(remoteStatus)
       ? {
           netAmountInCents: asaasAmounts.netCents,

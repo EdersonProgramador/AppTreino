@@ -37,15 +37,15 @@ async function asaasGet(path) {
   return { ok: response.ok, status: response.status, json, text };
 }
 
-console.log(JSON.stringify({ apiUrl, sandbox, keyPrefix: `${apiKey.slice(0, 8)}…` }, null, 2));
+console.log(JSON.stringify({ apiUrl, sandbox, apiKeyConfigured: Boolean(apiKey) }, null, 2));
 
 const account = await asaasGet("/myAccount");
 console.log("\n--- GET /myAccount ---");
-console.log(JSON.stringify({ ok: account.ok, status: account.status, body: account.json }, null, 2));
+console.log(JSON.stringify({ ok: account.ok, status: account.status, accountId: account.json?.id ?? null }, null, 2));
 
 const pixKeys = await asaasGet("/pix/addressKeys");
 console.log("\n--- GET /pix/addressKeys ---");
-console.log(JSON.stringify({ ok: pixKeys.ok, status: pixKeys.status, body: pixKeys.json }, null, 2));
+console.log(JSON.stringify({ ok: pixKeys.ok, status: pixKeys.status, totalKeys: pixKeys.json?.data?.length ?? 0 }, null, 2));
 
 if (!pixKeys.ok) {
   console.log("\nChaves Pix não listadas — confira permissões da integração ou conta.");

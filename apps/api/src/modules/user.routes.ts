@@ -27,8 +27,8 @@ const eventRegistrationSchema = z.object({
 });
 
 const supportTicketSchema = z.object({
-  subject: z.string().min(3),
-  message: z.string().min(8),
+  subject: z.string().min(3).max(160),
+  message: z.string().min(8).max(5000),
   category: z.enum(["GENERAL", "WORKOUT", "PAYMENT", "TECHNICAL"]).default("GENERAL"),
   priority: z.enum(["LOW", "NORMAL", "HIGH"]).default("NORMAL")
 });
@@ -345,20 +345,31 @@ export async function registerUserRoutes(app: FastifyInstance) {
     document: z.string().optional(),
     gender: z.enum(["MALE", "FEMALE"]).nullable().optional(),
     birthDate: z.string().optional(),
-    objective: z.string().optional(),
-    level: z.string().optional(),
+    objective: z.string().max(120).optional(),
+    level: z.string().max(60).optional(),
     daysPerWeek: z.coerce.number().int().min(2).max(7).nullable().optional(),
-    equipmentTags: z.array(z.string().min(1)).optional(),
-    city: z.string().optional(),
-    state: z.string().optional(),
-    avatarUrl: z.string().optional().or(z.literal("")),
+    equipmentTags: z.array(z.string().min(1).max(60)).max(40).optional(),
+    city: z.string().max(120).optional(),
+    state: z.string().max(60).optional(),
+    avatarUrl: z
+      .string()
+      .max(2000)
+      .refine((value) => value === "" || value.startsWith("/uploads/") || /^https?:\/\//i.test(value), "URL inválida.")
+      .optional()
+      .or(z.literal("")),
     bio: z.string().max(280).optional().or(z.literal("")),
     coverColor: z
       .string()
       .regex(/^#[0-9A-Fa-f]{6}$/)
       .optional()
       .or(z.literal("")),
-    coverUrl: z.string().max(2000).optional().nullable().or(z.literal("")),
+    coverUrl: z
+      .string()
+      .max(2000)
+      .refine((value) => value === "" || value.startsWith("/uploads/") || /^https?:\/\//i.test(value), "URL inválida.")
+      .optional()
+      .nullable()
+      .or(z.literal("")),
     locationId: z.string().optional().or(z.literal(""))
   });
 

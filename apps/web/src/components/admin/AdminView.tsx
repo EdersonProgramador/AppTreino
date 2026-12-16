@@ -1292,8 +1292,8 @@ export function AdminView({ token, onLogout }: { token: string | null; onLogout:
       return;
     }
     if (password || passwordConfirm) {
-      if (password.length < 6) {
-        setFeedback("A nova senha deve ter no mínimo 6 caracteres.");
+      if (password.length < 8) {
+        setFeedback("A nova senha deve ter no mínimo 8 caracteres.");
         return;
       }
       if (password !== passwordConfirm) {
@@ -3956,7 +3956,7 @@ export function AdminView({ token, onLogout }: { token: string | null; onLogout:
                         autoComplete="new-password"
                       />
                     </label>
-                    <small>Mínimo 6 caracteres. A alteração vale no próximo login do aluno.</small>
+                    <small>Mínimo 8 caracteres. A alteração vale no próximo login do aluno.</small>
                   </fieldset>
 
                   <button className="primary-button" type="submit" disabled={savingStudentProfile || studentOverviewLoading}>
@@ -8123,7 +8123,7 @@ export function AdminView({ token, onLogout }: { token: string | null; onLogout:
                   placeholder={adminProfileEditing ? "Deixe em branco para manter" : "••••••••"}
                   autoComplete="new-password"
                 />
-                <small>Mínimo 6 caracteres · só altera se preencher</small>
+                <small>Mínimo 8 caracteres · só altera se preencher</small>
               </label>
             </fieldset>
 

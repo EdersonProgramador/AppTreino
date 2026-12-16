@@ -35,12 +35,39 @@ import { registerOrgTrainingRoutes } from "./modules/org-training.routes.js";
 import { registerCoachAffiliateRoutes } from "./modules/coach-affiliate.routes.js";
 import { registerAgendaRoutes } from "./modules/agenda.routes.js";
 import { registerAppleIapRoutes } from "./modules/apple-iap.routes.js";
-import type { Server as HttpServer } from "node:http";
+import type { IncomingMessage, Server as HttpServer, ServerResponse } from "node:http";
 
-const app = Fastify({
-  logger: true,
-  trustProxy: true,
-  bodyLimit: 250 * 1024 * 1024
+function sanitizeLogUrl(url: string) {
+  try {
+    const parsed = new URL(url, "http://localhost");
+    for (const key of ["reset", "token", "invite_token", "password", "code"]) {
+      if (parsed.searchParams.has(key)) parsed.searchParams.set(key, "[redacted]");
+    }
+    return `${parsed.pathname}${parsed.search}`;
+  } catch {
+    return url.split("?")[0];
+  }
+}
+
+const app = Fastify<HttpServer, IncomingMessage, ServerResponse>({
+  logger: {
+    serializers: {
+      req(request) {
+        return {
+          method: request.method,
+          url: sanitizeLogUrl(request.url),
+          hostname: request.hostname,
+          remoteAddress: request.ip
+        };
+      }
+    }
+  },
+  // Render fica na frente (1 hop). Confiar só no primeiro proxy evita
+  // spoofing de X-Forwarded-For por clientes diretos.
+  trustProxy: (_address, hop) => hop < 1,
+  // Corpos JSON grandes não são necessários (uploads vão por multipart,
+  // com limite próprio). 10 MB cobre trilhas GPS extensas com folga.
+  bodyLimit: 10 * 1024 * 1024
 });
 
 console.log("[Env Check] ASAAS_API_KEY present:", Boolean(env.ASAAS_API_KEY));
@@ -113,9 +140,10 @@ app.setErrorHandler((error, _request, reply) => {
     }
   }
 
-  const statusCode = "statusCode" in error && typeof error.statusCode === "number" ? error.statusCode : 500;
-  const isCorsOriginError =
-    typeof error.message === "string" && error.message.includes("Origem nao permitida pelo CORS");
+  const err = (error ?? {}) as { statusCode?: unknown; message?: unknown };
+  const statusCode = typeof err.statusCode === "number" ? err.statusCode : 500;
+  const errorMessage = typeof err.message === "string" ? err.message : "";
+  const isCorsOriginError = errorMessage.includes("Origem nao permitida pelo CORS");
 
   app.log.error({ err: error }, "request error");
 
@@ -132,7 +160,7 @@ app.setErrorHandler((error, _request, reply) => {
   }
 
   return reply.code(statusCode).send({
-    message: error.message || "Erro interno do servidor."
+    message: errorMessage || "Erro interno do servidor."
   });
 });
 
@@ -148,18 +176,33 @@ await app.register(cors, {
   credentials: true
 });
 
+function rateLimitKey(request: { ip: string }) {
+  const ip = request.ip ?? "unknown";
+  // IPv6: agrupa por /64 para impedir rotação de endereços do mesmo cliente.
+  if (ip.includes(":")) {
+    const parts = ip.split(":");
+    return `v6:${parts.slice(0, 4).join(":")}`;
+  }
+  return ip;
+}
+
 await app.register(rateLimit, {
   max: 300,
   timeWindow: "1 minute",
+  keyGenerator: rateLimitKey,
   // Video players issue many Range GETs; never count public media against the API budget.
   allowList: (request) => {
     const path = String(request.url || "").split("?")[0] || "";
+    // Só mídia pública e páginas de compartilhamento ficam fora do limite
+    // global (Range GETs de players). Rotas /public/* com banco (convite,
+    // planos, config) contam no limite.
     return (
       path.startsWith("/uploads/") ||
       path === "/media" ||
       path.startsWith("/media/") ||
       path === "/health" ||
-      path.startsWith("/public/")
+      path.startsWith("/public/share/") ||
+      path.startsWith("/public/posts/")
     );
   },
   errorResponseBuilder: (_request, context) => ({
@@ -179,27 +222,75 @@ await app.register(jwt, {
 await app.register(multipart, {
   limits: {
     fileSize: 250 * 1024 * 1024,
-    files: 1
+    files: 1,
+    fields: 20,
+    fieldSize: 1024 * 1024,
+    parts: 25
   }
 });
+
+// Headers de segurança para respostas da API (JSON não deve ser embutido
+// nem farejado; respostas de autenticação nunca são cacheáveis).
+const PREVIEW_MUTATION_ALLOWLIST = new Set(["/auth/admin-preview/exit", "/auth/logout"]);
+
+app.addHook("preHandler", async (request, reply) => {
+  if (request.method === "GET" || request.method === "HEAD" || request.method === "OPTIONS") return;
+  const pathname = request.url.split("?")[0];
+  if (PREVIEW_MUTATION_ALLOWLIST.has(pathname)) return;
+  if (!request.headers.authorization) return;
+  try {
+    await request.jwtVerify();
+    const payload = request.user as { previewMode?: boolean };
+    if (payload.previewMode) {
+      return reply.code(403).send({
+        error: "Modo de visualização do aluno é somente leitura. Saia da visualização para alterar dados.",
+        code: "PREVIEW_READ_ONLY"
+      });
+    }
+  } catch {
+    // Token inválido é tratado pelas rotas (requireAuth).
+  }
+});
+
+app.addHook("onSend", async (request, reply, payload) => {
+  reply.header("X-Content-Type-Options", "nosniff");
+  reply.header("X-Frame-Options", "DENY");
+  reply.header("Referrer-Policy", "no-referrer");
+  const contentType = String(reply.getHeader("content-type") ?? "");
+  if (contentType.includes("application/json")) {
+    reply.header("Content-Security-Policy", "default-src 'none'; frame-ancestors 'none'");
+  }
+  if (contentType.includes("text/html")) {
+    reply.header("Content-Security-Policy", "default-src 'none'; sandbox");
+  }
+  const path = requestPathnameOf(request.url);
+  if (path.startsWith("/auth/") || path === "/me") {
+    reply.header("Cache-Control", "no-store");
+  }
+  return payload;
+});
+
+function requestPathnameOf(url: string) {
+  return (url.split("?")[0] ?? url) || "/";
+}
 
 await app.register(staticFiles, {
   root: uploadsDir,
   prefix: "/uploads/",
   // Filenames já são únicos (timestamp + uuid) → cache longo seguro.
   setHeaders: (response, filePath) => {
-    response.setHeader("X-Content-Type-Options", "nosniff");
-    response.setHeader("Cache-Control", mediaCacheControl(true));
+    response.header("X-Content-Type-Options", "nosniff");
+    response.header("Cache-Control", mediaCacheControl(true));
     const isPlayableMedia = /\.(mp4|webm|ogv|mov|mp3|m4a|aac|ogg|wav|flac|opus)$/i.test(filePath);
     const isRasterImage = /\.(jpe?g|png|webp|gif|avif)$/i.test(filePath);
     if (isPlayableMedia || isRasterImage) {
-      response.setHeader("Access-Control-Allow-Origin", "*");
+      response.header("Access-Control-Allow-Origin", "*");
     }
     if (isPlayableMedia) {
       // Sem CSP no media: sandbox/default-src no response já quebrou <audio> no Chrome.
-      response.setHeader("Accept-Ranges", "bytes");
+      response.header("Accept-Ranges", "bytes");
     } else {
-      response.setHeader("Content-Security-Policy", "default-src 'none'; sandbox");
+      response.header("Content-Security-Policy", "default-src 'none'; sandbox");
     }
   }
 });

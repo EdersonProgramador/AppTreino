@@ -6,6 +6,31 @@ import { assertModuleEnabled, isModuleEnabled } from "./commerce.utils.js";
 import { loadCoachContext } from "./coach/context.js";
 import { llmStatus, transcribeAudio, whisperConfigured } from "./coach/llm.js";
 import { runCoachAgent } from "./coach/agent/loop.js";
+import { isAdminStudentPreview } from "../auth.js";
+import { validActiveMembershipWhere } from "./membership.utils.js";
+
+async function requireCoachAccess(user: { id: string }) {
+  if (isAdminStudentPreview(user as never)) return;
+  const [dbUser, activeMembership] = await Promise.all([
+    prisma.user.findUnique({
+      where: { id: user.id },
+      select: { enrollmentStatus: true, studentAccessProfile: true }
+    }),
+    prisma.membership.findFirst({
+      where: { userId: user.id, ...validActiveMembershipWhere() },
+      select: { id: true }
+    })
+  ]);
+  const allowed =
+    Boolean(activeMembership) ||
+    (dbUser?.studentAccessProfile === "COACH_MANAGED" && dbUser.enrollmentStatus === "ACTIVE");
+  if (!allowed) {
+    const error = new Error("Acesso bloqueado. Matrícula inativa.") as Error & { statusCode: number; code: string };
+    error.statusCode = 402;
+    error.code = "ENROLLMENT_INACTIVE";
+    throw error;
+  }
+}
 
 const coachWeatherSchema = z
   .object({
@@ -37,7 +62,7 @@ export function attachCoachRoutes(app: FastifyInstance, prefix: string) {
     await requireAuth(app, request);
     const enabled = await isModuleEnabled("module_ai");
     const status = llmStatus();
-    return { enabled, ...status, llm: enabled && status.llm, voice: enabled && status.voice, agent: true };
+    return { enabled, llm: enabled && status.llm, voice: enabled && status.voice, agent: true };
   });
 
   app.get(`${prefix}/runs`, async (request) => {
@@ -72,8 +97,9 @@ export function attachCoachRoutes(app: FastifyInstance, prefix: string) {
     }
   });
 
-  app.post(`${prefix}/chat`, async (request, reply) => {
+  app.post(`${prefix}/chat`, { config: { rateLimit: { max: 20, timeWindow: "1 minute" } } }, async (request, reply) => {
     const authUser = await requireAuth(app, request);
+    await requireCoachAccess(authUser);
     await assertModuleEnabled("module_ai", "Coach IA desativado.");
     const body = chatBodySchema.parse(request.body);
     const ctx = await loadCoachContext(authUser.id, { weather: body.weather ?? null });
@@ -97,8 +123,6 @@ export function attachCoachRoutes(app: FastifyInstance, prefix: string) {
     return reply.send({
       reply: result.reply,
       source: result.source,
-      provider: llm.provider,
-      model: llm.model,
       plan: result.plan ?? null,
       diet: result.diet ?? null,
       savedPlanId: savedPlanId ?? null,
@@ -108,8 +132,9 @@ export function attachCoachRoutes(app: FastifyInstance, prefix: string) {
     });
   });
 
-  app.post(`${prefix}/transcribe`, async (request, reply) => {
-    await requireAuth(app, request);
+  app.post(`${prefix}/transcribe`, { config: { rateLimit: { max: 10, timeWindow: "1 minute" } } }, async (request, reply) => {
+    const authUser = await requireAuth(app, request);
+    await requireCoachAccess(authUser);
     await assertModuleEnabled("module_ai", "Coach IA desativado.");
     if (!whisperConfigured()) {
       return reply.code(501).send({

@@ -5,9 +5,17 @@ import { fileURLToPath } from "node:url";
 const scriptDir = dirname(fileURLToPath(import.meta.url));
 const repoRoot = resolve(scriptDir, "..");
 const uploadsDir = process.env.UPLOADS_DIR ?? join(repoRoot, "apps", "api", "uploads");
-const apiUrl = (process.env.API_URL ?? "https://apptreino-backend.onrender.com").replace(/\/+$/, "");
-const adminEmail = process.env.ADMIN_EMAIL ?? "admin@apptreino.com";
-const adminPassword = process.env.ADMIN_PASSWORD ?? "Admin@123";
+const apiUrl = (process.env.API_URL ?? "http://localhost:3333").replace(/\/+$/, "");
+const adminEmail = process.env.ADMIN_EMAIL ?? "";
+const adminPassword = process.env.ADMIN_PASSWORD ?? "";
+if (!adminEmail || !adminPassword) {
+  console.error("Defina ADMIN_EMAIL e ADMIN_PASSWORD (sem defaults por segurança).");
+  process.exit(1);
+}
+if (!/^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(apiUrl) && process.env.CONFIRM_REMOTE_PUSH !== "1") {
+  console.error(`Alvo remoto (${apiUrl}). Defina CONFIRM_REMOTE_PUSH=1 para confirmar o envio.`);
+  process.exit(1);
+}
 const allowedUploadPrefixes = ["images/", "lessons/", "materials/", "audio/"];
 
 function isUploadRelativePath(relativePath) {

@@ -58,8 +58,8 @@ export function LoginScreen({
         uiSounds.info();
         return;
       }
-      if (password.length < 6) {
-        setError("A senha precisa ter pelo menos 6 caracteres.");
+      if (password.length < 1) {
+        setError("Informe sua senha.");
         uiSounds.error();
         return;
       }
@@ -115,7 +115,7 @@ export function LoginScreen({
                   autoComplete="password"
                   onChangeText={setPassword}
                   onSubmitEditing={() => void submit()}
-                  placeholder="Mínimo 6 caracteres"
+                  placeholder="Sua senha"
                   placeholderTextColor={cinema.faint}
                   secureTextEntry
                   style={styles.input}

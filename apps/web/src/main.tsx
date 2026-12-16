@@ -13,6 +13,7 @@ import { isPwaStandalone } from "./lib/pwa-install";
 import { markPwaInstallComplete, wirePwaInstallPrompt } from "./stores/pwaInstallStore";
 import { startPwaUpdateWatcher } from "./lib/pwa-update";
 import { isAppleTouchDevice, wireMobileStudentViewport } from "./lib/mobile-viewport";
+import { prefetchCatalogPlans } from "./hooks/useCatalogPlans";
 
 wirePwaInstallPrompt();
 import "./index.css";
@@ -27,6 +28,8 @@ if (document.body) {
 wireStudentSyncBus();
 wireEventBusBroadcast();
 useUiPrefsStore.getState().hydrate();
+// Planos são o gargalo da landing/funil: busca em paralelo ao boot.
+prefetchCatalogPlans();
 
 /** Exposed for same-origin activity-map iframe (query string may be stripped by cache). */
 if (typeof window !== "undefined") {

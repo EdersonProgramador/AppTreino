@@ -168,10 +168,19 @@ export async function decrementProductStock(productId: string, quantity: number)
     select: { stock: true }
   });
   if (product?.stock == null) return;
-  await prisma.product.update({
-    where: { id: productId },
-    data: { stock: Math.max(0, product.stock - quantity) }
+  const updated = await prisma.product.updateMany({
+    where: { id: productId, stock: { gte: quantity } },
+    data: { stock: { decrement: quantity } }
   });
+  if (updated.count === 0) {
+    // Pagamento já confirmado: não abortar a confirmação. Zera o estoque e
+    // registra para operação tratar o oversell (reposição/estorno).
+    console.error(`[stock] oversell detected product=${productId} quantity=${quantity}`);
+    await prisma.product.updateMany({
+      where: { id: productId, stock: { gt: 0 } },
+      data: { stock: 0 }
+    });
+  }
 }
 
 export async function incrementProductStock(productId: string, quantity: number) {
@@ -206,8 +215,15 @@ export async function applyOrderStatusSideEffects(
       await decrementProductStock(item.productId, item.quantity);
     }
     if (order.couponId) {
-      await prisma.coupon.update({
+      const coupon = await prisma.coupon.findUnique({
         where: { id: order.couponId },
+        select: { maxUses: true }
+      });
+      await prisma.coupon.updateMany({
+        where: {
+          id: order.couponId,
+          ...(coupon?.maxUses != null ? { usedCount: { lt: coupon.maxUses } } : {})
+        },
         data: { usedCount: { increment: 1 } }
       });
     }

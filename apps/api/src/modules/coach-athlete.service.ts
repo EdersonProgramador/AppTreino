@@ -234,14 +234,15 @@ export async function registerCoachManagedAthlete(input: {
   } else if (athlete.role !== "USER") {
     throw httpOrgError(400, "Este e-mail/telefone pertence a uma conta que não é de aluno.");
   } else {
-    const password = input.password?.trim();
+    // Conta existente: nunca sobrescrever a senha do aluno (takeover por
+    // qualquer coach com o e-mail da vítima). A senha só é definida na
+    // criação da conta; depois, só pelo próprio aluno/reset por e-mail.
     athlete = await prisma.user.update({
       where: { id: athlete.id },
       data: {
         name: input.name,
         enrollmentStatus: "ACTIVE",
         studentAccessProfile: "COACH_MANAGED",
-        ...(password && password.length >= 6 ? { passwordHash: await hashPassword(password) } : {}),
         profile: {
           upsert: {
             create: { phone: input.phone ?? null, gender },

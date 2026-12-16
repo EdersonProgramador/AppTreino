@@ -8,6 +8,12 @@ const SITE = process.env.ATLLY_SITE_ORIGIN?.trim() || "https://www.atlly.com.br"
 const API_HEALTH = process.env.ATLLY_API_HEALTH?.trim() || "https://api.atlly.com.br/health";
 const TAG_ID = process.env.ATLLY_GOOGLE_ADS_TAG_ID?.trim() || "AW-18513371658";
 const MIN_COMMIT_PREFIX = process.env.ATLLY_MIN_DEPLOY_SHA?.trim() || "";
+const META_PIXEL_ID = process.env.ATLLY_META_PIXEL_ID?.trim() || "";
+const EDITORIAL_LEAKS = [
+  "Manter esses números somente se forem métricas reais",
+  "Adequar às funcionalidades disponíveis na versão publicada",
+  "Utilize depoimentos somente se forem autênticos"
+];
 
 const errors = [];
 const warnings = [];
@@ -27,7 +33,7 @@ function fail(msg) {
 }
 
 async function fetchText(url) {
-  const res = await fetch(url, { redirect: "follow" });
+  const res = await fetch(url, { redirect: "follow", signal: AbortSignal.timeout(15000) });
   return { res, text: await res.text(), url: res.url };
 }
 
@@ -50,6 +56,13 @@ async function main() {
   const { res: homeRes, text: html } = await fetchText(`${SITE}/`);
   if (!homeRes.ok) fail(`Home HTTP ${homeRes.status}`);
   else ok(`Home ${homeRes.url}`);
+
+  for (const header of ["x-content-type-options", "strict-transport-security", "referrer-policy"]) {
+    if (!homeRes.headers.get(header)) warn(`Header de segurança ausente na home: ${header}`);
+  }
+  if (!homeRes.headers.get("content-security-policy") && !homeRes.headers.get("content-security-policy-report-only")) {
+    warn("CSP ausente na home (esperado ao menos Report-Only)");
+  }
 
   if (!html.includes(TAG_ID)) fail(`Tag ${TAG_ID} ausente no HTML`);
   else ok(`Tag ${TAG_ID} no HTML`);
@@ -79,8 +92,28 @@ async function main() {
           warn(`SHA ${shaMatch[1].slice(0, 7)} anterior ao mínimo esperado ${MIN_COMMIT_PREFIX}`);
         }
       }
-      if (bundle.includes("VITE_GOOGLE_ADS_CONVERSION_PURCHASE:\"")) {
+      const purchaseLabelMatch = bundle.match(/VITE_GOOGLE_ADS_CONVERSION_PURCHASE:"([^"]*)"/);
+      if (purchaseLabelMatch && purchaseLabelMatch[1].trim()) {
         ok("Rótulo VITE_GOOGLE_ADS_CONVERSION_PURCHASE presente no build");
+      } else {
+        warn("VITE_GOOGLE_ADS_CONVERSION_PURCHASE vazio/ausente no build (conversão de compra sem rótulo)");
+      }
+
+      // Meta Pixel: avisa (não falha) quando o pixel não está no bundle.
+      if (bundle.includes("connect.facebook.net/en_US/fbevents.js")) {
+        ok("Loader do Meta Pixel presente no bundle");
+        if (META_PIXEL_ID && !bundle.includes(META_PIXEL_ID)) {
+          warn(`ATLLY_META_PIXEL_ID ${META_PIXEL_ID} não encontrado no bundle (confira VITE_META_PIXEL_ID na Vercel)`);
+        }
+      } else {
+        warn("Meta Pixel ausente no bundle (defina VITE_META_PIXEL_ID na Vercel para ativar)");
+      }
+
+      for (const leak of EDITORIAL_LEAKS) {
+        if (bundle.includes(leak)) fail(`Texto editorial interno vazando no bundle: "${leak}"`);
+      }
+      if (!EDITORIAL_LEAKS.some((leak) => bundle.includes(leak))) {
+        ok("Sem textos editoriais internos no bundle");
       }
     }
   }
