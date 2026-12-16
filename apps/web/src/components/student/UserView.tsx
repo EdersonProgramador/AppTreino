@@ -3701,7 +3701,7 @@ export function UserView({ token, onLogout }: { token: string | null; onLogout: 
 
         {showPwaInstallBanner ? <InstallPwaBanner resetKey={studentSection} /> : null}
 
-        {showStudentFeedSection && (
+        {showStudentFeedSection && token && (
           <StudentFeedSection
             token={token}
             publicConfig={publicConfig}

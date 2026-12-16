@@ -1,6 +1,7 @@
 import { Loader2, UserPlus } from "lucide-react";
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import type { AuthUser } from "@app-treino/shared";
 import { apiGet, apiPost } from "../../api";
 import { paths } from "../../auth/paths";
 import { fetchStudentPortalAccess } from "../../lib/student-portal-access";
@@ -92,7 +93,7 @@ export function CoachAthleteInviteView() {
     try {
       const response = await apiPost<{
         token: string;
-        user: { id: string; name: string; email: string; role: string };
+        user: AuthUser;
       }>("/auth/register-coach-athlete", {
           inviteToken: token,
           name,

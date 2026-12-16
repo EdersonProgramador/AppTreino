@@ -40,7 +40,9 @@ export async function importWithChunkRetry<T>(factory: () => Promise<T>): Promis
   }
 }
 
-export function lazyWithChunkRetry<T extends ComponentType<unknown>>(
+// Mirrors React's own lazy() signature: the constraint accepts any component,
+// while T keeps the concrete props type checked at JSX usage sites.
+export function lazyWithChunkRetry<T extends ComponentType<any>>(
   factory: () => Promise<{ default: T }>
 ): LazyExoticComponent<T> {
   return lazy(() => importWithChunkRetry(factory));
