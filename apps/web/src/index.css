@@ -30361,6 +30361,19 @@ html.light .student-app-shell .student-hero-card {
   color: #c9d6e8;
 }
 
+/*
+ * A regra global `html.light p { color: var(--app-text-muted) !important }`
+ * atropelava a copy e a nota desta seção (sempre escura, mesmo no tema
+ * claro do app). Override escopado para a cor pretendida valer nos dois temas.
+ */
+html.light .home-pricing-cinema__copy {
+  color: #c9d6e8 !important;
+}
+
+html.light .home-plan-comparison__note {
+  color: #93a5bd !important;
+}
+
 .home-plan-showcase-grid {
   display: grid;
   gap: 1.25rem;
@@ -30832,21 +30845,28 @@ html.light .student-app-shell .student-hero-card {
 
   .home-plan-comparison__table-wrap {
     position: relative;
-    mask-image: linear-gradient(to right, #000 calc(100% - 2.25rem), transparent 100%);
-    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 2.25rem), transparent 100%);
+    mask-image: linear-gradient(to right, #000 calc(100% - 1.25rem), transparent 100%);
+    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 1.25rem), transparent 100%);
   }
 
   .home-plan-comparison__table {
-    min-width: 32rem;
+    min-width: 30rem;
+    table-layout: fixed;
   }
 
   .home-plan-comparison__table th:first-child {
     position: sticky;
     left: 0;
     z-index: 1;
-    min-width: 9.5rem;
+    width: 40%;
     background: #0a101c;
     box-shadow: 0.65rem 0 0.65rem -0.65rem rgba(0, 0, 0, 0.55);
+  }
+
+  /* Cabeçalho dos planos menor para o nome não ficar sob a coluna fixa */
+  .home-plan-comparison__table thead th {
+    font-size: 0.68rem;
+    padding-inline: 0.35rem;
   }
 
   .home-plan-comparison__table thead th:first-child {
