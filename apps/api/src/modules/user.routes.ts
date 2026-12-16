@@ -21,6 +21,7 @@ import { athleteRegistrationNumber } from "./athlete-registration.utils.js";
 import { readStudentAccessProfile } from "./student-access.utils.js";
 import { DEFAULT_SYSTEM_SETTINGS, ensureDefaultSystemSettings, sanitizePublicSystemSettings } from "./commerce.utils.js";
 import { mergePortalConfigForStudentAccess } from "@app-treino/shared";
+import { AccountDeletionForbiddenError, deleteUserAccount } from "./account-deletion.service.js";
 
 const eventRegistrationSchema = z.object({
   eventId: z.string().min(1)
@@ -1008,36 +1009,16 @@ export async function registerUserRoutes(app: FastifyInstance) {
       return reply.code(403).send({ message: "Exclusão indisponível no modo preview do administrador." });
     }
 
-    const dbUser = await prisma.user.findUniqueOrThrow({
-      where: { id: user.id },
-      select: { id: true, email: true, phone: true, role: true }
-    });
-
-    if (dbUser.role === "ADMIN") {
-      return reply.code(403).send({ message: "Contas administrativas não podem ser excluídas pelo app." });
+    try {
+      await deleteUserAccount(prisma, user.id, {
+        log: (message, meta) => request.log.warn(meta ?? {}, message)
+      });
+    } catch (err) {
+      if (err instanceof AccountDeletionForbiddenError) {
+        return reply.code(403).send({ message: err.message });
+      }
+      throw err;
     }
-
-    const deletedEmail = dbUser.email ? `deleted+${dbUser.id}@atlly.invalid` : null;
-
-    await prisma.$transaction(async (tx) => {
-      await tx.membership.updateMany({
-        where: { userId: dbUser.id, deletedAt: null },
-        data: { status: "CANCELED", deletedAt: new Date() }
-      });
-      await tx.user.update({
-        where: { id: dbUser.id },
-        data: {
-          deletedAt: new Date(),
-          status: "INACTIVE",
-          passwordHash: null,
-          googleId: null,
-          asaasCustomerId: null,
-          email: deletedEmail,
-          phone: dbUser.phone ? null : undefined,
-          name: "Conta excluída"
-        }
-      });
-    });
 
     return reply.send({ ok: true });
   });
