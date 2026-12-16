@@ -8,12 +8,12 @@ export type TodayHealthSnapshot = {
 
 export async function requestMotionPermissions() {
   if (Platform.OS === "android") {
+    // Apenas ACTIVITY_RECOGNITION (pedômetro). BODY_SENSORS foi removida do
+    // app.json: frequência cardíaca vem do Health Connect, não do sensor bruto.
     const activityKey = "android.permission.ACTIVITY_RECOGNITION";
-    const heartKey = "android.permission.BODY_SENSORS";
-    const result = (await PermissionsAndroid.requestMultiple([activityKey, heartKey] as never)) as Record<string, string>;
-    const activity = result[activityKey] === PermissionsAndroid.RESULTS.GRANTED;
-    const heart = result[heartKey] === PermissionsAndroid.RESULTS.GRANTED;
-    return { activity, heart, steps: activity };
+    const result = await PermissionsAndroid.request(activityKey as never);
+    const activity = result === PermissionsAndroid.RESULTS.GRANTED;
+    return { activity, heart: false, steps: activity };
   }
 
   try {

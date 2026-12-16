@@ -55,12 +55,19 @@ export function adviceForSport(sport: Sport, snap: WeatherSnapshot | null) {
   return "Boas condições para correr.";
 }
 
+/** Arredonda para 2 casas (~1 km): precisão suficiente para clima, sem expor a localização exata. */
+export function roundCoordinate(value: number) {
+  return Math.round(value * 100) / 100;
+}
+
 export async function fetchWeather(lat: number, lng: number, sport: Sport = null): Promise<WeatherSnapshot | null> {
   if (cache && Date.now() - cache.at < CACHE_MS) {
     return { ...cache.snap, advice: adviceForSport(sport, cache.snap) };
   }
+  const roundedLat = roundCoordinate(lat);
+  const roundedLng = roundCoordinate(lng);
   const url =
-    `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lng}` +
+    `https://api.open-meteo.com/v1/forecast?latitude=${roundedLat}&longitude=${roundedLng}` +
     `&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m,relative_humidity_2m` +
     `&timezone=auto`;
   const response = await fetch(url);
@@ -87,8 +94,8 @@ export async function fetchWeather(lat: number, lng: number, sport: Sport = null
     humidity: Math.round(current.relative_humidity_2m ?? 0),
     advice: "",
     capturedAt: new Date().toISOString(),
-    lat,
-    lng
+    lat: roundedLat,
+    lng: roundedLng
   };
   snap.advice = adviceForSport(sport, snap);
   cache = { at: Date.now(), snap };
