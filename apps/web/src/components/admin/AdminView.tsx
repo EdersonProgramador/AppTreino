@@ -185,6 +185,7 @@ import { OrgAdminPanel } from "./OrgAdminPanel";
 import { PlanFeaturesAdminPanel } from "./PlanFeaturesAdminPanel";
 import { SubscriptionPlansAdminPanel } from "./SubscriptionPlansAdminPanel";
 import { CoachWithdrawalsAdminPanel } from "./CoachWithdrawalsAdminPanel";
+import { RecurrenceInvitesAdminPanel } from "./RecurrenceInvitesAdminPanel";
 
 type AdminSelfProfile = {
   id: string;
@@ -6098,6 +6099,12 @@ export function AdminView({ token, onLogout }: { token: string | null; onLogout:
           {token ? (
             <div className="mt-6">
               <CoachWithdrawalsAdminPanel token={token} />
+            </div>
+          ) : null}
+
+          {financeTab === "memberships" && token ? (
+            <div className="mb-6">
+              <RecurrenceInvitesAdminPanel token={token} />
             </div>
           ) : null}
 
