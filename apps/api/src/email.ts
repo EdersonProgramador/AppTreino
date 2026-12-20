@@ -490,3 +490,52 @@ export async function sendWeeklySummaryEmail(input: {
 
   await sendTransactionalEmail({ to: input.to, subject, text, html });
 }
+
+export function buildStudentSettingsUrl() {
+  return buildAppUrl("/aluno?section=settings");
+}
+
+/**
+ * Convite para cliente mensal atual ativar a renovação automática no
+ * cartão. A primeira cobrança automática é só no vencimento do ciclo
+ * já pago; cancelar mantém o acesso até o fim do período.
+ */
+export async function sendRecurrenceMigrationInviteEmail(input: {
+  to: string;
+  userName: string;
+  planName: string;
+  amountInCents: number;
+  nextChargeDate: string;
+}) {
+  const safeName = escapeHtml(input.userName);
+  const safePlan = escapeHtml(input.planName);
+  const amount = formatBrl(input.amountInCents);
+  const nextCharge = formatDatePt(new Date(`${input.nextChargeDate}T12:00:00.000Z`));
+  const settingsUrl = buildStudentSettingsUrl();
+  const subject = "Ative a renovação automática — ATLLY Command";
+  const text = [
+    `Olá, ${input.userName}.`,
+    "",
+    `Agora você pode ativar a renovação automática do plano ${input.planName} (${amount}/mês) no cartão de crédito.`,
+    `Cadastre o cartão uma vez e a ATLLY renova sozinha todo mês, sem você precisar pagar o Pix manualmente.`,
+    `A primeira cobrança automática será em ${nextCharge}, no vencimento do ciclo que você já pagou. Nada é cobrado agora.`,
+    "Você pode cancelar a renovação automática quando quiser na área do aluno, mantendo o acesso até o fim do período já pago.",
+    "",
+    "Ativar agora:",
+    settingsUrl,
+    "",
+    "Equipe ATLLY"
+  ].join("\n");
+  const html = wrapEmailHtml(
+    "Ative a renovação automática",
+    `
+      <p>Olá, <strong>${safeName}</strong>.</p>
+      <p>Agora você pode ativar a renovação automática do plano <strong>${safePlan}</strong> (<strong>${escapeHtml(amount)}/mês</strong>) no cartão de crédito.</p>
+      <p>Cadastre o cartão uma vez e a ATLLY renova sozinha todo mês, sem Pix manual. A primeira cobrança automática será em <strong>${escapeHtml(nextCharge)}</strong>, no vencimento do ciclo que você já pagou. Nada é cobrado agora.</p>
+      <p>Você pode cancelar quando quiser na área do aluno, mantendo o acesso até o fim do período já pago.</p>
+      <p><a href="${settingsUrl}">Ativar renovação automática</a></p>
+    `
+  );
+
+  await sendTransactionalEmail({ to: input.to, subject, text, html });
+}

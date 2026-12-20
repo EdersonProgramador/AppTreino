@@ -27,6 +27,10 @@ import {
 import { applySubscriptionPaymentConfirmation, syncSubscriptionPaymentFromAsaas } from "./asaas-payment-sync.js";
 import { tryDeleteAsaasSubscription } from "./asaas.client.js";
 import { recurrenceCancelKeepsAccess } from "./asaas-subscription.utils.js";
+import {
+  activateRecurrenceMigration,
+  getRecurrenceMigrationStatus
+} from "./recurrence-migration.service.js";
 import { asaasStatusToPaymentStatus, shouldActivateMembership } from "./asaas.routes.js";
 import { applyReferralAttributionForUser } from "./coach-affiliate.service.js";
 import {
@@ -624,6 +628,66 @@ export async function registerCheckoutRoutes(app: FastifyInstance) {
         paymentProviderError: cardResult.providerError
       })
     );
+  });
+
+
+  // Migração de clientes mensais atuais (Pix manual) para a recorrência
+  // automática no cartão. A primeira cobrança automática é no vencimento
+  // do ciclo já pago; nada é cobrado na ativação.
+  app.get("/checkout/subscription/migration", async (request) => {
+    requireDatabase();
+    const authUser = await requireAuth(app, request);
+    return getRecurrenceMigrationStatus(authUser.id);
+  });
+
+  app.post("/checkout/subscription/migrate", async (request, reply) => {
+    requireDatabase();
+    const authUser = await requireAuth(app, request);
+    if (isAdminStudentPreview(authUser)) {
+      return reply.code(403).send({
+        message: "Checkout indisponível no modo preview do administrador.",
+        code: "ADMIN_PREVIEW_READONLY"
+      });
+    }
+    const body = checkoutCardPaymentSchema
+      .extend({
+        acceptRecurrence: z.literal(true, {
+          error: "Aceite a cobrança automática mensal para continuar."
+        })
+      })
+      .parse(request.body);
+
+    const result = await activateRecurrenceMigration({
+      userId: authUser.id,
+      creditCard: {
+        holderName: body.holderName,
+        number: body.number,
+        expiryMonth: body.expiryMonth,
+        expiryYear: body.expiryYear,
+        ccv: body.ccv
+      },
+      creditCardHolderInfo: {
+        name: body.holderName,
+        email: body.holderEmail,
+        cpfCnpj: body.holderCpfCnpj,
+        postalCode: body.holderPostalCode,
+        addressNumber: body.holderAddressNumber,
+        phone: body.holderPhone
+      },
+      remoteIp: request.ip
+    });
+
+    if (!result.ok) {
+      return reply.code(result.statusCode).send({ message: result.message });
+    }
+    return reply.send({
+      ok: true,
+      alreadyActive: result.alreadyActive,
+      recurrenceActive: true,
+      nextChargeDate: result.nextChargeDate,
+      accessUntil: result.membership.endsAt,
+      membership: result.membership
+    });
   });
 
   // Cancela a cobrança automática recorrente (Asaas). O acesso já pago

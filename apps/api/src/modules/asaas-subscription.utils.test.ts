@@ -5,7 +5,10 @@ import {
   buildAsaasSubscriptionPayload,
   isRecurringCardCheckout,
   recurrenceCancelKeepsAccess,
-  resolveRenewalPaymentAction
+  resolveRecurrenceMigrationEligibility,
+  resolveRecurrenceMigrationNextDueDate,
+  resolveRenewalPaymentAction,
+  shouldSendRecurrenceMigrationInvite
 } from "./asaas-subscription.utils.js";
 
 const card = {
@@ -129,6 +132,100 @@ describe("recurrenceCancelKeepsAccess", () => {
         now: new Date("2026-12-20T00:00:00Z")
       }),
       false
+    );
+  });
+});
+
+describe("migração de clientes atuais para a recorrência", () => {
+  const now = new Date("2026-12-20T12:00:00.000Z");
+
+  it("mensal ativo no Pix migra cobrando só no vencimento do ciclo pago", () => {
+    const result = resolveRecurrenceMigrationEligibility({
+      billingCycle: "MONTHLY",
+      membershipStatus: "ACTIVE",
+      endsAt: new Date("2027-01-05T00:00:00.000Z"),
+      asaasSubscriptionId: null,
+      recurrenceCanceledAt: null,
+      now
+    });
+    assert.deepEqual(result, { eligible: true, nextDueDate: "2027-01-05" });
+  });
+
+  it("vencido recente migra com primeira cobrança amanhã, sem cobrar o passado", () => {
+    const result = resolveRecurrenceMigrationEligibility({
+      billingCycle: "MONTHLY",
+      membershipStatus: "OVERDUE",
+      endsAt: new Date("2026-12-15T00:00:00.000Z"),
+      asaasSubscriptionId: null,
+      recurrenceCanceledAt: null,
+      now
+    });
+    assert.deepEqual(result, { eligible: true, nextDueDate: "2026-12-21" });
+    assert.equal(
+      resolveRecurrenceMigrationNextDueDate(new Date("2026-12-20T00:00:00.000Z"), now),
+      "2026-12-21"
+    );
+  });
+
+  it("não migra anual, quem já tem recorrência ativa nem vencido antigo", () => {
+    const base = {
+      membershipStatus: "ACTIVE",
+      endsAt: new Date("2027-01-05T00:00:00.000Z"),
+      asaasSubscriptionId: null,
+      recurrenceCanceledAt: null,
+      now
+    };
+    assert.equal(
+      resolveRecurrenceMigrationEligibility({ ...base, billingCycle: "YEARLY" }).eligible,
+      false
+    );
+    assert.deepEqual(
+      resolveRecurrenceMigrationEligibility({
+        ...base,
+        billingCycle: "MONTHLY",
+        asaasSubscriptionId: "sub_123"
+      }),
+      { eligible: false, reason: "already_recurring" }
+    );
+    assert.equal(
+      resolveRecurrenceMigrationEligibility({
+        ...base,
+        billingCycle: "MONTHLY",
+        membershipStatus: "OVERDUE",
+        endsAt: new Date("2026-10-01T00:00:00.000Z")
+      }).eligible,
+      false
+    );
+  });
+
+  it("quem cancelou a recorrência pode migrar de novo", () => {
+    const result = resolveRecurrenceMigrationEligibility({
+      billingCycle: "MONTHLY",
+      membershipStatus: "ACTIVE",
+      endsAt: new Date("2027-01-05T00:00:00.000Z"),
+      asaasSubscriptionId: "sub_old",
+      recurrenceCanceledAt: new Date("2026-12-01T00:00:00.000Z"),
+      now
+    });
+    assert.equal(result.eligible, true);
+  });
+
+  it("convite de migração não repete dentro de 30 dias, salvo force", () => {
+    assert.equal(shouldSendRecurrenceMigrationInvite({ lastInviteAt: null, now }), true);
+    assert.equal(
+      shouldSendRecurrenceMigrationInvite({
+        lastInviteAt: new Date("2026-12-10T00:00:00.000Z"),
+        now
+      }),
+      false
+    );
+    assert.equal(
+      shouldSendRecurrenceMigrationInvite({
+        lastInviteAt: new Date("2026-12-10T00:00:00.000Z"),
+        now,
+        force: true
+      }),
+      true
     );
   });
 });

@@ -123,3 +123,88 @@ export function recurrenceCancelKeepsAccess(input: {
   if (!input.endsAt) return true;
   return input.endsAt > (input.now ?? new Date());
 }
+
+/** Janela em que um mensal vencido ainda pode migrar sem novo checkout. */
+export const RECURRENCE_MIGRATION_OVERDUE_WINDOW_DAYS = 30;
+
+export type RecurrenceMigrationEligibility =
+  | { eligible: true; nextDueDate: string }
+  | {
+      eligible: false;
+      reason:
+        | "not_monthly"
+        | "already_recurring"
+        | "not_active_or_recently_overdue"
+        | "no_paid_cycle_end";
+    };
+
+function toDateOnlyUtc(date: Date): string {
+  return date.toISOString().slice(0, 10);
+}
+
+/**
+ * Primeira cobrança automática da migração, sem duplicar o ciclo já pago:
+ * - ciclo vigente: cobra no vencimento (endsAt);
+ * - vencido recente: cobra amanhã (dá tempo de o cliente ler o aviso e
+ *   o acesso volta na confirmação pelo webhook, sem cobrar o passado).
+ */
+export function resolveRecurrenceMigrationNextDueDate(
+  endsAt: Date | null,
+  now: Date = new Date()
+): string | null {
+  if (!endsAt) return null;
+  if (endsAt.getTime() > now.getTime()) return toDateOnlyUtc(endsAt);
+  const tomorrow = new Date(now.getTime() + 24 * 60 * 60 * 1000);
+  return toDateOnlyUtc(tomorrow);
+}
+
+/**
+ * Quem pode migrar para a recorrência automática: plano mensal, ciclo
+ * pago vigente (ACTIVE com endsAt futuro) ou vencido há no máximo
+ * RECURRENCE_MIGRATION_OVERDUE_WINDOW_DAYS dias, ainda sem assinatura
+ * ativa no Asaas. Assinatura cancelada pode migrar de novo.
+ */
+export function resolveRecurrenceMigrationEligibility(input: {
+  billingCycle: string | null | undefined;
+  membershipStatus: string;
+  endsAt: Date | null;
+  asaasSubscriptionId: string | null | undefined;
+  recurrenceCanceledAt: Date | null | undefined;
+  now?: Date;
+}): RecurrenceMigrationEligibility {
+  const now = input.now ?? new Date();
+  if (input.billingCycle !== "MONTHLY") return { eligible: false, reason: "not_monthly" };
+  if (input.asaasSubscriptionId && !input.recurrenceCanceledAt) {
+    return { eligible: false, reason: "already_recurring" };
+  }
+  if (!input.endsAt) return { eligible: false, reason: "no_paid_cycle_end" };
+
+  const overdueLimit =
+    now.getTime() - RECURRENCE_MIGRATION_OVERDUE_WINDOW_DAYS * 24 * 60 * 60 * 1000;
+  const activePaidCycle =
+    input.membershipStatus === "ACTIVE" && input.endsAt.getTime() > now.getTime();
+  const recentlyOverdue =
+    ["ACTIVE", "OVERDUE"].includes(input.membershipStatus) &&
+    input.endsAt.getTime() <= now.getTime() &&
+    input.endsAt.getTime() >= overdueLimit;
+  if (!activePaidCycle && !recentlyOverdue) {
+    return { eligible: false, reason: "not_active_or_recently_overdue" };
+  }
+
+  const nextDueDate = resolveRecurrenceMigrationNextDueDate(input.endsAt, now);
+  if (!nextDueDate) return { eligible: false, reason: "no_paid_cycle_end" };
+  return { eligible: true, nextDueDate };
+}
+
+/** Convite de migração não repete dentro da janela (anti-spam). */
+export function shouldSendRecurrenceMigrationInvite(input: {
+  lastInviteAt: Date | null | undefined;
+  now?: Date;
+  windowDays?: number;
+  force?: boolean;
+}): boolean {
+  if (input.force) return true;
+  if (!input.lastInviteAt) return true;
+  const windowMs = (input.windowDays ?? 30) * 24 * 60 * 60 * 1000;
+  return (input.now ?? new Date()).getTime() - input.lastInviteAt.getTime() >= windowMs;
+}

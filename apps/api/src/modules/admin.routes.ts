@@ -66,6 +66,7 @@ import {
 } from "./asaas-payment-sync.js";
 import { asaasStatusToPaymentStatus, shouldActivateMembership } from "./asaas.routes.js";
 import { asaasCheckoutItemDescription, asaasCheckoutItemName } from "./checkout.utils.js";
+import { sendRecurrenceMigrationInvites } from "./recurrence-migration.service.js";
 
 const uploadGroups = ["lessons", "materials", "images", "audio"] as const;
 const uploadSchema = z.object({
@@ -1185,6 +1186,23 @@ export async function registerAdminRoutes(app: FastifyInstance) {
       isPlatformOwner: Boolean(platformOperator)
     };
   }
+
+  // Convite para pagantes mensais sem recorrência ativarem a renovação
+  // automática. dryRun=true só conta os elegíveis, sem enviar nada.
+  // Sem dryRun, envia e-mail + notificação no app, pulando quem recebeu
+  // convite nos últimos 30 dias (force=true ignora a janela).
+  app.post("/admin/subscriptions/recurrence-invites", async (request) => {
+    requireDatabase();
+    await requireRole(app, request, "ADMIN");
+    const body = z
+      .object({
+        dryRun: z.boolean().optional(),
+        force: z.boolean().optional(),
+        limit: z.coerce.number().int().min(1).max(500).optional()
+      })
+      .parse(request.body ?? {});
+    return sendRecurrenceMigrationInvites(body);
+  });
 
   app.get("/admin/me", async (request) => {
     requireDatabase();
