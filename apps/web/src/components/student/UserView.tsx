@@ -158,6 +158,7 @@ import {
 import { useCatalogPlans } from "../../hooks/useCatalogPlans";
 import { LockedOverlay } from "./LockedOverlay";
 import { StudentSettingsPanel } from "./StudentSettingsPanel";
+import { RecurrenceMigrationCard } from "./RecurrenceMigrationCard";
 import { StudentMusicPlayerHost } from "./StudentMusicPlayerHost";
 import { StudentPlaySection } from "./StudentPlaySection";
 import { StudentFeedSection } from "./StudentFeedSection";
@@ -5738,11 +5739,20 @@ export function UserView({ token, onLogout }: { token: string | null; onLogout: 
         )}
 
         {studentSection === "settings" && (
-          <StudentSettingsPanel
-            token={token}
-            onBack={() => goToSection("menu")}
-            onOpenPwaInstall={() => void openPwaInstall()}
-          />
+          <>
+            <RecurrenceMigrationCard
+              token={token ?? ""}
+              defaultName={profile?.name}
+              defaultEmail={profile?.email}
+              defaultPhone={profile?.phone}
+              defaultDocument={profile?.document}
+            />
+            <StudentSettingsPanel
+              token={token}
+              onBack={() => goToSection("menu")}
+              onOpenPwaInstall={() => void openPwaInstall()}
+            />
+          </>
         )}
 
         {studentSection === "play" && token && <StudentPlaySection token={token} />}

@@ -739,3 +739,33 @@ export async function tryDeleteAsaasSubscription(subscriptionId: string) {
     return { ok: false as const, providerError: humanizeAsaasCheckoutError(raw) };
   }
 }
+
+/**
+ * Assinaturas existentes para uma Membership (externalReference).
+ * Usado na migração para não duplicar a recorrência em retry/clique
+ * duplo: se já existe assinatura ativa, ela é reutilizada.
+ * GET /v3/subscriptions?externalReference=...
+ */
+export async function listAsaasSubscriptionsByExternalReference(externalReference: string) {
+  const data = await asaasJsonRequest<{ data?: AsaasSubscriptionRecord[] }>(
+    `/subscriptions?externalReference=${encodeURIComponent(externalReference)}&limit=10`
+  );
+  return data.data ?? [];
+}
+
+export async function tryFindActiveAsaasSubscriptionByExternalReference(
+  externalReference: string
+) {
+  try {
+    const subscriptions = await listAsaasSubscriptionsByExternalReference(externalReference);
+    const active =
+      subscriptions.find(
+        (subscription) => subscription.id && (subscription.status ?? "ACTIVE") === "ACTIVE"
+      ) ?? null;
+    return { subscription: active, providerError: null as string | null };
+  } catch (error) {
+    const raw = error instanceof Error ? error.message : String(error);
+    console.warn("[Asaas Assinatura] Falha ao listar assinaturas por referência:", raw);
+    return { subscription: null, providerError: humanizeAsaasCheckoutError(raw) };
+  }
+}
