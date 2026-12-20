@@ -25,7 +25,12 @@ export const ASAAS_MIN_CHECKOUT_CENTS = 500;
 export const MAX_ANNUAL_CARD_INSTALLMENTS = 12;
 
 export function planAllowsCreditCardCheckout(plan: Pick<CatalogPlan, "billingCycle"> | null | undefined) {
-  return plan?.billingCycle === "YEARLY";
+  // Mensal: cartão com cobrança automática recorrente. Anual: parcelável.
+  return plan?.billingCycle === "YEARLY" || plan?.billingCycle === "MONTHLY";
+}
+
+export function planIsRecurringCardCheckout(plan: Pick<CatalogPlan, "billingCycle"> | null | undefined) {
+  return plan?.billingCycle === "MONTHLY";
 }
 
 export function listAnnualInstallmentCounts(amountInCents: number, max = MAX_ANNUAL_CARD_INSTALLMENTS) {

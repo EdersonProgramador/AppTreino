@@ -280,4 +280,18 @@ export async function ensureSchemaCompatibility() {
   await prisma.$executeRawUnsafe(`
     ALTER TABLE "payments" ADD COLUMN IF NOT EXISTS "provider_fee_in_cents" INTEGER;
   `);
+
+  // Recorrência automática no Asaas (cartão mensal).
+  await prisma.$executeRawUnsafe(`
+    ALTER TABLE "memberships" ADD COLUMN IF NOT EXISTS "asaas_subscription_id" TEXT;
+  `);
+  await prisma.$executeRawUnsafe(`
+    ALTER TABLE "memberships" ADD COLUMN IF NOT EXISTS "asaas_subscription_status" TEXT;
+  `);
+  await prisma.$executeRawUnsafe(`
+    ALTER TABLE "memberships" ADD COLUMN IF NOT EXISTS "recurrence_canceled_at" TIMESTAMP(3);
+  `);
+  await prisma.$executeRawUnsafe(`
+    CREATE UNIQUE INDEX IF NOT EXISTS "memberships_asaas_subscription_id_key" ON "memberships"("asaas_subscription_id");
+  `);
 }

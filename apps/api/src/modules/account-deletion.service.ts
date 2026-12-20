@@ -2,6 +2,7 @@ import { Prisma } from "@prisma/client";
 import { env } from "../env.js";
 import { deleteObjects, type DeleteObjectsResult } from "../object-storage.js";
 import type { AppPrismaClient } from "../prisma.js";
+import { tryDeleteAsaasSubscription } from "./asaas.client.js";
 
 /**
  * Exclusão real de conta (Apple 5.1.1(v) / Google Play).
@@ -36,6 +37,8 @@ export class AccountDeletionNotFoundError extends Error {
 export type AccountDeletionDeps = {
   /** Remove objetos do R2 após o commit. Injetável para testes. */
   deleteObjects?: (keys: string[]) => Promise<DeleteObjectsResult>;
+  /** Cancela a recorrência no Asaas. Injetável para testes. */
+  cancelAsaasSubscription?: (subscriptionId: string) => Promise<{ ok: boolean }>;
   /** Base pública do R2 usada para extrair chaves das URLs. */
   publicUrl?: string | null;
   now?: () => Date;
@@ -470,6 +473,38 @@ export async function deleteUserAccount(
   }
   if (user.role === "ADMIN") {
     throw new AccountDeletionForbiddenError("Contas administrativas não podem ser excluídas pelo app.");
+  }
+
+  // Cancela a cobrança automática antes de apagar: conta excluída não
+  // pode continuar sendo cobrada. Falha aqui não bloqueia a exclusão
+  // (direito do usuário), mas fica registrada para tratamento manual.
+  const cancelSubscription =
+    deps.cancelAsaasSubscription ?? ((id: string) => tryDeleteAsaasSubscription(id));
+  try {
+    const recurring = await prisma.membership.findMany({
+      where: {
+        userId,
+        deletedAt: null,
+        asaasSubscriptionId: { not: null },
+        recurrenceCanceledAt: null
+      },
+      select: { asaasSubscriptionId: true }
+    });
+    for (const membership of recurring) {
+      if (!membership.asaasSubscriptionId) continue;
+      const result = await cancelSubscription(membership.asaasSubscriptionId);
+      if (!result.ok) {
+        log("Falha ao cancelar recorrência Asaas na exclusão de conta", {
+          userId,
+          asaasSubscriptionId: membership.asaasSubscriptionId
+        });
+      }
+    }
+  } catch (err) {
+    log("Falha ao buscar recorrências Asaas na exclusão de conta", {
+      userId,
+      error: err instanceof Error ? err.message : String(err)
+    });
   }
 
   const deletedAt = now();

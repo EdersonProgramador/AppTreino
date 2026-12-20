@@ -6,14 +6,23 @@ import {
   createAsaasCustomer,
   findAsaasCustomerByExternalReference,
   formatAsaasDate,
+  listAsaasSubscriptionPayments,
   parseAsaasDueDate,
   resolveAsaasDueDate,
+  tryCreateAsaasSubscription,
   tryPayAsaasCreditCard,
   tryPrepareAsaasPixPayment,
+  tryUpdateAsaasSubscriptionCreditCard,
   updateAsaasCustomer,
   type AsaasCreditCardHolderInput,
-  type AsaasCreditCardInput
+  type AsaasCreditCardInput,
+  type AsaasPaymentRecord
 } from "./asaas.client.js";
+import {
+  buildAsaasSubscriptionCardUpdatePayload,
+  buildAsaasSubscriptionPayload,
+  isRecurringCardCheckout
+} from "./asaas-subscription.utils.js";
 import { asaasStatusToPaymentStatus } from "./asaas.routes.js";
 import {
   asaasCheckoutItemDescription,
@@ -263,7 +272,8 @@ export async function payNativeSubscriptionWithCard(input: {
   if (!documentResult.ok) {
     return {
       payment: input.payment,
-      providerError: documentResult.error
+      remoteAsaasStatus: undefined as string | undefined,
+      providerError: documentResult.error as string | undefined
     };
   }
 
@@ -276,12 +286,39 @@ export async function payNativeSubscriptionWithCard(input: {
   if (!customerId) {
     return {
       payment: input.payment,
-      providerError: "Pagamento online indisponível no momento. Tente novamente em instantes."
+      remoteAsaasStatus: undefined as string | undefined,
+      providerError: "Pagamento online indisponível no momento. Tente novamente em instantes." as
+        | string
+        | undefined
     };
   }
 
   const description = paymentDescription(input.membership, input.planName);
   const payment = await ensurePaymentDueDateForAsaas(input.payment);
+
+  // Plano mensal no cartão: assinatura recorrente automática no Asaas.
+  // O Asaas tokeniza o cartão e cobra cada ciclo sem o cliente voltar.
+  if (isRecurringCardCheckout(input.membership.plan?.billingCycle, "CREDIT_CARD")) {
+    return payNativeMonthlyRecurringWithCard({
+      payment,
+      membership: input.membership,
+      customerId,
+      planName: input.planName,
+      description,
+      creditCard: {
+        ...input.creditCard,
+        number: onlyDigits(input.creditCard.number)
+      },
+      creditCardHolderInfo: {
+        ...input.creditCardHolderInfo,
+        cpfCnpj: onlyDigits(input.creditCardHolderInfo.cpfCnpj),
+        postalCode: onlyDigits(input.creditCardHolderInfo.postalCode),
+        phone: onlyDigits(input.creditCardHolderInfo.phone)
+      },
+      remoteIp: input.remoteIp
+    });
+  }
+
   const { payment: asaasPayment, providerError } = await tryPayAsaasCreditCard({
     customerId,
     amountInCents: payment.amountInCents,
@@ -305,7 +342,8 @@ export async function payNativeSubscriptionWithCard(input: {
   if (!asaasPayment) {
     return {
       payment,
-      providerError: providerError ?? "Não foi possível processar o cartão."
+      remoteAsaasStatus: undefined as string | undefined,
+      providerError: (providerError ?? "Não foi possível processar o cartão.") as string | undefined
     };
   }
 
@@ -328,6 +366,130 @@ export async function payNativeSubscriptionWithCard(input: {
     payment: updatedPayment,
     remoteAsaasStatus: asaasPayment.status,
     providerError: providerError ?? undefined
+  };
+}
+
+async function payNativeMonthlyRecurringWithCard(input: {
+  payment: Payment;
+  membership: CheckoutMembership;
+  customerId: string;
+  planName: string;
+  description: string;
+  creditCard: AsaasCreditCardInput;
+  creditCardHolderInfo: AsaasCreditCardHolderInput;
+  remoteIp: string;
+}) {
+  const existingSubscriptionId = input.membership.asaasSubscriptionId ?? null;
+  const recurrenceCanceled = Boolean(input.membership.recurrenceCanceledAt);
+  let subscriptionId = existingSubscriptionId;
+  let subscriptionStatus = input.membership.asaasSubscriptionStatus ?? null;
+
+  if (existingSubscriptionId && !recurrenceCanceled) {
+    // Recorrência já criada (ex.: primeira cobrança recusada e cliente
+    // tentando outro cartão): troca o cartão da assinatura em vez de
+    // criar uma segunda recorrência para a mesma Membership.
+    const updated = await tryUpdateAsaasSubscriptionCreditCard(
+      existingSubscriptionId,
+      buildAsaasSubscriptionCardUpdatePayload({
+        creditCard: input.creditCard,
+        creditCardHolderInfo: input.creditCardHolderInfo,
+        remoteIp: input.remoteIp
+      })
+    );
+    if (!updated.subscription) {
+      return {
+        payment: input.payment,
+        remoteAsaasStatus: undefined as string | undefined,
+        providerError: (updated.providerError ??
+          "Não foi possível atualizar o cartão da assinatura.") as string | undefined
+      };
+    }
+    subscriptionStatus = updated.subscription.status ?? subscriptionStatus;
+  } else {
+    const created = await tryCreateAsaasSubscription(
+      buildAsaasSubscriptionPayload({
+        customerId: input.customerId,
+        amountInCents: input.payment.amountInCents,
+        nextDueDate: resolveAsaasDueDate(input.payment.dueDate),
+        cycle: "MONTHLY",
+        description: input.description,
+        externalReference: input.membership.id,
+        creditCard: input.creditCard,
+        creditCardHolderInfo: input.creditCardHolderInfo,
+        remoteIp: input.remoteIp
+      })
+    );
+    if (!created.subscription?.id) {
+      return {
+        payment: input.payment,
+        remoteAsaasStatus: undefined as string | undefined,
+        providerError: (created.providerError ??
+          "Não foi possível criar a assinatura recorrente.") as string | undefined
+      };
+    }
+    subscriptionId = created.subscription.id;
+    subscriptionStatus = created.subscription.status ?? "ACTIVE";
+  }
+
+  if (!subscriptionId) {
+    return {
+      payment: input.payment,
+      remoteAsaasStatus: undefined as string | undefined,
+      providerError: "Não foi possível criar a assinatura recorrente." as string | undefined
+    };
+  }
+
+  await prisma.membership.update({
+    where: { id: input.membership.id },
+    data: {
+      asaasSubscriptionId: subscriptionId,
+      asaasSubscriptionStatus: subscriptionStatus,
+      recurrenceCanceledAt: null
+    }
+  });
+
+  // Vincula a cobrança do primeiro ciclo ao Payment local. Se a listagem
+  // falhar ou a cobrança ainda não existir, o webhook de cobrança (campo
+  // `subscription`) faz o vínculo e ativa a Membership.
+  let firstCharge: AsaasPaymentRecord | null = null;
+  try {
+    const charges = await listAsaasSubscriptionPayments(subscriptionId);
+    firstCharge =
+      charges.find((charge) => charge.id === input.payment.asaasPaymentId) ??
+      charges
+        .slice()
+        .sort((a, b) => String(a.dueDate ?? "").localeCompare(String(b.dueDate ?? "")))[0] ??
+      null;
+  } catch (error) {
+    console.warn("[Asaas Assinatura] Falha ao listar cobranças da assinatura:", error);
+  }
+
+  if (!firstCharge?.id) {
+    return {
+      payment: input.payment,
+      remoteAsaasStatus: undefined as string | undefined,
+      providerError:
+        "Assinatura recorrente criada. Aguardando a confirmação da primeira cobrança no cartão."
+    };
+  }
+
+  const remoteStatus = asaasStatusToPaymentStatus(firstCharge.status);
+  const updatedPayment = await prisma.payment.update({
+    where: { id: input.payment.id },
+    data: {
+      asaasPaymentId: firstCharge.id,
+      paymentUrl: firstCharge.invoiceUrl ?? null,
+      ...(remoteStatus !== "CONFIRMED" ? { status: remoteStatus, paidAt: null } : {})
+    }
+  });
+
+  return {
+    payment: updatedPayment,
+    remoteAsaasStatus: firstCharge.status,
+    providerError:
+      remoteStatus === "CONFIRMED"
+        ? undefined
+        : "Assinatura recorrente criada. Aguardando a confirmação da cobrança no cartão."
   };
 }
 

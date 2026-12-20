@@ -246,14 +246,18 @@ function asaasHeaders() {
   };
 }
 
-async function asaasJsonRequest<T>(path: string, init?: RequestInit): Promise<T> {
+async function asaasJsonRequest<T>(
+  path: string,
+  init?: RequestInit & { timeoutMs?: number }
+): Promise<T> {
+  const { timeoutMs, ...requestInit } = init ?? {};
   const response = await fetch(`${env.ASAAS_API_URL}${path}`, {
-    ...init,
+    ...requestInit,
     headers: {
       ...asaasHeaders(),
-      ...(init?.headers ?? {})
+      ...(requestInit.headers ?? {})
     },
-    signal: AbortSignal.timeout(15000)
+    signal: AbortSignal.timeout(timeoutMs ?? 15000)
   });
 
   if (!response.ok) {
@@ -351,6 +355,10 @@ export type AsaasPaymentRecord = {
   status?: string;
   value?: number | string;
   netValue?: number | string;
+  dueDate?: string | null;
+  externalReference?: string | null;
+  /** Id da assinatura recorrente de origem, quando a cobrança é de um ciclo. */
+  subscription?: string | null;
   paymentDate?: string | null;
   confirmedDate?: string | null;
   invoiceUrl?: string | null;
@@ -626,4 +634,108 @@ export async function tryFetchAsaasPixQrCode(asaasPaymentId: string) {
   const raw = attempt.rawError ?? "Falha ao obter QR Code Pix.";
   console.error("[Asaas Pix QR] Falha não fatal:", raw);
   return { pix: null, providerError: humanizeAsaasCheckoutError(raw) };
+}
+
+export type AsaasSubscriptionRecord = {
+  id: string;
+  status?: string;
+  customer?: string;
+  billingType?: string;
+  cycle?: string;
+  value?: number | string;
+  nextDueDate?: string | null;
+  externalReference?: string | null;
+};
+
+/**
+ * Cria assinatura recorrente com cartão de crédito (POST /v3/subscriptions).
+ * O Asaas valida/tokeniza o cartão e passa a gerar e processar as cobranças
+ * de cada ciclo no vencimento, sem o cliente voltar ao checkout.
+ * Doc: https://docs.asaas.com/docs/criando-assinatura-com-cartao-de-credito
+ * Timeout mínimo de 60s recomendado; em timeout, não repetir sem conferir
+ * se a assinatura foi criada (risco de duplicar a recorrência).
+ */
+export async function createAsaasSubscription(
+  payload: ReturnType<typeof import("./asaas-subscription.utils.js").buildAsaasSubscriptionPayload>
+) {
+  return asaasJsonRequest<AsaasSubscriptionRecord>("/subscriptions", {
+    method: "POST",
+    body: JSON.stringify(payload),
+    timeoutMs: 60000
+  });
+}
+
+export async function tryCreateAsaasSubscription(
+  payload: Parameters<typeof createAsaasSubscription>[0]
+) {
+  try {
+    const subscription = await createAsaasSubscription(payload);
+    return { subscription, providerError: null as string | null };
+  } catch (error) {
+    const raw = error instanceof Error ? error.message : String(error);
+    console.error("[Asaas Assinatura] Falha ao criar recorrência:", raw);
+    return { subscription: null, providerError: humanizeAsaasCheckoutError(raw) };
+  }
+}
+
+/** Troca o cartão da recorrência sem cobrança imediata (PUT /subscriptions/{id}/creditCard). */
+export async function updateAsaasSubscriptionCreditCard(
+  subscriptionId: string,
+  payload: ReturnType<
+    typeof import("./asaas-subscription.utils.js").buildAsaasSubscriptionCardUpdatePayload
+  >
+) {
+  return asaasJsonRequest<AsaasSubscriptionRecord>(`/subscriptions/${subscriptionId}/creditCard`, {
+    method: "PUT",
+    body: JSON.stringify(payload),
+    timeoutMs: 60000
+  });
+}
+
+export async function tryUpdateAsaasSubscriptionCreditCard(
+  subscriptionId: string,
+  payload: Parameters<typeof updateAsaasSubscriptionCreditCard>[1]
+) {
+  try {
+    const subscription = await updateAsaasSubscriptionCreditCard(subscriptionId, payload);
+    return { subscription, providerError: null as string | null };
+  } catch (error) {
+    const raw = error instanceof Error ? error.message : String(error);
+    console.error("[Asaas Assinatura] Falha ao trocar cartão da recorrência:", raw);
+    return { subscription: null, providerError: humanizeAsaasCheckoutError(raw) };
+  }
+}
+
+/** Cobranças geradas pela assinatura (GET /subscriptions/{id}/payments). */
+export async function listAsaasSubscriptionPayments(subscriptionId: string) {
+  const data = await asaasJsonRequest<{ data?: AsaasPaymentRecord[] }>(
+    `/subscriptions/${subscriptionId}/payments?limit=20`
+  );
+  return data.data ?? [];
+}
+
+/**
+ * Remove a assinatura (DELETE /v3/subscriptions/{id}): encerra a
+ * recorrência de forma permanente. Cobranças já geradas/pagas não são
+ * estornadas por esta operação.
+ */
+export async function deleteAsaasSubscription(subscriptionId: string) {
+  return asaasJsonRequest<{ deleted?: boolean; id?: string }>(`/subscriptions/${subscriptionId}`, {
+    method: "DELETE"
+  });
+}
+
+export async function tryDeleteAsaasSubscription(subscriptionId: string) {
+  try {
+    await deleteAsaasSubscription(subscriptionId);
+    return { ok: true as const, providerError: null as string | null };
+  } catch (error) {
+    const raw = error instanceof Error ? error.message : String(error);
+    // Assinatura já removida no Asaas: cancelamento idempotente.
+    if (/not found|não encontrad/i.test(raw)) {
+      return { ok: true as const, providerError: null as string | null };
+    }
+    console.error("[Asaas Assinatura] Falha ao cancelar recorrência:", raw);
+    return { ok: false as const, providerError: humanizeAsaasCheckoutError(raw) };
+  }
 }

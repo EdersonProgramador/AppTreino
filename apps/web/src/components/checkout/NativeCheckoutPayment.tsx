@@ -124,7 +124,8 @@ export function NativeCheckoutPayment({
 }: NativeCheckoutPaymentProps) {
   const isStoreMode = mode === "store";
   const creditCardEnabled = allowCreditCard ?? (isStoreMode ? true : planAllowsCreditCardCheckout({ billingCycle }));
-  const installmentsEnabled = allowInstallments ?? (isStoreMode ? true : creditCardEnabled);
+  const installmentsEnabled = allowInstallments ?? (isStoreMode ? true : billingCycle === "YEARLY");
+  const isRecurringMonthlyCard = !isStoreMode && billingCycle === "MONTHLY";
   const [copyState, setCopyState] = useState<"idle" | "copied">("idle");
   const [cardSubmitting, setCardSubmitting] = useState(false);
   const [pixVerifying, setPixVerifying] = useState(false);
@@ -243,12 +244,15 @@ export function NativeCheckoutPayment({
   );
 
   const cardPayLabel = useMemo(() => {
+    if (isRecurringMonthlyCard) {
+      return `Assinar por ${formatPriceInBRL(amountInCents)}/mês no cartão`;
+    }
     if (!installmentsEnabled || installmentCount === 1) {
       return `Pagar ${formatPriceInBRL(amountInCents)} com cartão de crédito`;
     }
     const installmentValueCents = Math.ceil(amountInCents / installmentCount);
     return `Pagar ${installmentCount}× de ${formatPriceInBRL(installmentValueCents)}`;
-  }, [amountInCents, installmentCount, installmentsEnabled]);
+  }, [amountInCents, installmentCount, installmentsEnabled, isRecurringMonthlyCard]);
 
   async function handleCopyPix() {
     if (!pixPayload?.copyPaste) return;
@@ -498,6 +502,11 @@ export function NativeCheckoutPayment({
             <p>Na próxima etapa, preencha os dados do cartão com segurança.</p>
             {installmentsEnabled ? (
               <p className="native-checkout__hint">Parcelamento em até 12× no cartão de crédito, quando disponível.</p>
+            ) : isRecurringMonthlyCard ? (
+              <p className="native-checkout__hint">
+                Cobrança automática todo mês no cartão, no valor do plano. Você pode cancelar a
+                renovação quando quiser e mantém o acesso até o fim do período já pago.
+              </p>
             ) : (
               <p className="native-checkout__hint">Débito não está disponível nesta tela. Use Pix para pagamento imediato.</p>
             )}
@@ -523,7 +532,9 @@ export function NativeCheckoutPayment({
           <p className="native-checkout__hint native-checkout__full">
             {installmentsEnabled
               ? "Escolha à vista ou parcele em até 12× no cartão de crédito. Débito não está disponível nesta tela."
-              : "Pagamento à vista no cartão de crédito. Débito não está disponível nesta tela."}
+              : isRecurringMonthlyCard
+                ? `Assinatura recorrente: ${formatPriceInBRL(amountInCents)} cobrados automaticamente todo mês neste cartão, até você cancelar. Ao cancelar, o acesso continua até o fim do período já pago.`
+                : "Pagamento à vista no cartão de crédito. Débito não está disponível nesta tela."}
           </p>
 
           {installmentsEnabled ? (

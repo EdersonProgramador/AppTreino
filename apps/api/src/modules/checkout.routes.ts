@@ -25,6 +25,8 @@ import {
   resolveSubscriptionCheckoutPricing
 } from "./checkout.utils.js";
 import { applySubscriptionPaymentConfirmation, syncSubscriptionPaymentFromAsaas } from "./asaas-payment-sync.js";
+import { tryDeleteAsaasSubscription } from "./asaas.client.js";
+import { recurrenceCancelKeepsAccess } from "./asaas-subscription.utils.js";
 import { asaasStatusToPaymentStatus, shouldActivateMembership } from "./asaas.routes.js";
 import { applyReferralAttributionForUser } from "./coach-affiliate.service.js";
 import {
@@ -622,6 +624,77 @@ export async function registerCheckoutRoutes(app: FastifyInstance) {
         paymentProviderError: cardResult.providerError
       })
     );
+  });
+
+  // Cancela a cobrança automática recorrente (Asaas). O acesso já pago
+  // continua até endsAt; só as próximas cobranças param.
+  app.post("/checkout/subscription/cancel", async (request, reply) => {
+    requireDatabase();
+    const authUser = await requireAuth(app, request);
+    if (isAdminStudentPreview(authUser)) {
+      return reply.code(403).send({
+        message: "Checkout indisponível no modo preview do administrador.",
+        code: "ADMIN_PREVIEW_READONLY"
+      });
+    }
+
+    const membership = await prisma.membership.findFirst({
+      where: {
+        userId: authUser.id,
+        deletedAt: null,
+        asaasSubscriptionId: { not: null }
+      },
+      include: { plan: true },
+      orderBy: { createdAt: "desc" }
+    });
+
+    if (!membership?.asaasSubscriptionId) {
+      return reply.code(404).send({
+        message: "Nenhuma cobrança automática recorrente encontrada para a sua conta."
+      });
+    }
+
+    if (membership.recurrenceCanceledAt) {
+      return reply.send({
+        ok: true,
+        alreadyCanceled: true,
+        membership,
+        accessUntil: membership.endsAt,
+        keepsAccess: recurrenceCancelKeepsAccess({
+          membershipStatus: membership.status,
+          endsAt: membership.endsAt
+        })
+      });
+    }
+
+    const result = await tryDeleteAsaasSubscription(membership.asaasSubscriptionId);
+    if (!result.ok) {
+      return reply.code(502).send({
+        message:
+          result.providerError ??
+          "Não foi possível cancelar a cobrança automática agora. Tente novamente em instantes."
+      });
+    }
+
+    const updated = await prisma.membership.update({
+      where: { id: membership.id },
+      data: {
+        recurrenceCanceledAt: new Date(),
+        asaasSubscriptionStatus: "INACTIVE"
+      },
+      include: { plan: true }
+    });
+
+    return reply.send({
+      ok: true,
+      alreadyCanceled: false,
+      membership: updated,
+      accessUntil: updated.endsAt,
+      keepsAccess: recurrenceCancelKeepsAccess({
+        membershipStatus: updated.status,
+        endsAt: updated.endsAt
+      })
+    });
   });
 
   app.post("/checkout/confirm-sandbox", async (request, reply) => {

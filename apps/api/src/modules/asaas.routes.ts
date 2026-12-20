@@ -4,11 +4,13 @@ import { z } from "zod";
 import { env } from "../env.js";
 import { prisma } from "../prisma.js";
 import {
+  parseAsaasDueDate,
   parseOrderExternalReference,
   parsePurchaseExternalReference,
   resolveAsaasNetAmounts
 } from "./asaas.client.js";
 import { applySubscriptionPaymentConfirmation, syncSubscriptionPaymentFromAsaas } from "./asaas-payment-sync.js";
+import { resolveRenewalPaymentAction } from "./asaas-subscription.utils.js";
 import { notifyOrderStatusChange } from "../email-notifications.js";
 import {
   applyOrderStatusSideEffects,
@@ -76,7 +78,17 @@ const asaasWebhookSchema = z
         paymentDate: z.string().optional(),
         confirmedDate: z.string().optional(),
         value: z.union([z.number(), z.string()]).optional(),
-        netValue: z.union([z.number(), z.string()]).optional()
+        netValue: z.union([z.number(), z.string()]).optional(),
+        dueDate: z.string().optional(),
+        // Cobrança gerada por assinatura recorrente traz o id da assinatura.
+        subscription: z.string().optional()
+      })
+      .optional(),
+    subscription: z
+      .object({
+        id: z.string().optional(),
+        status: z.string().optional(),
+        externalReference: z.string().optional()
       })
       .optional(),
     checkout: z
@@ -95,9 +107,9 @@ const asaasWebhookSchema = z
       ? asaasStatusToPaymentStatus(payment.status)
       : checkoutStatusToPaymentStatus(checkout?.status);
 
-    if (shouldActivateMembership(status)) {
+    if (shouldActivateMembership(status) && (payment || checkout)) {
       const externalReference = payment?.externalReference ?? checkout?.externalReference;
-      const asaasId = payment?.id ?? checkout?.id;
+      const asaasId = payment?.id ?? checkout?.id ?? payment?.subscription;
 
       if (!externalReference && !asaasId) {
         ctx.addIssue({
@@ -195,7 +207,7 @@ export async function registerAsaasRoutes(app: FastifyInstance) {
       "Asaas webhook received"
     );
 
-    if (!paymentId && !asaasPayment?.id && !checkout?.id) {
+    if (!paymentId && !asaasPayment?.id && !checkout?.id && !parsed.data.subscription?.id) {
       return reply.code(200).send({
         received: true
       });
@@ -310,9 +322,38 @@ export async function registerAsaasRoutes(app: FastifyInstance) {
       }
     }
 
-    const payment = await prisma.payment.findFirst({
-      where: paymentId
-        ? { id: paymentId }
+    // Eventos de assinatura (sem cobrança): só sincroniza o status da
+    // recorrência. Remover/inativar no Asaas não derruba o acesso já pago.
+    const subscriptionEvent = parsed.data.subscription;
+    if (!asaasPayment && !checkout && subscriptionEvent?.id) {
+      const membership = await prisma.membership.findFirst({
+        where: { asaasSubscriptionId: subscriptionEvent.id },
+        select: { id: true, recurrenceCanceledAt: true }
+      });
+      if (!membership) {
+        return reply.code(200).send({ received: true, ignored: true });
+      }
+      const eventName = parsed.data.event ?? "";
+      const canceled =
+        eventName.includes("DELETED") ||
+        eventName.includes("INACTIVATED") ||
+        subscriptionEvent.status === "INACTIVE" ||
+        subscriptionEvent.status === "EXPIRED";
+      await prisma.membership.update({
+        where: { id: membership.id },
+        data: {
+          asaasSubscriptionStatus: subscriptionEvent.status ?? (canceled ? "INACTIVE" : undefined),
+          ...(canceled && !membership.recurrenceCanceledAt
+            ? { recurrenceCanceledAt: new Date() }
+            : {})
+        }
+      });
+      return reply.code(200).send({ received: true, membershipId: membership.id });
+    }
+
+    let payment = await prisma.payment.findFirst({
+      where: paymentId && !parseOrderExternalReference(paymentId) && !parsePurchaseExternalReference(paymentId)
+        ? { OR: [{ id: paymentId }, ...(asaasPayment?.id ? [{ asaasPaymentId: asaasPayment.id }] : [])] }
         : asaasPayment?.id
           ? { asaasPaymentId: asaasPayment.id }
           : { asaasPaymentId: checkout?.id },
@@ -324,6 +365,61 @@ export async function registerAsaasRoutes(app: FastifyInstance) {
         }
       }
     });
+
+    // Cobrança de ciclo da assinatura recorrente: ainda não existe Payment
+    // local para este ciclo (ou o primeiro ciclo chegou antes do vínculo).
+    if (!payment && asaasPayment?.subscription) {
+      const membership = await prisma.membership.findFirst({
+        where: { asaasSubscriptionId: asaasPayment.subscription, deletedAt: null },
+        include: {
+          plan: true,
+          payments: {
+            where: { deletedAt: null },
+            orderBy: { createdAt: "desc" },
+            take: 10
+          }
+        }
+      });
+
+      if (membership) {
+        const action = resolveRenewalPaymentAction({
+          candidates: membership.payments,
+          amountInCents
+        });
+
+        if (action.action === "reuse") {
+          payment = await prisma.payment.findUnique({
+            where: { id: action.paymentId },
+            include: { membership: { include: { plan: true } } }
+          });
+        } else {
+          try {
+            payment = await prisma.payment.create({
+              data: {
+                membershipId: membership.id,
+                amountInCents: amountInCents ?? membership.plan.priceInCents,
+                originalAmountInCents: membership.plan.priceInCents,
+                dueDate: asaasPayment.dueDate
+                  ? parseAsaasDueDate(asaasPayment.dueDate)
+                  : new Date(),
+                asaasPaymentId: asaasPayment.id ?? null,
+                paymentUrl: asaasPayment.invoiceUrl ?? asaasPayment.bankSlipUrl ?? null
+              },
+              include: { membership: { include: { plan: true } } }
+            });
+          } catch (error) {
+            // Webhook duplicado/concorrente: asaasPaymentId é único.
+            if (asaasPayment.id) {
+              payment = await prisma.payment.findFirst({
+                where: { asaasPaymentId: asaasPayment.id },
+                include: { membership: { include: { plan: true } } }
+              });
+            }
+            if (!payment) throw error;
+          }
+        }
+      }
+    }
 
     if (!payment) {
       request.log.warn(
