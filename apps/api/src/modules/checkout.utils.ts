@@ -63,8 +63,10 @@ export function getCreditCardCheckoutError(
   billingType: string
 ): string | null {
   if (billingType !== "CREDIT_CARD") return null;
-  if (billingCycle !== "YEARLY") {
-    return "Cartão de crédito disponível apenas no plano anual.";
+  // Mensal no cartão = assinatura recorrente automática no Asaas.
+  // Anual no cartão = cobrança única parcelável (como antes).
+  if (billingCycle !== "YEARLY" && billingCycle !== "MONTHLY") {
+    return "Cartão de crédito indisponível para este plano.";
   }
   return null;
 }

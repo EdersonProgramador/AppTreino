@@ -224,6 +224,12 @@ model Membership {
   status    MembershipStatus @default(PENDING)
   startsAt  DateTime         @map("starts_at")
   endsAt    DateTime?        @map("ends_at")
+  // Assinatura recorrente no Asaas (cartão mensal). Null = cobrança avulsa
+  // (Pix manual, anual parcelado ou Apple). O cancelamento da recorrência
+  // não encerra o acesso já pago: só impede novas cobranças.
+  asaasSubscriptionId       String?   @unique @map("asaas_subscription_id")
+  asaasSubscriptionStatus   String?   @map("asaas_subscription_status")
+  recurrenceCanceledAt      DateTime? @map("recurrence_canceled_at")
   deletedAt DateTime?        @map("deleted_at")
   payments  Payment[]
   createdAt DateTime         @default(now()) @map("created_at")

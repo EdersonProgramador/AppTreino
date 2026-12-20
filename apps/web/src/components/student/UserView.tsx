@@ -1400,7 +1400,7 @@ export function UserView({ token, onLogout }: { token: string | null; onLogout: 
       return;
     }
     if (billingType === "CREDIT_CARD" && !planAllowsCreditCardCheckout(selectedPlanRow)) {
-      setError("Cartão de crédito disponível apenas no plano anual.");
+      setError("Cartão de crédito indisponível para este plano.");
       return;
     }
 

@@ -5,6 +5,7 @@ import {
   asaasCheckoutItemName,
   canReusePendingCheckoutPayment,
   evaluateSandboxConfirmGate,
+  getCreditCardCheckoutError,
   getAsaasCheckoutAmountError,
   ASAAS_MIN_CHECKOUT_CENTS,
   paymentMatchesSubscriptionPricing,
@@ -304,5 +305,20 @@ describe("vencimento Asaas", () => {
     yesterday.setUTCDate(yesterday.getUTCDate() - 1);
     assert.equal(resolveAsaasDueDate(yesterday), todayAsaasDueDateString());
     assert.equal(formatAsaasDate(yesterday) < todayAsaasDueDateString(), true);
+  });
+});
+
+
+describe("getCreditCardCheckoutError (recorrência mensal)", () => {
+  it("libera cartão no plano mensal (assinatura recorrente)", () => {
+    assert.equal(getCreditCardCheckoutError("MONTHLY", "CREDIT_CARD"), null);
+  });
+
+  it("mantém cartão no plano anual (parcelável)", () => {
+    assert.equal(getCreditCardCheckoutError("YEARLY", "CREDIT_CARD"), null);
+  });
+
+  it("Pix mensal continua sem erro", () => {
+    assert.equal(getCreditCardCheckoutError("MONTHLY", "PIX"), null);
   });
 });
