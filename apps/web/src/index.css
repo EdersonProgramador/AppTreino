@@ -273,6 +273,55 @@
     color: #ecf2fa;
   }
 
+  /* Blog sempre Command cinema escuro — independente do tema claro do app
+     (tema padrão é light; sem isto as regras globais html.light forçam
+     títulos/parágrafos escuros com !important sobre o fundo #05070c). */
+  .blog-shell {
+    color-scheme: dark;
+    --app-bg: #05070c;
+    --app-bg-soft: #0b101c;
+    --app-panel: #0e1422;
+    --app-elev: #121a2a;
+    --app-text: #ecf2fa;
+    --app-text-muted: #a4b2c6;
+    --app-text-faint: #6e7c94;
+    --app-border: rgba(180, 210, 255, 0.1);
+    --app-border-strong: rgba(180, 210, 255, 0.18);
+    --brand-silver: #c8d0dc;
+    --brand-chrome: #e8eef6;
+    --on-accent: #05070c;
+    background-color: #05070c;
+    color: #ecf2fa;
+  }
+
+  html.light .blog-shell :is(h1, h2, h3, h4, h5, h6) {
+    color: #ffffff !important;
+  }
+
+  html.light .blog-shell p {
+    color: rgba(236, 242, 250, 0.78) !important;
+  }
+
+  html.light .blog-shell p.blog-gold {
+    color: #d4af37 !important;
+  }
+
+  html.light .blog-shell p.blog-faint {
+    color: rgba(236, 242, 250, 0.55) !important;
+  }
+
+  html.light .blog-shell p.blog-strong {
+    color: #ffffff !important;
+  }
+
+  html.light .blog-shell li {
+    color: rgba(236, 242, 250, 0.82) !important;
+  }
+
+  html.light .blog-shell small {
+    color: rgba(236, 242, 250, 0.6) !important;
+  }
+
   .home-hero-command {
     position: relative;
     isolation: isolate;
