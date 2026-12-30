@@ -57,7 +57,9 @@ export const paths = {
   activate: "/ativar",
   conviteCoach: "/convite-coach",
   app: "/app",
-  sharedPost: "/p/:postId"
+  sharedPost: "/p/:postId",
+  blog: "/blog",
+  blogPost: "/blog/:slug"
 } as const;
 
 export { normalizeRole, canAccessPanel };
@@ -118,6 +120,7 @@ export function isRoleHomePath(pathname: string, role: UserRole) {
 export function mustRedirectForRole(pathname: string, role: UserRole) {
   const normalized = normalizeRole(role);
   if (pathname === paths.activate) return false;
+  if (pathname === paths.blog || pathname.startsWith(`${paths.blog}/`)) return false;
   if (isGuestPath(pathname)) return true;
   if (isCoachPath(pathname)) return false;
   if (normalized === "USER" && isAdminPath(pathname)) return true;

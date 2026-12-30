@@ -20,4 +20,9 @@ interface ImportMetaEnv {
   readonly VITE_GOOGLE_ADS_SEND_TO_PURCHASE?: string;
   readonly VITE_GOOGLE_ADS_SEND_TO_SIGNUP?: string;
   readonly VITE_GOOGLE_ADS_SEND_TO_BEGIN_CHECKOUT?: string;
+  /** Google AdSense do blog (ex.: ca-pub-1234567890123456). Vazio = sem anúncios. */
+  readonly VITE_ADSENSE_CLIENT_ID?: string;
+  readonly VITE_ADSENSE_SLOT_TOP?: string;
+  readonly VITE_ADSENSE_SLOT_MIDDLE?: string;
+  readonly VITE_ADSENSE_SLOT_BOTTOM?: string;
 }
