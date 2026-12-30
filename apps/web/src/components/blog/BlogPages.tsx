@@ -93,11 +93,11 @@ function formatDate(iso: string): string {
 
 function BlogShell({ children }: { children: React.ReactNode }) {
   return (
-    <div className="min-h-dvh bg-[#05070c] text-white">
+    <div className="blog-shell min-h-dvh bg-[#05070c] text-white">
       <GuestChrome />
       <main className="mx-auto w-full max-w-3xl px-4 pb-16 pt-10 sm:px-6">{children}</main>
       <footer className="border-t border-white/10 px-4 py-8 text-center text-sm text-white/60">
-        <p className="font-bold tracking-[0.22em] text-[#d4af37]">ATLLY</p>
+        <p className="blog-gold font-bold tracking-[0.22em] text-[#d4af37]">ATLLY</p>
         <p className="mt-1">Human Performance System</p>
         <nav className="mt-4 flex flex-wrap justify-center gap-4" aria-label="Rodapé do blog">
           <Link className="hover:text-[#d4af37]" to={paths.home}>Início</Link>
@@ -132,7 +132,7 @@ export function BlogListPage() {
 
   return (
     <BlogShell>
-      <p className="text-xs font-bold uppercase tracking-[0.22em] text-[#d4af37]">Blog ATLLY</p>
+      <p className="blog-gold text-xs font-bold uppercase tracking-[0.22em] text-[#d4af37]">Blog ATLLY</p>
       <h1 className="mt-2 text-3xl font-extrabold sm:text-4xl">Treine com método. Evolua com dados.</h1>
       <p className="mt-3 text-white/70">
         Guias diretos de musculação, funcional, corrida e recuperação — o mesmo sistema que organiza
@@ -144,14 +144,14 @@ export function BlogListPage() {
             key={article.slug}
             className="rounded-2xl border border-white/10 bg-white/[0.03] p-5 transition hover:border-[#d4af37]/50"
           >
-            <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#d4af37]">{article.category}</p>
+            <p className="blog-gold text-xs font-bold uppercase tracking-[0.18em] text-[#d4af37]">{article.category}</p>
             <h2 className="mt-2 text-xl font-bold">
               <Link className="hover:text-[#d4af37]" to={blogArticlePath(article.slug)}>
                 {article.title}
               </Link>
             </h2>
             <p className="mt-2 text-sm leading-relaxed text-white/70">{article.description}</p>
-            <p className="mt-3 flex items-center gap-2 text-xs text-white/50">
+            <p className="blog-faint mt-3 flex items-center gap-2 text-xs text-white/50">
               <time dateTime={article.publishedAt}>{formatDate(article.publishedAt)}</time>
               <span aria-hidden="true">·</span>
               <Clock size={12} aria-hidden="true" /> {article.readingMinutes} min de leitura
@@ -260,7 +260,7 @@ export function BlogArticlePage() {
       </nav>
       <article>
         <h1 className="mt-4 text-3xl font-extrabold leading-tight sm:text-4xl">{article.title}</h1>
-        <p className="mt-3 flex items-center gap-2 text-sm text-white/50">
+        <p className="blog-faint mt-3 flex items-center gap-2 text-sm text-white/50">
           <time dateTime={article.publishedAt}>{formatDate(article.publishedAt)}</time>
           <span aria-hidden="true">·</span>
           <Clock size={14} aria-hidden="true" /> {article.readingMinutes} min de leitura
@@ -269,13 +269,13 @@ export function BlogArticlePage() {
         <ArticleBody article={article} />
         {article.guideMention ? (
           <aside className="mt-10 rounded-2xl border border-[#d4af37]/40 bg-[#d4af37]/[0.06] p-5">
-            <p className="font-bold text-[#d4af37]">Guia ATLLY</p>
+            <p className="blog-gold font-bold text-[#d4af37]">Guia ATLLY</p>
             <p className="mt-1 text-sm leading-relaxed text-white/80">{article.guideMention}</p>
           </aside>
         ) : null}
         <AdSlot position="bottom" />
         <aside className="mt-10 rounded-2xl border border-white/10 bg-white/[0.03] p-6 text-center">
-          <p className="text-lg font-bold">Comande sua mente. Evolua seu corpo.</p>
+          <p className="blog-strong text-lg font-bold">Comande sua mente. Evolua seu corpo.</p>
           <p className="mt-1 text-sm text-white/70">
             Treino, corrida, dados de recuperação e AI Coach num só sistema.
           </p>
