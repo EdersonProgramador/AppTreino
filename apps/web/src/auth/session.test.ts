@@ -26,6 +26,8 @@ describe("session role routing", () => {
     assert.equal(mustRedirectForRole("/admin", "USER"), true);
     assert.equal(mustRedirectForRole("/aluno", "USER"), false);
     assert.equal(mustRedirectForRole("/coach", "USER"), false);
+  assert.equal(mustRedirectForRole("/blog", "USER"), false);
+  assert.equal(mustRedirectForRole("/blog/corrida-para-iniciantes-guia", "USER"), false);
   });
 
   it("admin must leave /, /login and /aluno", () => {

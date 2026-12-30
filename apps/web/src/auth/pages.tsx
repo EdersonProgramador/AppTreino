@@ -273,6 +273,9 @@ export function GuestChrome({ variant = "default" }: { variant?: "default" | "lo
         </Link>
       ) : (
         <div className="flex shrink-0 items-center justify-end gap-3.5">
+          <Link className="guest-chrome-link inline-flex items-center gap-2 border-0 bg-transparent text-sm font-bold transition hover:-translate-y-px" to={paths.blog}>
+            Blog
+          </Link>
           <Link className="guest-chrome-link inline-flex items-center gap-2 border-0 bg-transparent text-sm font-bold transition hover:-translate-y-px" to={paths.login}>
             <LogIn size={18} />
             Entrar

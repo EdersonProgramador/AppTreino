@@ -25,6 +25,7 @@ import { ALL_UI_SOUND_PRELOAD } from "./lib/ui-sounds";
 import { installShellStateFlush } from "./lib/shell-persist";
 import { MarketingTracker } from "./components/marketing/MarketingTracker";
 import { ConsentBanner } from "./components/marketing/ConsentBanner";
+import { BlogArticlePage, BlogListPage } from "./components/blog/BlogPages";
 
 const AppRoutes = () => (
   <SessionGate>
@@ -41,6 +42,8 @@ const AppRoutes = () => (
         <Route path={paths.refundPolicy} element={<RefundPolicyPageRoute />} />
         <Route path={paths.deleteAccount} element={<DeleteAccountPageRoute />} />
         <Route path={paths.sharedPost} element={<SharedPostRoute />} />
+        <Route path={paths.blog} element={<BlogListPage />} />
+        <Route path={paths.blogPost} element={<BlogArticlePage />} />
 
         <Route element={<GuestRoute />}>
           <Route path={paths.login} element={<LoginPage />} />

@@ -314,7 +314,8 @@ export const footerCompanyLinks = [
   { href: "#profissionais", label: "Profissionais" },
   { href: "#comunidade", label: "Academias" },
   { href: "#comunidade", label: "Boxes" },
-  { href: "#comunidade", label: "Studios" }
+  { href: "#comunidade", label: "Studios" },
+  { href: "/blog", label: "Blog" }
 ] as const;
 
 export const footerSupportLinks = [

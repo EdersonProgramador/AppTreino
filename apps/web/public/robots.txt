@@ -1,0 +1,13 @@
+User-agent: *
+Allow: /
+Allow: /blog
+Allow: /blog/
+Allow: /ativar
+Allow: /para-coaches
+Disallow: /admin
+Disallow: /aluno
+Disallow: /coach
+Disallow: /login
+Disallow: /convite-coach
+
+Sitemap: https://atlly.com.br/sitemap.xml
