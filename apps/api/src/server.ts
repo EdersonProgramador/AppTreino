@@ -9,6 +9,7 @@ import { mkdirSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { ZodError } from "zod";
+import { buildCorsOptions } from "./cors.js";
 import { env } from "./env.js";
 import { ensureSchemaCompatibility } from "./ensure-schema.js";
 import { prisma } from "./prisma.js";
@@ -164,17 +165,7 @@ app.setErrorHandler((error, _request, reply) => {
   });
 });
 
-await app.register(cors, {
-  origin: (origin, callback) => {
-    if (!origin || allowedOrigins.includes(origin) || isDevLanOrigin(origin)) {
-      callback(null, true);
-      return;
-    }
-
-    callback(new Error("Origem nao permitida pelo CORS."), false);
-  },
-  credentials: true
-});
+await app.register(cors, buildCorsOptions(allowedOrigins, isDevLanOrigin));
 
 function rateLimitKey(request: { ip: string }) {
   const ip = request.ip ?? "unknown";
