@@ -34371,3 +34371,151 @@ html.dark .home-landing.home-command .home-tone .home-eyebrow {
   }
   .home-landing.home-command .ui-btn-primary::after { display: none; }
 }
+
+/* ============================================================
+   Emil + Impeccable + Taste (prévia 2026-12-31)
+   Emil Kowalski (emilkowalski/skills): motion com propósito,
+   curvas fortes, durações curtas, press feedback, hover só
+   com ponteiro fino, reduced-motion gentil (não zero).
+   Impeccable (pbakaus/impeccable): refinamento preserva a
+   identidade; auditoria de espaçamento/hierarquia/contraste.
+   Taste (Leonxlnx/taste-skill): oferta clara em 3s, um
+   assunto dominante, espaço, checar a vista mais fraca.
+   Brief do Ederson vence: cor e dinamismo ficam; nada de
+   minimalismo quieto nem fundo preto chapado.
+   ============================================================ */
+.home-landing.home-command {
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --dur-press: 140ms;
+  --dur-hover: 180ms;
+  --dur-reveal: 560ms;
+}
+
+/* Emil: reveal de marketing um pouco mais rápido, entrada com
+   escala próxima de 1 (nunca de 0), só transform/opacity/blur curto */
+.home-landing.home-command .premium-reveal {
+  transform: translateY(14px) scale(0.99);
+  filter: blur(2px);
+  transition: opacity var(--dur-reveal) var(--ease-out) var(--reveal-delay, 0ms),
+    transform var(--dur-reveal) var(--ease-out) var(--reveal-delay, 0ms),
+    filter var(--dur-reveal) var(--ease-out) var(--reveal-delay, 0ms);
+}
+.home-landing.home-command .premium-reveal.is-revealed {
+  transform: none; filter: none;
+}
+
+/* Emil: press feedback de verdade em tudo que é apertável */
+.home-landing.home-command :is(.ui-btn-primary, .home-btn-outline, .home-plan-showcase-card__cta, .home-guide-card a, .home-blog-card a) {
+  transition: transform var(--dur-press) var(--ease-out),
+    box-shadow var(--dur-hover) ease, filter var(--dur-hover) ease,
+    border-color var(--dur-hover) ease, background-color var(--dur-hover) ease;
+}
+.home-landing.home-command :is(.ui-btn-primary, .home-btn-outline, .home-plan-showcase-card__cta):active {
+  transform: scale(0.97);
+}
+.home-landing.home-command .ui-btn-primary svg {
+  transition: transform var(--dur-hover) var(--ease-out);
+}
+@media (hover: hover) and (pointer: fine) {
+  .home-landing.home-command .ui-btn-primary:hover svg { transform: translateX(2px); }
+  .home-landing.home-command .home-guide-card:hover .home-guide-cover img { transform: scale(1.03); }
+  .home-landing.home-command .home-blog-card:hover .home-blog-card__art { filter: brightness(1.12); }
+}
+.home-landing.home-command .home-guide-cover { overflow: hidden; }
+.home-landing.home-command .home-guide-cover img {
+  transition: transform 500ms var(--ease-out);
+}
+.home-landing.home-command .home-blog-card__art {
+  transition: filter var(--dur-hover) ease;
+}
+
+/* Emil: hover de movimento só com ponteiro fino (touch não dispara) */
+@media (hover: none), (pointer: coarse) {
+  .home-landing.home-command :is(.home-tone-card, .home-guide-card, .home-blog-card, .home-metric-chip, .ui-btn-primary):hover {
+    transform: none;
+  }
+  .home-landing.home-command .ui-btn-primary:hover::after { transform: translateX(-130%); }
+}
+
+/* Emil: cards respondem rápido; sombra/cor em ease, movimento em ease-out */
+.home-landing.home-command :is(.home-tone-card, .home-guide-card, .home-blog-card, .home-panel) {
+  transition: transform 220ms var(--ease-out), border-color var(--dur-hover) ease,
+    box-shadow var(--dur-hover) ease;
+}
+
+/* Emil: CTA fixo entra/sai pelo mesmo caminho, saída mais rápida;
+   escondido também fora da ordem de tabulação */
+.home-landing.home-command .home-sticky-cta {
+  transition: transform 240ms var(--ease-out), opacity 200ms ease, visibility 0s linear 0s;
+  padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+}
+.home-landing.home-command .home-sticky-cta.opacity-0 {
+  visibility: hidden;
+  transition: transform 200ms var(--ease-out), opacity 160ms ease, visibility 0s linear 200ms;
+}
+
+/* Emil: FAQ — chevron gira rápido, summary com press sutil */
+.home-landing.home-command details summary svg {
+  transition: transform 200ms var(--ease-out);
+}
+.home-landing.home-command details[open] summary svg { transform: rotate(180deg); }
+.home-landing.home-command details summary:active { opacity: 0.75; }
+
+/* Emil/Impeccable: nav com sublinhado que cresce da esquerda */
+.home-landing.home-command .home-header nav a {
+  position: relative;
+  transition: color var(--dur-hover) ease;
+  padding-block: 0.5rem;
+}
+.home-landing.home-command .home-header nav a::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: 0.15rem; height: 2px;
+  border-radius: 2px; background: #d4af37;
+  transform: scaleX(0); transform-origin: left;
+  transition: transform var(--dur-hover) var(--ease-out);
+}
+@media (hover: hover) and (pointer: fine) {
+  .home-landing.home-command .home-header nav a:hover::after { transform: scaleX(1); }
+}
+.home-landing.home-command .home-header nav a:focus-visible::after { transform: scaleX(1); }
+
+/* Impeccable: ritmo e medida de leitura consistentes */
+.home-landing.home-command section { scroll-margin-top: 88px; }
+.home-landing.home-command .home-tone p { max-width: 68ch; }
+.home-landing.home-command .home-tone .text-sand-muted,
+.home-landing.home-command .home-tone .text-sand-faint { color: #c3d0e4; }
+.home-landing.home-command :is(.home-guide-price, .home-plan-showcase-card__price, .home-telemetry-number) {
+  font-variant-numeric: tabular-nums;
+}
+/* Alvos de toque confortáveis no footer e links soltos */
+.home-landing.home-command footer nav a,
+.home-landing.home-command footer nav button {
+  display: inline-flex; align-items: center; min-height: 40px;
+  transition: color var(--dur-hover) ease;
+}
+
+/* Taste: oferta legível em 3s — promessa e CTA agrupados,
+   linha de comando com mais presença, sem ruído novo */
+.home-landing.home-command .home-brand-signal { max-width: 12ch; }
+.home-landing.home-command #topo .text-lg.font-semibold { color: #f4f8ff; }
+@media (max-width: 640px) {
+  .home-landing.home-command #topo .home-metric-chip { padding: 0.4rem 0.75rem; }
+  .home-landing.home-command .home-eyebrow { letter-spacing: 0.16em; }
+}
+
+/* Emil: reduced-motion gentil — mantém compreensão, tira movimento */
+@media (prefers-reduced-motion: reduce) {
+  .home-landing.home-command .premium-reveal {
+    opacity: 1; transform: none; filter: none; transition: none;
+  }
+  .home-landing.home-command :is(.home-tone-card, .home-guide-card, .home-blog-card, .home-panel, .home-metric-chip, .ui-btn-primary, .home-btn-outline, .home-guide-cover img, details summary svg) {
+    transition: none;
+  }
+  .home-landing.home-command :is(.home-tone-card, .home-guide-card, .home-blog-card, .ui-btn-primary):hover,
+  .home-landing.home-command :is(.ui-btn-primary, .home-btn-outline):active {
+    transform: none;
+  }
+  .home-landing.home-command .ui-btn-primary::after { display: none; }
+  .home-landing.home-command .home-sticky-cta { transition: opacity 160ms ease, visibility 0s linear 0s; }
+  .home-landing.home-command .home-sticky-cta.opacity-0 { transition: opacity 160ms ease, visibility 0s linear 160ms; }
+}
