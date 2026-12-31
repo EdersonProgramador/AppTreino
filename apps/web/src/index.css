@@ -33886,3 +33886,266 @@ html.dark .home-landing.home-command .text-brand-gold {
 .home-landing.home-command .home-plan-comparison__table thead th {
   background: #0e1422;
 }
+
+/* ════════════════════════════════════════════════════════════════════
+   HOME/BLOG/ATIVAR — dinamismo de cores por seção (2026-12-30)
+   Pedido do Ederson: "tudo preto sem dinamismo de cores nas sessões".
+   Base: skill frontend-design (Anthropic) — identidade própria, cor
+   com significado, ousadia num lugar só — + linguagem fitness moderna
+   (WHOOP: cor = métrica; Strava: laranja de energia; Nike: volt).
+   Regra: cada cor tem UM significado e nunca é decoração solta.
+   Dourado continua sendo a marca/CTA; as cores vivem em eyebrows,
+   ícones, bordas, glows e gradientes de fundo sutis por seção.
+   ════════════════════════════════════════════════════════════════════ */
+.home-landing.home-command,
+.blog-shell {
+  --tone-corrida: #ff6a2b;      /* energia / pace */
+  --tone-caminhada: #2dd4bf;    /* movimento diário */
+  --tone-ciclismo: #38bdf8;     /* telemetria / velocidade */
+  --tone-musculacao: #d4af37;   /* força = dourado da marca */
+  --tone-crossfit: #f43f7e;     /* intensidade */
+  --tone-hiit: #ff4d4d;         /* esforço máximo */
+  --tone-funcional: #a78bfa;    /* versatilidade */
+  --tone-readiness: #38bdf8;
+  --tone-recovery: #34d399;     /* recuperação */
+  --tone-biocore: #2dd4bf;
+  --tone-performance: #ff6a2b;
+  --tone-evolution: #e8c547;
+  --tone-comunidade: #a78bfa;
+  --tone-ia: #818cf8;
+}
+
+/* Seção com identidade: glow radial sutil + divisor em gradiente */
+.home-landing.home-command .home-tone {
+  position: relative;
+  isolation: isolate;
+}
+.home-landing.home-command .home-tone::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(560px 300px at 12% 0%, color-mix(in srgb, var(--section-accent, #d4af37) 13%, transparent), transparent 65%),
+    radial-gradient(520px 280px at 92% 100%, color-mix(in srgb, var(--section-accent-2, var(--section-accent, #d4af37)) 9%, transparent), transparent 65%);
+}
+.home-landing.home-command .home-tone::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 8%;
+  right: 8%;
+  height: 1px;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--section-accent, #d4af37) 55%, transparent), transparent);
+}
+.home-landing.home-command .home-tone--prova { --section-accent: var(--tone-ciclismo); --section-accent-2: var(--tone-corrida); }
+.home-landing.home-command .home-tone--sistema { --section-accent: var(--tone-corrida); --section-accent-2: var(--tone-musculacao); }
+.home-landing.home-command .home-tone--modalidades { --section-accent: var(--tone-crossfit); --section-accent-2: var(--tone-ciclismo); }
+.home-landing.home-command .home-tone--performance { --section-accent: var(--tone-ciclismo); --section-accent-2: var(--tone-recovery); }
+.home-landing.home-command .home-tone--comunidade { --section-accent: var(--tone-comunidade); --section-accent-2: var(--tone-crossfit); }
+.home-landing.home-command .home-tone--profissionais { --section-accent: var(--tone-ia); --section-accent-2: var(--tone-musculacao); }
+.home-landing.home-command .home-tone--publico { --section-accent: var(--tone-caminhada); --section-accent-2: var(--tone-corrida); }
+.home-landing.home-command .home-tone--resultados { --section-accent: var(--tone-recovery); --section-accent-2: var(--tone-evolution); }
+.home-landing.home-command .home-tone--guias { --section-accent: var(--tone-musculacao); --section-accent-2: var(--tone-crossfit); }
+.home-landing.home-command .home-tone--garantia { --section-accent: var(--tone-recovery); }
+.home-landing.home-command .home-tone--faq { --section-accent: var(--tone-ia); }
+.home-landing.home-command .home-tone--blog { --section-accent: var(--tone-corrida); --section-accent-2: var(--tone-comunidade); }
+
+/* Eyebrow herda a cor da seção (estrutura = informação) */
+.home-landing.home-command .home-tone .home-eyebrow,
+html.light .home-landing.home-command .home-tone .home-eyebrow,
+html.dark .home-landing.home-command .home-tone .home-eyebrow {
+  color: var(--section-accent, #d4af37) !important;
+}
+
+/* Cards com tom próprio: fio superior, ícone, hover com glow */
+.home-landing.home-command [data-tone="corrida"] { --card-accent: var(--tone-corrida); }
+.home-landing.home-command [data-tone="caminhada"] { --card-accent: var(--tone-caminhada); }
+.home-landing.home-command [data-tone="ciclismo"] { --card-accent: var(--tone-ciclismo); }
+.home-landing.home-command [data-tone="musculacao"] { --card-accent: var(--tone-musculacao); }
+.home-landing.home-command [data-tone="crossfit"] { --card-accent: var(--tone-crossfit); }
+.home-landing.home-command [data-tone="hiit"] { --card-accent: var(--tone-hiit); }
+.home-landing.home-command [data-tone="funcional"] { --card-accent: var(--tone-funcional); }
+.home-landing.home-command [data-tone="readiness"] { --card-accent: var(--tone-readiness); }
+.home-landing.home-command [data-tone="recovery"] { --card-accent: var(--tone-recovery); }
+.home-landing.home-command [data-tone="biocore"] { --card-accent: var(--tone-biocore); }
+.home-landing.home-command [data-tone="performance"] { --card-accent: var(--tone-performance); }
+.home-landing.home-command [data-tone="evolution"] { --card-accent: var(--tone-evolution); }
+.home-landing.home-command .home-tone-card {
+  box-shadow: inset 0 2px 0 color-mix(in srgb, var(--card-accent, #d4af37) 70%, transparent), 0 12px 36px rgba(0, 0, 0, 0.3);
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), border-color 220ms ease, box-shadow 220ms ease;
+}
+.home-landing.home-command .home-tone-card:hover {
+  transform: translateY(-3px);
+  border-color: color-mix(in srgb, var(--card-accent, #d4af37) 45%, transparent);
+  box-shadow: inset 0 2px 0 var(--card-accent, #d4af37), 0 18px 44px rgba(0, 0, 0, 0.38), 0 0 32px color-mix(in srgb, var(--card-accent, #d4af37) 18%, transparent);
+}
+.home-landing.home-command .home-tone-card > svg,
+.home-landing.home-command .home-tone-card .text-brand-gold {
+  color: var(--card-accent, #d4af37) !important;
+}
+.home-landing.home-command .home-tone-card > span:first-child {
+  border-color: color-mix(in srgb, var(--card-accent, #d4af37) 35%, transparent) !important;
+  background: color-mix(in srgb, var(--card-accent, #d4af37) 12%, transparent) !important;
+}
+
+/* Chips de métrica: cada métrica, sua cor (dados vivos) */
+.home-landing.home-command .home-metric-chip {
+  transition: border-color 200ms ease, background 200ms ease, transform 200ms ease;
+}
+.home-landing.home-command .home-metric-chip:nth-child(6n + 1) { --chip: var(--tone-corrida); }
+.home-landing.home-command .home-metric-chip:nth-child(6n + 2) { --chip: var(--tone-ciclismo); }
+.home-landing.home-command .home-metric-chip:nth-child(6n + 3) { --chip: var(--tone-recovery); }
+.home-landing.home-command .home-metric-chip:nth-child(6n + 4) { --chip: var(--tone-crossfit); }
+.home-landing.home-command .home-metric-chip:nth-child(6n + 5) { --chip: var(--tone-comunidade); }
+.home-landing.home-command .home-metric-chip:nth-child(6n + 6) { --chip: var(--tone-musculacao); }
+.home-landing.home-command .home-metric-chip {
+  border-color: color-mix(in srgb, var(--chip, #d4af37) 38%, transparent);
+  background: color-mix(in srgb, var(--chip, #d4af37) 8%, transparent);
+  color: #ecf2fa;
+}
+.home-landing.home-command .home-metric-chip:hover {
+  transform: translateY(-1px);
+  border-color: color-mix(in srgb, var(--chip, #d4af37) 70%, transparent);
+  background: color-mix(in srgb, var(--chip, #d4af37) 16%, transparent);
+}
+
+/* Hero: energia corrida + telemetria + dourado, sem perder leitura */
+.home-landing.home-command .home-hero-command__veil {
+  background:
+    linear-gradient(105deg, rgba(5, 7, 12, 0.93) 0%, rgba(5, 7, 12, 0.74) 45%, rgba(5, 7, 12, 0.42) 70%, rgba(5, 7, 12, 0.8) 100%),
+    linear-gradient(to top, #05070c 0%, transparent 42%),
+    radial-gradient(circle at 78% 22%, rgba(255, 106, 43, 0.2), transparent 40%),
+    radial-gradient(circle at 12% 85%, rgba(56, 189, 248, 0.16), transparent 42%),
+    radial-gradient(circle at 45% 10%, rgba(212, 175, 55, 0.14), transparent 38%);
+}
+.home-landing.home-command .home-telemetry-label {
+  color: var(--tone-ciclismo);
+}
+.home-landing.home-command .home-telemetry-label::before {
+  background: var(--tone-corrida);
+  box-shadow: 0 0 12px rgba(255, 106, 43, 0.85);
+  animation: pulse-soft 2.4s ease-in-out infinite;
+}
+
+/* Guias: tom por produto (masculina dourado, feminina rosa, funcional magenta) */
+.home-landing.home-command .home-guide-card:nth-child(1) { --card-accent: var(--tone-musculacao); }
+.home-landing.home-command .home-guide-card:nth-child(2) { --card-accent: var(--tone-crossfit); }
+.home-landing.home-command .home-guide-card:nth-child(3) { --card-accent: var(--tone-corrida); }
+.home-landing.home-command .home-guide-card {
+  box-shadow: inset 0 2px 0 color-mix(in srgb, var(--card-accent) 70%, transparent), 0 12px 36px rgba(0, 0, 0, 0.3);
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), border-color 220ms ease, box-shadow 220ms ease;
+}
+.home-landing.home-command .home-guide-card:hover {
+  transform: translateY(-3px);
+  border-color: color-mix(in srgb, var(--card-accent) 45%, transparent);
+  box-shadow: inset 0 2px 0 var(--card-accent), 0 18px 44px rgba(0, 0, 0, 0.38), 0 0 32px color-mix(in srgb, var(--card-accent) 18%, transparent);
+}
+.home-landing.home-command .home-guide-card .home-guide-cover {
+  background:
+    radial-gradient(circle at 50% 0%, color-mix(in srgb, var(--card-accent) 22%, transparent), transparent 62%),
+    #0b101c;
+}
+.home-landing.home-command .home-guide-card .home-guide-price {
+  color: var(--card-accent) !important;
+}
+
+/* Blog na home: faixa gráfica com tom por artigo */
+.home-landing.home-command .home-blog-card:nth-child(3n + 1) { --card-accent: var(--tone-corrida); }
+.home-landing.home-command .home-blog-card:nth-child(3n + 2) { --card-accent: var(--tone-recovery); }
+.home-landing.home-command .home-blog-card:nth-child(3n + 3) { --card-accent: var(--tone-comunidade); }
+.home-landing.home-command .home-blog-card {
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), border-color 220ms ease, box-shadow 220ms ease;
+}
+.home-landing.home-command .home-blog-card:hover {
+  transform: translateY(-3px);
+  border-color: color-mix(in srgb, var(--card-accent) 45%, transparent);
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.38), 0 0 32px color-mix(in srgb, var(--card-accent) 16%, transparent);
+}
+.home-landing.home-command .home-blog-card .home-blog-card__art {
+  color: var(--card-accent);
+  background:
+    radial-gradient(circle at 85% 10%, color-mix(in srgb, var(--card-accent) 30%, transparent), transparent 55%),
+    linear-gradient(135deg, color-mix(in srgb, var(--card-accent) 16%, transparent), transparent),
+    #0b101c;
+}
+.home-landing.home-command .home-blog-card .home-blog-card__art span {
+  color: var(--card-accent);
+}
+
+/* Planos: dourado premium com respiro de cor nas bordas */
+.home-landing.home-command .home-pricing-cinema__glow {
+  background:
+    radial-gradient(circle at 14% 8%, rgba(212, 175, 55, 0.17), transparent 40%),
+    radial-gradient(circle at 88% 14%, rgba(167, 139, 250, 0.12), transparent 42%),
+    radial-gradient(circle at 50% 105%, rgba(255, 106, 43, 0.1), transparent 45%),
+    linear-gradient(180deg, #05070c 0%, #0b101c 45%, #05070c 100%);
+}
+
+/* CTA final: gradiente de energia controlado */
+.home-landing.home-command .home-cta-band {
+  background:
+    radial-gradient(circle at 18% 0%, rgba(255, 106, 43, 0.16), transparent 48%),
+    radial-gradient(circle at 82% 0%, rgba(167, 139, 250, 0.14), transparent 48%),
+    radial-gradient(circle at 50% 0%, rgba(212, 175, 55, 0.14), transparent 55%),
+    linear-gradient(180deg, #0b101c, #05070c);
+}
+
+/* Comunidade: chips violetas */
+.home-landing.home-command .home-tone--comunidade .rounded-full {
+  border-color: rgba(167, 139, 250, 0.4);
+  background: rgba(167, 139, 250, 0.08);
+  color: #ddd6fe;
+}
+
+/* Blog (/blog): glow de topo + cards com tom cíclico, leitura intacta */
+.blog-shell {
+  background-image:
+    radial-gradient(640px 320px at 15% -40px, rgba(255, 106, 43, 0.13), transparent 65%),
+    radial-gradient(640px 320px at 90% -40px, rgba(56, 189, 248, 0.11), transparent 65%);
+  background-repeat: no-repeat;
+}
+.blog-shell main article {
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), border-color 220ms ease, box-shadow 220ms ease;
+}
+.blog-shell main article:nth-of-type(3n + 1) { --card-accent: var(--tone-corrida); }
+.blog-shell main article:nth-of-type(3n + 2) { --card-accent: var(--tone-recovery); }
+.blog-shell main article:nth-of-type(3n + 3) { --card-accent: var(--tone-comunidade); }
+.blog-shell main article:hover {
+  transform: translateY(-2px);
+  border-color: color-mix(in srgb, var(--card-accent, #d4af37) 50%, transparent);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.36), 0 0 28px color-mix(in srgb, var(--card-accent, #d4af37) 14%, transparent);
+}
+.blog-shell main article p.blog-gold {
+  color: var(--card-accent, #d4af37) !important;
+}
+
+/* /ativar: mesmo respiro de cor, sem tocar no funil */
+.activate-page.home-command {
+  background-image:
+    radial-gradient(640px 360px at 12% -60px, rgba(212, 175, 55, 0.13), transparent 65%),
+    radial-gradient(640px 360px at 92% -60px, rgba(56, 189, 248, 0.1), transparent 65%),
+    radial-gradient(560px 320px at 50% 110%, rgba(255, 106, 43, 0.09), transparent 65%);
+  background-repeat: no-repeat;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-landing.home-command .home-tone-card,
+  .home-landing.home-command .home-guide-card,
+  .home-landing.home-command .home-blog-card,
+  .home-landing.home-command .home-metric-chip,
+  .blog-shell main article {
+    transition: none;
+  }
+  .home-landing.home-command .home-tone-card:hover,
+  .home-landing.home-command .home-guide-card:hover,
+  .home-landing.home-command .home-blog-card:hover,
+  .blog-shell main article:hover {
+    transform: none;
+  }
+  .home-landing.home-command .home-telemetry-label::before {
+    animation: none;
+  }
+}

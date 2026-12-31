@@ -44,13 +44,13 @@ const GUIDES_CTA_HREF = `${paths.student}?utm_source=site&utm_medium=home&utm_ca
 
 function SectionEyebrow({ children }: { children: React.ReactNode }) {
   return (
-    <span className="inline-block text-xs font-extrabold uppercase tracking-[0.16em] text-brand-gold">{children}</span>
+    <span className="home-eyebrow inline-block text-xs font-extrabold uppercase tracking-[0.16em] text-brand-gold">{children}</span>
   );
 }
 
 export function HomeGuidesSection() {
   return (
-    <section id="guias" className="home-band border-y border-white/10 px-4 py-16 sm:px-8">
+    <section id="guias" className="home-band home-tone home-tone--guias border-y border-white/10 px-4 py-16 sm:px-8">
       <div className="mx-auto max-w-6xl">
         <SectionEyebrow>Guias de treino ATLLY</SectionEyebrow>
         <h2 className="ui-display mt-4 text-[clamp(1.75rem,4vw,2.25rem)] font-bold uppercase">
@@ -64,7 +64,7 @@ export function HomeGuidesSection() {
           {GUIDES.map((guide) => (
             <article
               key={guide.title}
-              className="home-panel flex flex-col overflow-hidden rounded-3xl border border-white/10"
+              className="home-panel home-guide-card flex flex-col overflow-hidden rounded-3xl border border-white/10"
             >
               <div className="home-guide-cover">
                 <img src={guide.cover} alt={guide.alt} loading="lazy" />
@@ -94,7 +94,7 @@ export function HomeGuidesSection() {
 export function HomeBlogSection() {
   const latest = blogArticles.slice(0, 3);
   return (
-    <section id="blog" className="px-4 py-16 sm:px-8">
+    <section id="blog" className="home-tone home-tone--blog px-4 py-16 sm:px-8">
       <div className="mx-auto max-w-6xl">
         <SectionEyebrow>Blog ATLLY</SectionEyebrow>
         <h2 className="ui-display mt-4 text-[clamp(1.75rem,4vw,2.25rem)] font-bold uppercase">
@@ -104,7 +104,7 @@ export function HomeBlogSection() {
           {latest.map((article) => {
             const CategoryIcon = CATEGORY_ICONS[article.category] ?? Dumbbell;
             return (
-            <article key={article.slug} className="home-panel flex h-full flex-col overflow-hidden rounded-3xl border border-white/10">
+            <article key={article.slug} className="home-panel home-blog-card flex h-full flex-col overflow-hidden rounded-3xl border border-white/10">
               <div className="home-blog-card__art" aria-hidden="true">
                 <CategoryIcon size={34} />
                 <span>{article.category}</span>
