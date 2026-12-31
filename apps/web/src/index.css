@@ -259,6 +259,15 @@
   /* Landing always reads as Command cinema — independent of app light theme */
   .home-landing.home-command {
     color-scheme: dark;
+    /* Tokens de texto sempre claros: no tema light do app, --sand-rgb
+       vira escuro e apagaria o texto sobre o fundo #05070c (mesma
+       lição do bug de cores do blog). */
+    --sand-rgb: 236 242 250;
+    --sand-muted-rgb: 164 178 198;
+    --sand-faint-rgb: 110 124 148;
+    --brand-silver: #c8d0dc;
+    --brand-chrome: #e8eef6;
+    --brand-telemetry-soft: #7ad4f0;
     --app-bg: #05070c;
     --app-bg-soft: #0b101c;
     --app-panel: #0e1422;

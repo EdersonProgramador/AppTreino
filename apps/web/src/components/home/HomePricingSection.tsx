@@ -1,5 +1,10 @@
 import { Check, Minus, RotateCcw, ShieldCheck } from "lucide-react";
-import { buildPlanComparison, planCountTitle, type CatalogPlan } from "../../lib/plan-catalog";
+import {
+  buildPlanComparison,
+  FALLBACK_CATALOG_PLANS,
+  planCountTitle,
+  type CatalogPlan
+} from "../../lib/plan-catalog";
 import { PlanShowcaseCard } from "./PlanShowcaseCard";
 
 function SectionEyebrow({ children }: { children: React.ReactNode }) {
@@ -29,10 +34,16 @@ export function HomePricingSection({
   monthlyBaseline,
   onStart
 }: HomePricingSectionProps) {
-  const showComparison = !loading && plans.length >= 2;
-  const comparisonRows = showComparison ? buildPlanComparison(plans) : [];
-  const hasCoachPlan = plans.some(isCoachPlan);
-  const title = loading ? "Planos para cada momento" : planCountTitle(plans.length);
+  // Preços sempre visíveis: enquanto a API não responde (ou se ela
+  // falhar), exibimos os planos reais de fallback; a resposta da API
+  // substitui sem apagar o conteúdo.
+  const usingFallback = plans.length === 0;
+  const displayPlans = usingFallback ? FALLBACK_CATALOG_PLANS : plans;
+  const displayBaseline = monthlyBaseline ?? displayPlans.find((plan) => plan.billingCycle === "MONTHLY") ?? null;
+  const showComparison = displayPlans.length >= 2;
+  const comparisonRows = showComparison ? buildPlanComparison(displayPlans) : [];
+  const hasCoachPlan = displayPlans.some(isCoachPlan);
+  const title = planCountTitle(displayPlans.length);
 
   return (
     <section id="planos" className="home-pricing-cinema">
@@ -51,55 +62,35 @@ export function HomePricingSection({
           </h2>
           <p className="home-pricing-cinema__copy">
             Do primeiro passo à performance completa — com o ATLLY AI Coach incluído para assinantes com
-            matrícula ativa. Acesso imediato após confirmação. Garantia de 7 dias.
+            matrícula ativa. Acesso imediato após confirmação.
           </p>
         </header>
 
         <div className="home-plan-showcase-grid">
-          {loading ? (
-            <article
-              className="home-plan-showcase-card home-plan-showcase-card--loading"
-              aria-busy="true"
-              aria-live="polite"
-            >
-              <div className="home-plan-loading" aria-hidden="true">
-                <span className="home-plan-loading__bar home-plan-loading__bar--short" />
-                <span className="home-plan-loading__bar" />
-                <span className="home-plan-loading__bar" />
-                <span className="home-plan-loading__bar home-plan-loading__bar--cta" />
-              </div>
-              <p>Carregando planos…</p>
-              {slowLoading ? (
-                <p className="home-plan-loading__hint">
-                  A conexão está demorando — o servidor pode estar acordando. Aguarde alguns segundos.
-                </p>
-              ) : null}
-            </article>
-          ) : plans.length > 0 ? (
-            plans.map((plan) => (
-              <PlanShowcaseCard
-                key={plan.code}
-                plan={plan}
-                catalogPlans={plans}
-                monthlyBaseline={monthlyBaseline}
-                onActivate={() => onStart(plan.code)}
-              />
-            ))
-          ) : (
-            <article className="home-plan-showcase-card home-plan-showcase-card--error" role="alert">
-              <p>{error ?? "Planos indisponíveis no momento."}</p>
-              <p className="home-plan-loading__hint">
-                Verifique sua conexão e tente novamente — os preços são carregados direto do sistema ATLLY.
-              </p>
-              {onRetry ? (
-                <button type="button" className="home-plan-retry-btn" onClick={onRetry}>
-                  <RotateCcw size={16} />
-                  Tentar novamente
-                </button>
-              ) : null}
-            </article>
-          )}
+          {displayPlans.map((plan) => (
+            <PlanShowcaseCard
+              key={plan.code}
+              plan={plan}
+              catalogPlans={displayPlans}
+              monthlyBaseline={displayBaseline}
+              onActivate={() => onStart(plan.code)}
+            />
+          ))}
         </div>
+
+        {usingFallback && (error || slowLoading) ? (
+          <p className="home-plan-loading__hint" role="status">
+            {error
+              ? "Não foi possível atualizar os preços agora — exibindo os valores vigentes. "
+              : "Atualizando preços… "}
+            {onRetry ? (
+              <button type="button" className="home-plan-retry-btn" onClick={onRetry}>
+                <RotateCcw size={14} />
+                Tentar novamente
+              </button>
+            ) : null}
+          </p>
+        ) : null}
 
         {showComparison ? (
           <div className="home-plan-comparison">
@@ -121,7 +112,7 @@ export function HomePricingSection({
                 <thead>
                   <tr>
                     <th scope="col">Recurso</th>
-                    {plans.map((plan) => (
+                    {displayPlans.map((plan) => (
                       <th key={plan.code} scope="col">
                         {plan.name}
                       </th>
@@ -132,7 +123,7 @@ export function HomePricingSection({
                   {comparisonRows.map((row) => (
                     <tr key={row.feature}>
                       <th scope="row">{row.feature}</th>
-                      {plans.map((plan, index) => {
+                      {displayPlans.map((plan, index) => {
                         const included = row.included[index] ?? false;
                         return (
                           <td key={`${row.feature}-${plan.code}`}>
