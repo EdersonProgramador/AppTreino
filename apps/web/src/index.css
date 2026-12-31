@@ -34371,3 +34371,198 @@ html.dark .home-landing.home-command .home-tone .home-eyebrow {
   }
   .home-landing.home-command .ui-btn-primary::after { display: none; }
 }
+
+/* hallmark · redesign home ATLLY · material: instrumento de performance
+   (telemetria, metal escuro, dourado da marca) · tom: técnico, preciso
+   critique: cromo quieto, riqueza num momento só (Hairline no Command
+   Center); fundos coloridos profundos mantidos a pedido do Ederson.
+   unslop pass: fora eyebrow gritado, glow espalhado, chip arco-íris,
+   ícone colorido, sombra neon, ponto pulsante, seta colada no CTA. */
+.home-landing.home-command {
+  --hm-ink-1: #f2f6fc;
+  --hm-ink-2: #c3d0e0;
+  --hm-ink-3: #93a5ba;
+  --hm-line: rgba(236, 242, 250, 0.1);
+  --hm-surface: rgba(9, 15, 27, 0.72);
+  --hm-gold: #d4af37;
+  --hm-gold-soft: #e8c547;
+  overflow-x: clip;
+}
+.home-landing.home-command :is(img, svg) { max-width: 100%; }
+.home-landing.home-command :is(h1, h2, h3) { overflow-wrap: break-word; min-width: 0; }
+
+/* Rótulos em caixa de frase, sem tracking: estrutura sem gritar */
+.home-landing.home-command :is(.home-eyebrow, .home-telemetry-label),
+html.light .home-landing.home-command :is(.home-eyebrow, .home-telemetry-label),
+html.dark .home-landing.home-command :is(.home-eyebrow, .home-telemetry-label) {
+  font-family: "Manrope", ui-sans-serif, system-ui, sans-serif;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+  color: color-mix(in srgb, var(--section-accent, var(--hm-gold)) 52%, #fff) !important;
+}
+.home-landing.home-command .home-telemetry-label::before { display: none; }
+.home-landing.home-command .uppercase { text-transform: none; }
+.home-landing.home-command [class*="tracking-"] { letter-spacing: 0.01em !important; }
+
+/* Títulos em caixa de frase, Syne como identidade, sem gradiente de texto */
+.home-landing.home-command :is(h1, h2, h3) { text-transform: none; }
+.home-landing.home-command .home-brand-signal {
+  background: none;
+  -webkit-background-clip: initial;
+  background-clip: initial;
+  color: var(--hm-ink-1);
+  letter-spacing: -0.03em;
+  padding-right: 0;
+}
+.home-landing.home-command h2 { font-weight: 700; line-height: 1.08; }
+.home-landing.home-command h3 { font-weight: 700; }
+
+/* Fundos coloridos profundos, porém calmos: sem grade, sem glow */
+.home-landing.home-command .home-tone {
+  background:
+    radial-gradient(820px 460px at 8% -8%, color-mix(in srgb, var(--section-accent, var(--hm-gold)) 20%, transparent), transparent 64%),
+    radial-gradient(760px 440px at 96% 108%, color-mix(in srgb, var(--section-accent-2, var(--section-accent, var(--hm-gold))) 13%, transparent), transparent 64%),
+    linear-gradient(165deg, var(--bg-a, #0b101c) 0%, var(--bg-b, #05070c) 80%);
+}
+.home-landing.home-command .home-tone::before { display: none; }
+.home-landing.home-command .home-tone::after {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--section-accent, var(--hm-gold)) 38%, transparent), transparent);
+  box-shadow: none;
+}
+.home-landing.home-command section { padding-block: clamp(4rem, 9vw, 6.5rem); }
+.home-landing.home-command section#topo { padding-block: 0; }
+
+/* Superfícies quietas: hairline, sem sombra neon, raio consistente */
+.home-landing.home-command .home-tone .home-panel,
+.home-landing.home-command .home-panel {
+  background: linear-gradient(165deg, color-mix(in srgb, var(--section-accent, var(--hm-gold)) 7%, #101a2c) 0%, var(--hm-surface) 78%);
+  border: 1px solid var(--hm-line);
+  border-radius: 16px;
+  box-shadow: none;
+  color: var(--hm-ink-1);
+}
+.home-landing.home-command .home-tone-card {
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--card-accent, var(--hm-gold)) 55%, transparent);
+}
+@media (hover: hover) {
+  .home-landing.home-command .home-tone-card:hover,
+  .home-landing.home-command .home-guide-card:hover,
+  .home-landing.home-command .home-blog-card:hover {
+    transform: translateY(-2px);
+    border-color: color-mix(in srgb, var(--card-accent, var(--hm-gold)) 38%, transparent);
+    box-shadow: inset 0 1px 0 var(--card-accent, var(--hm-gold));
+  }
+}
+/* Ícone é cromo: um traço, uma cor; a cor da modalidade fica no fio */
+.home-landing.home-command .home-tone-card > svg,
+.home-landing.home-command .home-panel > svg,
+.home-landing.home-command .home-tone-card .text-brand-gold {
+  color: var(--hm-ink-2) !important;
+}
+.home-landing.home-command .home-tone-card > span:first-child {
+  border-color: var(--hm-line) !important;
+  background: rgba(236, 242, 250, 0.04) !important;
+}
+.home-landing.home-command .home-tone-card > span:first-child svg { color: var(--hm-ink-2) !important; }
+
+/* Chips de métrica neutros em mono; dado, não confete */
+.home-landing.home-command .home-metric-chip {
+  font-family: var(--font-premium-mono);
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  text-transform: none;
+  border: 1px solid rgba(236, 242, 250, 0.16);
+  background: rgba(236, 242, 250, 0.04);
+  color: var(--hm-ink-2);
+}
+@media (hover: hover) {
+  .home-landing.home-command .home-metric-chip:hover {
+    transform: none;
+    border-color: rgba(236, 242, 250, 0.34);
+    background: rgba(236, 242, 250, 0.07);
+  }
+}
+
+/* Hero calmo: foto, véu de leitura, uma ação primária */
+.home-landing.home-command .home-hero-command__media { animation: none; transform: none; }
+.home-landing.home-command .home-hero-command__veil {
+  background:
+    linear-gradient(100deg, rgba(4, 10, 26, 0.94) 0%, rgba(5, 14, 36, 0.78) 48%, rgba(7, 16, 42, 0.46) 74%, rgba(4, 10, 26, 0.84) 100%),
+    linear-gradient(to top, #04141f 0%, transparent 40%),
+    radial-gradient(circle at 82% 16%, rgba(255, 106, 43, 0.22), transparent 44%),
+    radial-gradient(circle at 8% 90%, rgba(56, 189, 248, 0.16), transparent 46%);
+}
+.home-landing.home-command .home-topbar {
+  background: #0a1120;
+  border-bottom: 1px solid var(--hm-line);
+}
+.home-landing.home-command .home-header { background: rgba(6, 11, 22, 0.88); }
+.home-landing.home-command .shadow-glow { box-shadow: none; }
+
+/* CTA sem seta colada e sem sheen; dourado sólido legível */
+.home-landing.home-command .ui-btn-primary svg,
+.home-landing.home-command .home-btn-outline svg { display: none; }
+.home-landing.home-command .ui-btn-primary::after { display: none; }
+.home-landing.home-command .ui-btn-primary { border-radius: 12px; }
+.home-landing.home-command .home-btn-outline { border-radius: 12px; border-color: rgba(236, 242, 250, 0.28); }
+
+/* Hairline: o momento vivo, dentro de placa sólida da cor do palco */
+.home-landing.home-command .home-hairline { margin: 0; }
+.home-landing.home-command .home-hairline__stage {
+  --hairline-plate: #0a1c26;
+  --hairline-hi: #f2f6fc;
+  --hairline-edge: #9fd8e8;
+  --hairline-mid: #4d7d8f;
+  --hairline-lo: #1d3d4a;
+  --hairline-stroke: 0.9;
+  background: #0a1c26;
+  border: 1px solid var(--hm-line);
+  border-radius: 16px;
+  padding: 1rem 1rem 0.5rem;
+}
+.home-landing.home-command .home-hairline__caption {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.75rem 0.25rem 0;
+  font-size: 0.8125rem;
+  color: var(--hm-ink-3);
+}
+.home-landing.home-command .home-hairline__readout {
+  font-family: var(--font-premium-mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--hm-gold-soft);
+  min-height: 1em;
+}
+
+/* Planos e CTA final: cor profunda sem brilho espalhado */
+.home-landing.home-command .home-pricing-cinema__glow {
+  background:
+    radial-gradient(circle at 14% 4%, rgba(212, 175, 55, 0.16), transparent 42%),
+    radial-gradient(circle at 90% 10%, rgba(96, 140, 255, 0.18), transparent 46%),
+    linear-gradient(180deg, #0a1e5c 0%, #081741 52%, #060f33 100%);
+}
+.home-landing.home-command .home-cta-band {
+  background:
+    radial-gradient(circle at 50% -10%, rgba(212, 175, 55, 0.14), transparent 52%),
+    linear-gradient(180deg, #1d0f3a, #100722);
+}
+
+/* Foco instantâneo e visível em tudo que é interativo */
+.home-landing.home-command :is(a, button, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--hm-gold-soft);
+  outline-offset: 3px;
+  transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-landing.home-command .home-hero-command__media { animation: none; }
+  .home-landing.home-command :is(.home-tone-card, .home-guide-card, .home-blog-card, .home-metric-chip, .ui-btn-primary) {
+    transition: none;
+  }
+  .home-landing.home-command :is(.home-tone-card, .home-guide-card, .home-blog-card):hover { transform: none; }
+}

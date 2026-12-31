@@ -31,6 +31,7 @@ import {
 } from "../../lib/home-content";
 import { HomePricingSection } from "./HomePricingSection";
 import { HomeBlogSection, HomeGuidesSection } from "./HomeGuidesBlogSections";
+import { HomeHairlinePlot } from "./HomeHairlinePlot";
 
 const PRIMARY_CTA = "Ativar agora";
 const commandCenterIcons = [Gauge, HeartPulse, Dna, TrendingUp, LineChart];
@@ -245,8 +246,6 @@ export function HomeView({
           aria-hidden="true"
         />
         <div className="home-hero-command__veil" aria-hidden="true" />
-        <div className="home-hero-command__scan" aria-hidden="true" />
-        <div className="home-hero-command__frame" aria-hidden="true" />
         <div className="relative z-10 mx-auto flex w-full max-w-6xl flex-col px-4 pb-14 pt-14 sm:px-8 sm:pb-16 sm:pt-20 lg:min-h-[min(100svh,920px)] lg:justify-center lg:pb-20 lg:pt-24">
           <div className="animate-fade-up max-w-3xl">
             <SectionEyebrow telemetry>{brand.areaEyebrow}</SectionEyebrow>
@@ -365,7 +364,6 @@ export function HomeView({
           <div className="home-editorial-grid mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-6">
             {modalities.map((item, index) => (
               <article key={item.title} data-tone={modalityTones[index % modalityTones.length]} className={`home-panel home-tone-card group flex h-full flex-col rounded-2xl border border-white/10 p-5 ${[0, 3, 6].includes(index) ? "lg:col-span-3 lg:p-7" : "lg:col-span-2"} ${index === 1 || index === 5 ? "lg:translate-y-5" : ""}`}>
-                <span className="home-card-index" aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
                 <item.icon className="text-brand-gold" size={24} />
                 <h3 className="mt-3 font-display text-lg font-bold uppercase text-sand">{item.title}</h3>
                 <p className="mt-2 text-sm leading-relaxed text-sand-muted">{item.text}</p>
@@ -380,16 +378,23 @@ export function HomeView({
         <div className="mx-auto max-w-6xl space-y-20">
           {/* Command Center */}
           <div>
-            <SectionEyebrow>ATLLY Command Center</SectionEyebrow>
-            <h2 className="ui-display mt-4 max-w-3xl text-[clamp(1.75rem,4vw,2.5rem)] font-bold uppercase leading-tight">
-              Seu corpo gera dados. A ATLLY transforma dados em direção.
-            </h2>
+            <div className="grid items-end gap-10 lg:grid-cols-[1.15fr_0.85fr]">
+              <div>
+                <SectionEyebrow>ATLLY Command Center</SectionEyebrow>
+                <h2 className="ui-display mt-4 max-w-3xl text-[clamp(1.75rem,4vw,2.5rem)] font-bold uppercase leading-tight">
+                  Seu corpo gera dados. A ATLLY transforma dados em direção.
+                </h2>
+                <p className="mt-4 max-w-xl text-sand-muted">
+                  Readiness, recovery, BioCore, performance e evolução lidos como um instrumento só, antes de cada sessão.
+                </p>
+              </div>
+              <HomeHairlinePlot />
+            </div>
             <div className="home-editorial-grid mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-6">
               {commandCenterPillars.map((item, index) => {
                 const Icon = commandCenterIcons[index % commandCenterIcons.length];
                 return (
                   <article key={item.title} data-tone={pillarTones[index % pillarTones.length]} className={`home-panel home-tone-card flex h-full flex-col rounded-2xl border border-white/10 p-5 ${index === 0 ? "lg:col-span-3 lg:p-7" : index === 4 ? "lg:col-span-3" : "lg:col-span-2"} ${index === 2 ? "lg:translate-y-5" : ""}`}>
-                    <span className="home-card-index" aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
                     <Icon className="text-brand-gold" size={24} aria-hidden="true" />
                     <h3 className="mt-3 font-display text-lg font-bold uppercase text-sand">{item.title}</h3>
                     <p className="mt-2 text-sm leading-relaxed text-sand-muted">{item.text}</p>
@@ -520,7 +525,7 @@ export function HomeView({
                 {challengeTypes.map((item) => (
                   <span key={item} className="text-xs font-bold text-brand-silver">
                     {item}
-                    {item !== challengeTypes[challengeTypes.length - 1] ? " ·" : ""}
+                    {item !== challengeTypes[challengeTypes.length - 1] ? "," : ""}
                   </span>
                 ))}
               </div>
@@ -675,7 +680,7 @@ export function HomeView({
             {PRIMARY_CTA}
             <ArrowRight size={18} />
           </button>
-          <p className="mt-4 text-xs text-sand-faint">Acesso imediato · Pagamento seguro · Planos a partir de R$ 87/mês</p>
+          <p className="mt-4 text-xs text-sand-faint">Acesso imediato, pagamento seguro, planos a partir de R$ 87/mês</p>
         </div>
       </section>
 
@@ -748,7 +753,7 @@ export function HomeView({
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-3">
           <div className="hidden min-w-0 sm:block">
             <p className="truncate text-sm font-extrabold text-sand">Comece agora — planos a partir de R$ 87/mês</p>
-            <p className="truncate text-xs text-sand-muted">Acesso imediato · ATLLY Human Performance System</p>
+            <p className="truncate text-xs text-sand-muted">Acesso imediato ao ATLLY Human Performance System</p>
           </div>
           <button type="button" className="ui-btn-primary w-full !min-h-11 shrink-0 !px-4 !text-sm sm:ml-auto sm:w-auto" onClick={() => onStart()}>
             {PRIMARY_CTA}
