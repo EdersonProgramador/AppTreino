@@ -34,13 +34,18 @@ import { HomeBlogSection, HomeGuidesSection } from "./HomeGuidesBlogSections";
 
 const PRIMARY_CTA = "Ativar agora";
 const commandCenterIcons = [Gauge, HeartPulse, Dna, TrendingUp, LineChart];
+/* Identidade de cor por modalidade/métrica (sistema de tokens em index.css):
+   corrida=energia, caminhada=teal, ciclismo=telemetria, musculação=dourado,
+   CrossFit=magenta, HIIT=vermelho, funcional=violeta. */
+const modalityTones = ["corrida", "caminhada", "ciclismo", "musculacao", "crossfit", "hiit", "funcional"];
+const pillarTones = ["readiness", "recovery", "biocore", "performance", "evolution"];
 
 function SectionEyebrow({ children, telemetry = false }: { children: React.ReactNode; telemetry?: boolean }) {
   if (telemetry) {
     return <span className="home-telemetry-label">{children}</span>;
   }
   return (
-    <span className="inline-block text-xs font-extrabold uppercase tracking-[0.16em] text-brand-gold">{children}</span>
+    <span className="home-eyebrow inline-block text-xs font-extrabold uppercase tracking-[0.16em] text-brand-gold">{children}</span>
   );
 }
 
@@ -228,7 +233,7 @@ export function HomeView({
               {telemetryMetrics.slice(0, 8).map((metric) => (
                 <span
                   key={metric}
-                  className="rounded-full border border-white/10 bg-white/[0.04] px-3 py-1 text-[11px] font-bold uppercase tracking-wide text-brand-silver"
+                  className="home-metric-chip rounded-full border border-white/10 bg-white/[0.04] px-3 py-1 text-[11px] font-bold uppercase tracking-wide text-brand-silver"
                 >
                   {metric}
                 </span>
@@ -239,12 +244,12 @@ export function HomeView({
       </section>
 
       {/* Prova social */}
-      <section className="home-band border-y border-white/10" aria-label="Prova social">
+      <section className="home-band home-tone home-tone--prova border-y border-white/10" aria-label="Prova social">
         <div className="mx-auto max-w-6xl px-4 py-10 sm:px-8">
           <SectionEyebrow>Um sistema construído para quem se move</SectionEyebrow>
           <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {socialProofMetrics.map((item) => (
-              <div key={item.label} className="home-panel flex h-full items-start gap-3.5 rounded-2xl border border-white/10 p-5">
+            {socialProofMetrics.map((item, index) => (
+              <div key={item.label} data-tone={pillarTones[index % pillarTones.length]} className="home-panel home-tone-card flex h-full items-start gap-3.5 rounded-2xl border border-white/10 p-5">
                 <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl border border-brand-gold/25 bg-brand-gold/10">
                   <item.icon className="text-brand-gold" size={22} />
                 </span>
@@ -259,7 +264,7 @@ export function HomeView({
       </section>
 
       {/* Problema + Sem/Com */}
-      <section id="sistema" className="px-4 py-16 sm:px-8">
+      <section id="sistema" className="home-tone home-tone--sistema px-4 py-16 sm:px-8">
         <div className="mx-auto max-w-6xl">
           <SectionEyebrow>O problema</SectionEyebrow>
           <h2 className="ui-display mt-4 max-w-4xl text-[clamp(1.75rem,4vw,2.75rem)] font-bold uppercase leading-tight">
@@ -299,7 +304,7 @@ export function HomeView({
       </section>
 
       {/* Modalidades */}
-      <section id="modalidades" className="home-band border-y border-white/10 px-4 py-16 sm:px-8">
+      <section id="modalidades" className="home-band home-tone home-tone--modalidades border-y border-white/10 px-4 py-16 sm:px-8">
         <div className="mx-auto max-w-6xl">
           <SectionEyebrow>Um sistema. Várias formas de evoluir.</SectionEyebrow>
           <h2 className="ui-display mt-4 text-[clamp(1.75rem,4vw,2.75rem)] font-bold uppercase">Encontre sua modalidade</h2>
@@ -307,8 +312,8 @@ export function HomeView({
             A ATLLY acompanha diferentes formas de movimento para que sua experiência não fique limitada à musculação.
           </p>
           <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {modalities.map((item) => (
-              <article key={item.title} className="home-panel group flex h-full flex-col rounded-2xl border border-white/10 p-5 transition hover:border-brand-gold/30">
+            {modalities.map((item, index) => (
+              <article key={item.title} data-tone={modalityTones[index % modalityTones.length]} className="home-panel home-tone-card group flex h-full flex-col rounded-2xl border border-white/10 p-5">
                 <item.icon className="text-brand-gold" size={24} />
                 <h3 className="mt-3 font-display text-lg font-bold uppercase text-sand">{item.title}</h3>
                 <p className="mt-2 text-sm leading-relaxed text-sand-muted">{item.text}</p>
@@ -319,7 +324,7 @@ export function HomeView({
       </section>
 
       {/* Performance hub */}
-      <section id="performance" className="px-4 py-16 sm:px-8">
+      <section id="performance" className="home-tone home-tone--performance px-4 py-16 sm:px-8">
         <div className="mx-auto max-w-6xl space-y-20">
           {/* Command Center */}
           <div>
@@ -331,7 +336,7 @@ export function HomeView({
               {commandCenterPillars.map((item, index) => {
                 const Icon = commandCenterIcons[index % commandCenterIcons.length];
                 return (
-                  <article key={item.title} className="home-panel flex h-full flex-col rounded-2xl border border-white/10 p-5 transition hover:border-brand-gold/30">
+                  <article key={item.title} data-tone={pillarTones[index % pillarTones.length]} className="home-panel home-tone-card flex h-full flex-col rounded-2xl border border-white/10 p-5">
                     <Icon className="text-brand-gold" size={24} aria-hidden="true" />
                     <h3 className="mt-3 font-display text-lg font-bold uppercase text-sand">{item.title}</h3>
                     <p className="mt-2 text-sm leading-relaxed text-sand-muted">{item.text}</p>
@@ -379,7 +384,7 @@ export function HomeView({
             <p className="mt-4 max-w-2xl text-sand-muted">Não veja apenas números. Entenda sua evolução através deles.</p>
             <div className="mt-6 flex flex-wrap gap-2">
               {telemetryMetrics.map((metric) => (
-                <span key={metric} className="rounded-full border border-brand-gold/25 bg-brand-gold/5 px-3 py-1.5 text-xs font-bold text-brand-silver">
+                <span key={metric} className="home-metric-chip rounded-full border border-brand-gold/25 bg-brand-gold/5 px-3 py-1.5 text-xs font-bold text-brand-silver">
                   {metric}
                 </span>
               ))}
@@ -409,7 +414,7 @@ export function HomeView({
 
           {/* BioCore + Recovery */}
           <div className="grid gap-8 lg:grid-cols-2">
-            <article className="home-panel rounded-3xl border border-white/10 p-6">
+            <article data-tone="biocore" className="home-panel home-tone-card rounded-3xl border border-white/10 p-6">
               <SectionEyebrow>BioCore</SectionEyebrow>
               <h2 className="ui-display mt-3 text-xl font-bold uppercase">Conheça o corpo que você está construindo</h2>
               <ul className="mt-4 grid gap-2 sm:grid-cols-2">
@@ -422,7 +427,7 @@ export function HomeView({
               </ul>
               <p className="mt-4 text-sm font-bold text-brand-silver">Compare. Analise. Evolua.</p>
             </article>
-            <article className="home-panel rounded-3xl border border-brand-gold/20 p-6">
+            <article data-tone="recovery" className="home-panel home-tone-card rounded-3xl border border-brand-gold/20 p-6">
               <SectionEyebrow>Recovery</SectionEyebrow>
               <h2 className="ui-display mt-3 text-xl font-bold uppercase">Evolução também acontece quando você recupera</h2>
               <p className="mt-4 text-sm leading-relaxed text-sand-muted">
@@ -436,7 +441,7 @@ export function HomeView({
       </section>
 
       {/* Comunidade */}
-      <section id="comunidade" className="home-band border-y border-white/10 px-4 py-16 sm:px-8">
+      <section id="comunidade" className="home-band home-tone home-tone--comunidade border-y border-white/10 px-4 py-16 sm:px-8">
         <div className="mx-auto max-w-6xl space-y-16">
           <div>
             <SectionEyebrow>Comunidade</SectionEyebrow>
@@ -479,7 +484,7 @@ export function HomeView({
       </section>
 
       {/* Profissionais */}
-      <section id="profissionais" className="px-4 py-16 sm:px-8">
+      <section id="profissionais" className="home-tone home-tone--profissionais px-4 py-16 sm:px-8">
         <div className="mx-auto max-w-6xl">
           <SectionEyebrow>Profissionais</SectionEyebrow>
           <h2 className="ui-display mt-4 max-w-3xl text-[clamp(1.75rem,4vw,2.25rem)] font-bold uppercase">
@@ -503,7 +508,7 @@ export function HomeView({
       </section>
 
       {/* Para quem é */}
-      <section className="home-band border-y border-white/10 px-4 py-16 sm:px-8">
+      <section className="home-band home-tone home-tone--publico border-y border-white/10 px-4 py-16 sm:px-8">
         <div className="mx-auto max-w-6xl">
           <SectionEyebrow>Para quem é a ATLLY?</SectionEyebrow>
           <div className="mt-8 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
@@ -521,7 +526,7 @@ export function HomeView({
       </section>
 
       {/* Constância na prática */}
-      <section id="resultados" className="px-4 py-16 sm:px-8">
+      <section id="resultados" className="home-tone home-tone--resultados px-4 py-16 sm:px-8">
         <div className="mx-auto max-w-6xl">
           <SectionEyebrow>Resultados</SectionEyebrow>
           <h2 className="ui-display mt-4 text-[clamp(1.75rem,4vw,2.25rem)] font-bold uppercase">
@@ -561,7 +566,7 @@ export function HomeView({
       />
 
       {/* Garantia */}
-      <section className="px-4 py-16 sm:px-8">
+      <section className="home-tone home-tone--garantia px-4 py-16 sm:px-8">
         <div className="mx-auto flex max-w-4xl flex-col gap-5 rounded-3xl border border-brand-gold/25 bg-brand-gold/5 p-6 sm:p-10 md:flex-row md:items-center">
           <div className="grid h-16 w-16 shrink-0 place-items-center rounded-full bg-brand-gold/15 text-brand-gold">
             <ShieldCheck size={30} />
@@ -580,7 +585,7 @@ export function HomeView({
       </section>
 
       {/* FAQ */}
-      <section id="faq" className="px-4 py-16 sm:px-8">
+      <section id="faq" className="home-tone home-tone--faq px-4 py-16 sm:px-8">
         <div className="mx-auto max-w-6xl">
           <SectionEyebrow>FAQ</SectionEyebrow>
           <div className="mt-8 grid gap-3">
