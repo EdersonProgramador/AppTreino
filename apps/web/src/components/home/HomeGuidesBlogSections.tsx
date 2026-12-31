@@ -64,7 +64,7 @@ export function HomeGuidesSection() {
           {GUIDES.map((guide) => (
             <article
               key={guide.title}
-              className="home-panel home-guide-card flex flex-col overflow-hidden rounded-3xl border border-white/10"
+              className="home-panel home-guide-card flex h-full flex-col overflow-hidden rounded-3xl border border-white/10"
             >
               <div className="home-guide-cover">
                 <img src={guide.cover} alt={guide.alt} loading="lazy" />
