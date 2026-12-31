@@ -85,7 +85,7 @@ export const modalities: Array<{ icon: LucideIcon; title: string; text: string }
   },
   {
     icon: Flame,
-    title: "Crossfit",
+    title: "CrossFit",
     text: "Acompanhe sessões e evolução dentro da modalidade."
   },
   {

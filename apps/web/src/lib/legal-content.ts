@@ -12,6 +12,13 @@ export function isLegalIdentityPublic(cnpj = legalMeta.cnpj) {
   return digits.length > 0 && digits !== PLACEHOLDER_CNPJ_DIGITS;
 }
 
+/** CNPJ na máscara oficial 00.000.000/0001-00 (valor cru do env vira formatado). */
+export function formatCnpj(value = legalMeta.cnpj) {
+  const d = normalizeCnpj(value);
+  if (d.length !== 14) return value;
+  return `${d.slice(0, 2)}.${d.slice(2, 5)}.${d.slice(5, 8)}/${d.slice(8, 12)}-${d.slice(12)}`;
+}
+
 /** Nome exibido publicamente: razão social quando regularizado, senão a marca do produto. */
 export function legalPublicOperatorName() {
   return isLegalIdentityPublic() ? legalMeta.companyName : brand.name;
@@ -21,7 +28,7 @@ export function legalPublicOperatorName() {
 export function legalDocumentSubtitle() {
   const parts = [legalPublicOperatorName()];
   if (isLegalIdentityPublic()) {
-    parts.push(`CNPJ ${legalMeta.cnpj}`);
+    parts.push(`CNPJ ${formatCnpj()}`);
   }
   parts.push(`Atualizado em ${legalMeta.lastUpdated}`);
   return parts.join(" · ");

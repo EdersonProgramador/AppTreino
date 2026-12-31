@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { ArrowRight, BookOpen, ChevronRight } from "lucide-react";
+import { ArrowRight, ChevronRight, Dumbbell, Flame, HeartPulse, LineChart, Users } from "lucide-react";
 import { blogArticles } from "../../lib/blog-content";
 import { paths } from "../../auth/paths";
 
@@ -32,6 +32,14 @@ const GUIDES = [
   }
 ] as const;
 
+const CATEGORY_ICONS: Record<string, typeof Dumbbell> = {
+  "Musculação": Dumbbell,
+  "Funcional e HIIT": Flame,
+  "Recuperação": HeartPulse,
+  "Corrida": LineChart,
+  "Para coaches": Users
+};
+
 const GUIDES_CTA_HREF = `${paths.student}?utm_source=site&utm_medium=home&utm_campaign=guias`;
 
 function SectionEyebrow({ children }: { children: React.ReactNode }) {
@@ -58,17 +66,16 @@ export function HomeGuidesSection() {
               key={guide.title}
               className="home-panel flex flex-col overflow-hidden rounded-3xl border border-white/10"
             >
-              <img src={guide.cover} alt={guide.alt} loading="lazy" className="aspect-[4/3] w-full object-cover" />
+              <div className="home-guide-cover">
+                <img src={guide.cover} alt={guide.alt} loading="lazy" />
+              </div>
               <div className="flex flex-1 flex-col p-5">
                 <h3 className="font-display text-lg font-bold text-sand">{guide.title}</h3>
                 <p className="mt-2 flex-1 text-sm leading-relaxed text-sand-muted">{guide.text}</p>
-                <p className="mt-4 font-display text-2xl font-bold text-brand-gold">
+                <p className="home-guide-price mt-4 font-display text-2xl font-bold">
                   R$ 37<span className="text-sm font-semibold text-sand-muted"> · pagamento único</span>
                 </p>
-                <a
-                  href={GUIDES_CTA_HREF}
-                  className="mt-4 inline-flex items-center gap-2 text-sm font-extrabold text-brand-gold no-underline transition hover:text-brand-amber"
-                >
+                <a href={GUIDES_CTA_HREF} className="ui-btn-primary mt-5 w-full no-underline">
                   Quero este guia
                   <ArrowRight size={16} />
                 </a>
@@ -94,10 +101,16 @@ export function HomeBlogSection() {
           Treine com método, não no achismo
         </h2>
         <div className="mt-10 grid gap-5 md:grid-cols-3">
-          {latest.map((article) => (
-            <article key={article.slug} className="home-panel flex flex-col rounded-3xl border border-white/10 p-5">
-              <BookOpen className="text-brand-gold" size={22} aria-hidden="true" />
-              <h3 className="mt-3 font-display text-lg font-bold leading-snug text-sand">
+          {latest.map((article) => {
+            const CategoryIcon = CATEGORY_ICONS[article.category] ?? Dumbbell;
+            return (
+            <article key={article.slug} className="home-panel flex h-full flex-col overflow-hidden rounded-3xl border border-white/10">
+              <div className="home-blog-card__art" aria-hidden="true">
+                <CategoryIcon size={34} />
+                <span>{article.category}</span>
+              </div>
+              <div className="flex flex-1 flex-col p-5">
+              <h3 className="font-display text-lg font-bold leading-snug text-sand">
                 <Link to={`/blog/${article.slug}`} className="text-sand no-underline transition hover:text-brand-gold">
                   {article.title}
                 </Link>
@@ -113,14 +126,13 @@ export function HomeBlogSection() {
                 Ler artigo
                 <ChevronRight size={16} />
               </Link>
+              </div>
             </article>
-          ))}
+            );
+          })}
         </div>
         <div className="mt-8">
-          <Link
-            to={paths.blog}
-            className="inline-flex items-center gap-2 rounded-2xl border border-brand-gold/35 bg-brand-gold/10 px-5 py-3 text-sm font-extrabold text-sand no-underline transition hover:bg-brand-gold/20"
-          >
+          <Link to={paths.blog} className="home-btn-outline">
             Ver todos os artigos do blog
             <ChevronRight size={18} />
           </Link>

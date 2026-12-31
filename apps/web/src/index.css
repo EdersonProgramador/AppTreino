@@ -33525,3 +33525,364 @@ html.light.is-pwa-standalone.has-portal-bottom-nav body {
   background-color: #ffffff !important;
   background-image: none !important;
 }
+
+/* ════════════════════════════════════════════════════════════════════
+   HOME — sistema visual disciplinado (auditoria 2026-12-30, PR design)
+   Paleta única: fundo #05070c / bandas #0b101c, destaque dourado
+   #d4af37, neutros claros. Escopo .home-landing.home-command (sempre
+   escuro, independente do tema do app) e regras fora de @layer no fim
+   do arquivo para vencer overrides globais de tema claro/escuro.
+   ════════════════════════════════════════════════════════════════════ */
+.home-landing.home-command {
+  --brand-gold: #d4af37;
+  --brand-gold-soft: #e8c547;
+  --brand-amber: #e8c547;
+  --brand-coral: #d4af37;
+  --brand-coral-mid: #d4af37;
+  --brand-ember: #8a96a8;
+  --brand-ember-deep: #8a96a8;
+  --brand-telemetry: #d4af37;
+  --brand-telemetry-soft: #e8c547;
+  --cinema-cta: linear-gradient(135deg, #e8c547 0%, #d4af37 55%, #b8912a 100%);
+  background-color: #05070c;
+  padding-bottom: calc(7rem + var(--safe-bottom, 0px));
+}
+
+/* Texto de destaque sempre dourado legível (sem marrom do tema claro) */
+.home-landing.home-command .text-brand-gold,
+html.light .home-landing.home-command .text-brand-gold,
+html.dark .home-landing.home-command .text-brand-gold {
+  color: #d4af37 !important;
+}
+.home-landing.home-command .text-brand-amber,
+.home-landing.home-command .text-brand-telemetry-soft {
+  color: #e8c547 !important;
+}
+.home-landing.home-command .shadow-glow {
+  box-shadow: 0 18px 48px rgba(212, 175, 55, 0.22);
+}
+
+/* Eyebrows: um único estilo em todas as seções */
+.home-landing.home-command .home-telemetry-label {
+  color: #d4af37;
+  font-size: 0.75rem;
+  letter-spacing: 0.16em;
+}
+.home-landing.home-command .home-telemetry-label::before {
+  background: #d4af37;
+  box-shadow: 0 0 10px rgba(212, 175, 55, 0.7);
+  animation: none;
+}
+
+/* Botão primário: dourado sólido total, texto escuro legível */
+.home-landing.home-command .ui-btn-primary {
+  background: linear-gradient(135deg, #e8c547 0%, #d4af37 55%, #b8912a 100%);
+  border: 1px solid rgba(232, 197, 71, 0.65);
+  color: #05070c !important;
+  box-shadow: 0 12px 32px rgba(212, 175, 55, 0.28);
+  text-align: center;
+}
+.home-landing.home-command .ui-btn-primary span,
+.home-landing.home-command .ui-btn-primary svg {
+  color: #05070c !important;
+}
+.home-landing.home-command .ui-btn-primary:hover {
+  filter: brightness(1.07);
+  transform: translateY(-1px);
+}
+.home-landing.home-command .ui-btn-primary:active {
+  transform: translateY(0);
+  filter: brightness(0.97);
+}
+.home-landing.home-command .ui-btn-primary:focus-visible,
+.home-landing.home-command .home-btn-outline:focus-visible,
+.home-landing.home-command a:focus-visible,
+.home-landing.home-command button:focus-visible {
+  outline: 2px solid #e8c547;
+  outline-offset: 2px;
+}
+
+/* Botão outline: centralizado e alinhado à grade */
+.home-landing.home-command .home-btn-outline {
+  display: inline-flex;
+  width: 100%;
+  min-height: 48px;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: 0.85rem;
+  border: 1px solid rgba(212, 175, 55, 0.4);
+  background: rgba(212, 175, 55, 0.06);
+  padding: 0 1.25rem;
+  font-size: 0.875rem;
+  font-weight: 800;
+  color: #ecf2fa;
+  text-decoration: none;
+  text-align: center;
+  transition: background 180ms ease, border-color 180ms ease;
+}
+.home-landing.home-command .home-btn-outline:hover {
+  background: rgba(212, 175, 55, 0.14);
+  border-color: rgba(212, 175, 55, 0.65);
+}
+@media (min-width: 640px) {
+  .home-landing.home-command .home-btn-outline {
+    width: auto;
+    min-width: 16rem;
+  }
+}
+
+/* Fundos: alternância com critério (base / banda) e cards padronizados */
+.home-landing.home-command .home-band {
+  background-color: #0b101c;
+  border-color: rgba(255, 255, 255, 0.08);
+}
+.home-landing.home-command .home-panel {
+  background-color: #0e1422;
+  border-color: rgba(255, 255, 255, 0.09);
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.3);
+}
+.home-landing.home-command .home-cta-band {
+  background:
+    radial-gradient(circle at 50% 0%, rgba(212, 175, 55, 0.14), transparent 55%),
+    linear-gradient(180deg, #0b101c, #05070c);
+}
+.home-landing.home-command .home-header {
+  background: rgba(5, 7, 12, 0.92);
+  border-color: rgba(255, 255, 255, 0.08);
+}
+.home-landing.home-command .home-sticky-cta {
+  background: rgba(5, 7, 12, 0.96);
+  border-color: rgba(212, 175, 55, 0.25);
+}
+.home-landing.home-command footer {
+  padding-bottom: 2rem;
+}
+
+/* Hero: sem ciano, moldura completa e discreta, H1 dourado→claro */
+.home-landing.home-command .home-hero-command__veil {
+  background:
+    linear-gradient(105deg, rgba(5, 7, 12, 0.93) 0%, rgba(5, 7, 12, 0.74) 45%, rgba(5, 7, 12, 0.42) 70%, rgba(5, 7, 12, 0.8) 100%),
+    linear-gradient(to top, #05070c 0%, transparent 42%),
+    radial-gradient(circle at 72% 28%, rgba(212, 175, 55, 0.16), transparent 38%);
+}
+.home-landing.home-command .home-hero-command__scan {
+  opacity: 0.14;
+  background: repeating-linear-gradient(to bottom, transparent 0, transparent 2px, rgba(212, 175, 55, 0.05) 3px, transparent 4px);
+}
+.home-landing.home-command .home-hero-command__frame {
+  border-color: rgba(212, 175, 55, 0.18);
+  box-shadow: none;
+}
+.home-landing.home-command .home-hero-command__frame::before,
+.home-landing.home-command .home-hero-command__frame::after {
+  display: none;
+}
+.home-landing.home-command .home-brand-signal {
+  background: linear-gradient(120deg, #f5e6a8 0%, #e8c547 38%, #d4af37 62%, #ecf2fa 115%);
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+
+/* Guias: capa inteira visível, preço forte */
+.home-landing.home-command .home-guide-cover {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 4 / 3;
+  padding: 1rem;
+  background:
+    radial-gradient(circle at 50% 0%, rgba(212, 175, 55, 0.14), transparent 60%),
+    #0b101c;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+.home-landing.home-command .home-guide-cover img {
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: 100%;
+  object-fit: contain;
+  border-radius: 0.5rem;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+}
+.home-landing.home-command .home-guide-price {
+  color: #e8c547 !important;
+}
+.home-landing.home-command .home-guide-price span {
+  color: #a4b2c6 !important;
+}
+
+/* Blog: faixa gráfica por categoria */
+.home-landing.home-command .home-blog-card__art {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 5.5rem;
+  padding: 1.1rem 1.25rem;
+  color: #d4af37;
+  background:
+    radial-gradient(circle at 85% 10%, rgba(212, 175, 55, 0.22), transparent 55%),
+    linear-gradient(135deg, rgba(212, 175, 55, 0.12), rgba(212, 175, 55, 0.02)),
+    #0b101c;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+.home-landing.home-command .home-blog-card__art span {
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #e8c547;
+}
+
+/* Planos: paleta escura/dourada integral */
+.home-landing.home-command .home-pricing-cinema {
+  background-color: #05070c;
+}
+.home-landing.home-command .home-pricing-cinema__glow {
+  background:
+    radial-gradient(circle at 18% 10%, rgba(212, 175, 55, 0.15), transparent 40%),
+    radial-gradient(circle at 84% 16%, rgba(212, 175, 55, 0.08), transparent 42%),
+    linear-gradient(180deg, #05070c 0%, #0b101c 45%, #05070c 100%);
+}
+.home-landing.home-command .home-pricing-cinema__scan {
+  background: linear-gradient(180deg, transparent 0%, rgba(212, 175, 55, 0.04) 48%, transparent 100%);
+}
+.home-landing.home-command .home-pricing-cinema__title-accent {
+  font-size: 1em;
+  letter-spacing: 0.02em;
+  color: #d4af37;
+}
+.home-landing.home-command .home-plan-showcase-grid {
+  max-width: 56rem;
+  margin-inline: auto;
+}
+@media (min-width: 900px) {
+  .home-landing.home-command .home-plan-showcase-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: stretch;
+  }
+  .home-landing.home-command .home-plan-showcase-card.is-featured {
+    transform: none;
+  }
+  .home-landing.home-command .home-plan-showcase-card.is-featured:hover {
+    transform: translateY(-3px);
+  }
+}
+.home-landing.home-command .home-plan-showcase-card,
+.home-landing.home-command .home-plan-showcase-card.is-coach {
+  border-color: rgba(255, 255, 255, 0.1);
+  background: linear-gradient(165deg, rgba(255, 255, 255, 0.03), rgba(255, 255, 255, 0.01)), #0e1422;
+}
+.home-landing.home-command .home-plan-showcase-card.is-featured {
+  border-color: rgba(212, 175, 55, 0.5);
+  background:
+    radial-gradient(circle at 88% 0%, rgba(212, 175, 55, 0.16), transparent 42%),
+    linear-gradient(165deg, rgba(212, 175, 55, 0.08), rgba(255, 255, 255, 0.02)),
+    #0e1422;
+}
+.home-landing.home-command .home-plan-showcase-card__glow,
+.home-landing.home-command .home-plan-showcase-card.is-coach .home-plan-showcase-card__glow {
+  background: radial-gradient(circle, rgba(212, 175, 55, 0.1), transparent 68%);
+}
+.home-landing.home-command .home-plan-showcase-card__scan {
+  display: none;
+}
+.home-landing.home-command .home-plan-showcase-card__badge,
+.home-landing.home-command .home-plan-showcase-card.is-coach .home-plan-showcase-card__badge {
+  background: #d4af37;
+  color: #05070c;
+}
+.home-landing.home-command .home-plan-showcase-card__eyebrow,
+.home-landing.home-command .home-plan-showcase-card__eyebrow--gold {
+  color: #d4af37;
+}
+.home-landing.home-command .home-plan-showcase-card__amount,
+.home-landing.home-command .home-plan-showcase-card.is-coach .home-plan-showcase-card__amount {
+  color: #e8c547;
+}
+.home-landing.home-command .home-plan-showcase-card__discount {
+  background: rgba(212, 175, 55, 0.14);
+  color: #e8c547;
+}
+.home-landing.home-command .home-plan-showcase-card__perks svg,
+.home-landing.home-command .home-plan-showcase-card.is-coach .home-plan-showcase-card__perks svg {
+  color: #d4af37;
+}
+.home-landing.home-command .home-plan-showcase-card__cta.is-primary {
+  background: linear-gradient(135deg, #e8c547 0%, #d4af37 55%, #b8912a 100%);
+  border: 1px solid rgba(232, 197, 71, 0.65);
+  color: #05070c;
+  box-shadow: 0 12px 28px rgba(212, 175, 55, 0.26);
+}
+.home-landing.home-command .home-plan-showcase-card__cta.is-coach {
+  border: 1px solid rgba(212, 175, 55, 0.45);
+  background: rgba(212, 175, 55, 0.08);
+  color: #ecf2fa;
+}
+.home-landing.home-command .home-plan-showcase-card__cta:hover {
+  border-color: rgba(212, 175, 55, 0.6);
+  background: rgba(212, 175, 55, 0.14);
+}
+.home-landing.home-command .home-plan-showcase-card__cta.is-primary:hover {
+  background: linear-gradient(135deg, #f0d06a 0%, #e0ba45 55%, #c49a33 100%);
+}
+
+/* Comparativo: legível e utilizável no mobile */
+.home-landing.home-command .home-plan-comparison {
+  max-width: 56rem;
+  margin-inline: auto;
+  background: #0b101c;
+  border-color: rgba(255, 255, 255, 0.09);
+}
+.home-landing.home-command .home-plan-comparison__table {
+  background: #0b101c;
+}
+.home-landing.home-command .home-plan-comparison__table thead th {
+  color: #e8c547;
+  text-align: center;
+}
+.home-landing.home-command .home-plan-comparison__table thead th:first-child,
+.home-landing.home-command .home-plan-comparison__table tbody th {
+  text-align: left;
+  color: #ecf2fa;
+}
+.home-landing.home-command .home-plan-comparison__table tbody th,
+.home-landing.home-command .home-plan-comparison__table td {
+  padding-block: 0.65rem;
+}
+.home-landing.home-command .home-plan-comparison__yes {
+  color: #d4af37;
+}
+.home-landing.home-command .home-plan-comparison__no {
+  color: #6e7c94;
+}
+@media (max-width: 900px) {
+  .home-landing.home-command .home-plan-comparison__scroll-hint {
+    display: block;
+    color: #e8c547;
+    font-size: 0.75rem;
+  }
+  .home-landing.home-command .home-plan-comparison__table th:first-child {
+    background: #0b101c;
+  }
+}
+
+/* Footer: links uniformes */
+.home-landing.home-command footer nav a,
+.home-landing.home-command footer nav button {
+  color: #a4b2c6 !important;
+}
+.home-landing.home-command footer nav a:hover,
+.home-landing.home-command footer nav button:hover {
+  color: #d4af37 !important;
+}
+.home-landing.home-command .home-plan-comparison__yes {
+  background: rgba(212, 175, 55, 0.16);
+}
+.home-landing.home-command .home-plan-comparison__table th,
+.home-landing.home-command .home-plan-comparison__table td {
+  background: #0b101c;
+  border-bottom-color: rgba(255, 255, 255, 0.07);
+}
+.home-landing.home-command .home-plan-comparison__table thead th {
+  background: #0e1422;
+}
