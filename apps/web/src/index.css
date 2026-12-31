@@ -34556,3 +34556,68 @@ html.dark .home-landing.home-command .home-tone .home-eyebrow {
   linear-gradient(120deg,color-mix(in srgb,var(--card-accent,#e8c547) 20%,transparent),transparent 55%)}
 .home-modern #modalidades .modern-card-media{min-height:240px}
 @media(prefers-reduced-motion:reduce){.home-modern .home-hero-command__media{animation:none}}
+
+/* ===== OUSADO em todas as páginas públicas (prévia, pós PR #45) =====
+   Mesma linguagem da home: fundo colorido profundo por página, Syne gigante,
+   grão, vidro fosco, CTA dourado. Escopo só nas cascas públicas; admin/aluno fora. */
+.blog-shell,.activate-page,.coach-landing,.login-shell,.app-download-soon,.shared-post-page{
+  --pb-gold:#e8c547;--pb-display:"Syne","Oxanium",ui-sans-serif,system-ui,sans-serif;
+  color-scheme:dark;position:relative;isolation:isolate;color:#f5f1e6;
+}
+.blog-shell{--pb-a:#141b3d;--pb-b:#2a1450;--pb-accent:#a78bfa}
+.activate-page{--pb-a:#0a1e5e;--pb-b:#3b1470;--pb-accent:#e8c547}
+.coach-landing{--pb-a:#1b1050;--pb-b:#0b2a5e;--pb-accent:#a78bfa}
+.login-shell{--pb-a:#062a33;--pb-b:#12244d;--pb-accent:#2dd4bf}
+.app-download-soon{--pb-a:#04283d;--pb-b:#0a3d2e;--pb-accent:#38bdf8}
+.shared-post-page{--pb-a:#33082b;--pb-b:#141b3d;--pb-accent:#f43f7e}
+.blog-shell,.login-shell,.app-download-soon,.shared-post-page{
+  background:
+    radial-gradient(1100px 600px at 85% -10%,color-mix(in srgb,var(--pb-accent) 34%,transparent),transparent 60%),
+    radial-gradient(900px 700px at -10% 30%,color-mix(in srgb,var(--pb-b) 80%,transparent),transparent 65%),
+    linear-gradient(160deg,var(--pb-a),var(--pb-b) 55%,#05070c 115%)!important;
+}
+.blog-shell::before,.login-shell::before,.app-download-soon::before,.shared-post-page::before,.activate-page::after,.coach-landing::before{
+  content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.5;
+  background-image:radial-gradient(rgba(255,255,255,.14) 1px,transparent 1.4px);background-size:26px 26px;
+  mask-image:linear-gradient(to bottom,black,transparent 70%);
+}
+.blog-shell h1,.activate-page h1,.coach-landing h1,.login-shell h1,.app-download-soon h1,.shared-post-page h1,
+.blog-shell h2,.coach-landing h2,.app-download-soon h2{
+  font-family:var(--pb-display)!important;letter-spacing:-.02em;line-height:1.02;color:#fff!important;
+}
+.blog-shell h1{font-size:clamp(2.4rem,7vw,4.2rem)!important;text-transform:uppercase}
+.coach-landing h1{font-size:clamp(2.6rem,8vw,5rem)!important;text-transform:uppercase}
+.app-download-soon h1{font-size:clamp(2.4rem,7vw,4.4rem)!important;text-transform:uppercase}
+.login-shell h1{font-size:clamp(1.9rem,5vw,2.8rem)!important}
+.blog-shell h2,.coach-landing h2{font-size:clamp(1.6rem,4.5vw,2.6rem)}
+.blog-shell p,.login-shell p,.shared-post-page p{color:rgba(245,241,230,.82)}
+.blog-shell article,.blog-shell main>a,.login-shell .ui-panel,.shared-post-card{
+  background:linear-gradient(150deg,rgba(255,255,255,.09),rgba(255,255,255,.03))!important;
+  border:1px solid color-mix(in srgb,var(--pb-accent) 45%,transparent)!important;
+  border-radius:1.5rem!important;backdrop-filter:blur(14px);
+  box-shadow:0 30px 70px rgba(0,0,0,.45);
+}
+.blog-shell main>div>a{transition:transform .35s cubic-bezier(.22,1,.36,1),box-shadow .35s}
+.blog-shell main>div>a:hover{transform:translateY(-6px) rotate(-.4deg);box-shadow:0 34px 80px color-mix(in srgb,var(--pb-accent) 35%,transparent)}
+.blog-shell .blog-gold,.login-shell .ui-eyebrow{color:var(--pb-accent)!important}
+.activate-page .ui-btn-primary,.coach-landing .ui-btn-primary,.app-download-soon .ui-btn-primary,.login-shell .ui-btn-primary,.shared-post-cta{
+  min-height:56px;font-size:1.05rem;font-weight:800;border-radius:1rem;
+  background:linear-gradient(135deg,#f2d06b,#d4af37 55%,#b8912a)!important;color:#05070c!important;
+  box-shadow:0 16px 44px rgba(232,197,71,.42);transition:transform .25s,box-shadow .25s;
+}
+.activate-page .ui-btn-primary:hover,.coach-landing .ui-btn-primary:hover,.app-download-soon .ui-btn-primary:hover{transform:translateY(-3px) scale(1.02);box-shadow:0 24px 60px rgba(232,197,71,.55)}
+.activate-page-panel-wrap,.activate-account-panel,.login-command-panel{
+  background:linear-gradient(150deg,rgba(255,255,255,.1),rgba(255,255,255,.04))!important;
+  border:1px solid rgba(232,197,71,.4)!important;border-radius:1.75rem!important;
+  backdrop-filter:blur(16px);box-shadow:0 40px 100px rgba(0,0,0,.55);
+}
+.activate-page-story__title{font-family:var(--pb-display)!important;font-size:clamp(2.2rem,6vw,3.8rem)!important;text-transform:uppercase;line-height:1.02}
+.coach-landing section{position:relative}
+.coach-landing .coach-landing-hero{background:radial-gradient(900px 520px at 80% 0%,rgba(167,139,250,.4),transparent 60%),linear-gradient(150deg,#24106b,#0b2a5e 70%)}
+@keyframes pb-rise{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:none}}
+.blog-shell main,.login-shell main,.app-download-soon main,.shared-post-main{animation:pb-rise .7s cubic-bezier(.22,1,.36,1) both}
+.blog-shell footer{border-top:1px solid color-mix(in srgb,var(--pb-accent) 40%,transparent)!important}
+@media(prefers-reduced-motion:reduce){
+  .blog-shell main,.login-shell main,.app-download-soon main,.shared-post-main{animation:none}
+  .blog-shell main>div>a:hover,.activate-page .ui-btn-primary:hover{transform:none}
+}
