@@ -34149,3 +34149,103 @@ html.dark .home-landing.home-command .home-tone .home-eyebrow {
     animation: none;
   }
 }
+
+/* ════════════════════════════════════════════════════════════════════
+   Fundos de seção com COR (2026-12-31, pedido do Ederson: fundos
+   pretos chapados não servem). Cada seção tem um ambiente profundo
+   próprio — gradiente dominante da modalidade + textura de
+   telemetria — mantendo texto claro legível (AA) e CTA dourado.
+   ════════════════════════════════════════════════════════════════════ */
+.home-landing.home-command .home-tone--prova        { --bg-a: #07303c; --bg-b: #04141f; }
+.home-landing.home-command .home-tone--sistema      { --bg-a: #33160a; --bg-b: #170b14; }
+.home-landing.home-command .home-tone--modalidades  { --bg-a: #221258; --bg-b: #0d0a30; }
+.home-landing.home-command .home-tone--performance  { --bg-a: #053a36; --bg-b: #041a26; }
+.home-landing.home-command .home-tone--comunidade   { --bg-a: #2c1354; --bg-b: #130826; }
+.home-landing.home-command .home-tone--profissionais{ --bg-a: #14245e; --bg-b: #0a102e; }
+.home-landing.home-command .home-tone--publico      { --bg-a: #073a30; --bg-b: #071a20; }
+.home-landing.home-command .home-tone--resultados   { --bg-a: #063a24; --bg-b: #071c12; }
+.home-landing.home-command .home-tone--guias        { --bg-a: #3d1230; --bg-b: #1c0a20; }
+.home-landing.home-command .home-tone--garantia     { --bg-a: #063a2a; --bg-b: #081c16; }
+.home-landing.home-command .home-tone--faq          { --bg-a: #18224a; --bg-b: #0b1128; }
+.home-landing.home-command .home-tone--blog         { --bg-a: #142a4a; --bg-b: #0a1424; }
+
+.home-landing.home-command .home-tone {
+  background:
+    radial-gradient(760px 420px at 10% -5%, color-mix(in srgb, var(--section-accent, #d4af37) 34%, transparent), transparent 62%),
+    radial-gradient(700px 400px at 95% 105%, color-mix(in srgb, var(--section-accent-2, var(--section-accent, #d4af37)) 26%, transparent), transparent 62%),
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.035) 0 1px, transparent 1px 56px),
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.028) 0 1px, transparent 1px 56px),
+    linear-gradient(165deg, var(--bg-a, #0b101c) 0%, var(--bg-b, #05070c) 78%);
+}
+.home-landing.home-command .home-tone::before {
+  background:
+    radial-gradient(560px 300px at 12% 0%, color-mix(in srgb, var(--section-accent, #d4af37) 22%, transparent), transparent 65%),
+    radial-gradient(520px 280px at 92% 100%, color-mix(in srgb, var(--section-accent-2, var(--section-accent, #d4af37)) 16%, transparent), transparent 65%);
+}
+.home-landing.home-command .home-tone::after {
+  height: 2px;
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--section-accent, #d4af37) 85%, transparent), transparent);
+  box-shadow: 0 0 18px color-mix(in srgb, var(--section-accent, #d4af37) 45%, transparent);
+}
+/* Cards mais claros que o fundo, borda luminosa da seção */
+.home-landing.home-command .home-tone .home-panel {
+  background: linear-gradient(160deg, color-mix(in srgb, var(--section-accent, #d4af37) 15%, #121c30) 0%, rgba(10, 16, 30, 0.92) 72%);
+  border-color: color-mix(in srgb, var(--section-accent, #d4af37) 30%, rgba(255, 255, 255, 0.12));
+  color: #ecf2fa;
+}
+.home-landing.home-command .home-tone .home-panel :is(h1, h2, h3, h4) { color: #f4f8ff; }
+
+/* Hero: marinho profundo com energia + telemetria bem presentes */
+.home-landing.home-command .home-hero-command__veil {
+  background:
+    linear-gradient(105deg, rgba(4, 12, 34, 0.92) 0%, rgba(6, 18, 48, 0.72) 45%, rgba(10, 20, 52, 0.4) 70%, rgba(4, 10, 30, 0.82) 100%),
+    linear-gradient(to top, #04141f 0%, transparent 42%),
+    radial-gradient(circle at 80% 18%, rgba(255, 106, 43, 0.38), transparent 44%),
+    radial-gradient(circle at 10% 88%, rgba(56, 189, 248, 0.3), transparent 46%),
+    radial-gradient(circle at 45% 6%, rgba(212, 175, 55, 0.24), transparent 40%);
+}
+
+/* Planos: azul royal profundo + dourado premium */
+.home-landing.home-command .home-pricing-cinema__glow {
+  background:
+    radial-gradient(circle at 14% 6%, rgba(212, 175, 55, 0.3), transparent 42%),
+    radial-gradient(circle at 88% 12%, rgba(96, 140, 255, 0.34), transparent 46%),
+    radial-gradient(circle at 50% 108%, rgba(255, 106, 43, 0.2), transparent 48%),
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.03) 0 1px, transparent 1px 56px),
+    linear-gradient(180deg, #0a1e5c 0%, #081741 48%, #060f33 100%);
+}
+
+/* CTA final: violeta profundo com energia */
+.home-landing.home-command .home-cta-band {
+  background:
+    radial-gradient(circle at 16% 0%, rgba(255, 106, 43, 0.3), transparent 50%),
+    radial-gradient(circle at 84% 0%, rgba(167, 139, 250, 0.3), transparent 50%),
+    radial-gradient(circle at 50% 0%, rgba(212, 175, 55, 0.22), transparent 56%),
+    linear-gradient(180deg, #241040, #120826);
+  color: #ecf2fa;
+}
+
+/* /blog: grafite azulado com respiro de cor, leitura intacta */
+.blog-shell {
+  background:
+    radial-gradient(720px 380px at 12% -40px, rgba(255, 106, 43, 0.24), transparent 65%),
+    radial-gradient(720px 380px at 92% -40px, rgba(56, 189, 248, 0.2), transparent 65%),
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.025) 0 1px, transparent 1px 56px),
+    linear-gradient(170deg, #142a4a 0%, #0a1424 55%, #081020 100%);
+  background-repeat: no-repeat;
+}
+.blog-shell main article {
+  background: linear-gradient(160deg, color-mix(in srgb, var(--card-accent, #d4af37) 13%, #121c30) 0%, rgba(10, 16, 30, 0.94) 74%);
+  border-color: color-mix(in srgb, var(--card-accent, #d4af37) 28%, rgba(255, 255, 255, 0.12));
+}
+
+/* /ativar: marinho/royal profundo, funil intacto */
+.activate-page.home-command {
+  background:
+    radial-gradient(720px 400px at 10% -60px, rgba(212, 175, 55, 0.24), transparent 65%),
+    radial-gradient(720px 400px at 94% -60px, rgba(56, 189, 248, 0.2), transparent 65%),
+    radial-gradient(640px 360px at 50% 112%, rgba(255, 106, 43, 0.18), transparent 65%),
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.025) 0 1px, transparent 1px 56px),
+    linear-gradient(170deg, #0c1e4a 0%, #081231 55%, #060d24 100%);
+  background-repeat: no-repeat;
+}
