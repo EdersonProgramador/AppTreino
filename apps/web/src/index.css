@@ -34538,3 +34538,21 @@ html.dark .home-landing.home-command .home-tone .home-eyebrow {
 .home-modern .home-guide-price{font-size:3rem!important;line-height:1}
 .home-modern .ui-btn-primary{min-height:56px;font-size:1.05rem;box-shadow:0 14px 40px rgba(232,197,71,.4)}
 @media(prefers-reduced-motion:reduce){.bold-hero-word,.bold-hero-line,.home-modern .home-hero-command__media{animation:none}.home-modern .home-guide-card{transform:none}}
+
+/* ===== OUSADO v3 (prévia PR #45): foto do hero e das modalidades aparecendo bem ===== */
+.home-modern .home-hero-command__media{display:block;overflow:hidden}
+.home-modern .home-hero-command__media img{width:100%;height:100%;object-fit:cover;object-position:68% 30%;display:block;filter:saturate(1.12) contrast(1.05)}
+@media(max-width:767px){.home-modern .home-hero-command__media img{object-position:50% 18%}}
+.home-modern .home-hero-command__veil{background:
+  linear-gradient(100deg,rgba(4,10,24,.92) 0%,rgba(4,10,24,.62) 38%,rgba(4,10,24,.08) 66%,rgba(4,10,24,.28) 100%),
+  linear-gradient(to top,#05070c 1%,transparent 40%),
+  radial-gradient(circle at 82% 18%,rgba(255,106,43,.26),transparent 42%)}
+@media(max-width:767px){.home-modern .home-hero-command__veil{background:
+  linear-gradient(to top,rgba(4,10,24,.94) 0%,rgba(4,10,24,.55) 46%,rgba(4,10,24,.05) 78%),
+  radial-gradient(circle at 85% 12%,rgba(255,106,43,.24),transparent 45%)}}
+.home-modern .modern-card-media img{object-position:center 32%;filter:saturate(1.1) contrast(1.04)}
+.home-modern .modern-card-media::after{background:
+  linear-gradient(to top,rgba(5,7,12,.72),transparent 42%),
+  linear-gradient(120deg,color-mix(in srgb,var(--card-accent,#e8c547) 20%,transparent),transparent 55%)}
+.home-modern #modalidades .modern-card-media{min-height:240px}
+@media(prefers-reduced-motion:reduce){.home-modern .home-hero-command__media{animation:none}}

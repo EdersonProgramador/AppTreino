@@ -159,9 +159,12 @@ function EvolutionChart() {
 
 const modalityImages: Record<string, string> = {
   corrida: "assets/modern/corrida.webp",
+  caminhada: "assets/modern/caminhada.webp",
   ciclismo: "assets/modern/ciclismo.webp",
   musculacao: "assets/modern/forca.webp",
-  hiit: "assets/modern/hiit.webp"
+  crossfit: "assets/modern/crossfit.webp",
+  hiit: "assets/modern/hiit.webp",
+  funcional: "assets/modern/funcional.webp"
 };
 const marqueeItems = [
   { icon: MapPin, label: "Corrida" }, { icon: Footprints, label: "Caminhada" },
@@ -336,11 +339,17 @@ export function HomeView({
 
       {/* Hero Command */}
       <section id="topo" className="home-hero-command">
-        <div
-          className="home-hero-command__media"
-          style={{ backgroundImage: `url(${assetUrl("assets/modern/hero-corrida.webp")})` }}
-          aria-hidden="true"
-        />
+        <picture className="home-hero-command__media" aria-hidden="true">
+          <source media="(max-width: 767px)" srcSet={assetUrl("assets/modern/hero-corrida-mobile.webp")} />
+          <img
+            src={assetUrl("assets/modern/hero-corrida.webp")}
+            alt=""
+            width={1600}
+            height={900}
+            fetchPriority="high"
+            decoding="async"
+          />
+        </picture>
         <div className="home-hero-command__veil" aria-hidden="true" />
         <span className="bold-hero-word" aria-hidden="true">ATLLY</span>
         <div className="home-hero-command__scan" aria-hidden="true" />
@@ -480,7 +489,7 @@ export function HomeView({
               <article key={item.title} data-tone={modalityTones[index % modalityTones.length]} className={`home-panel home-tone-card group flex h-full flex-col rounded-2xl border border-white/10 p-5 ${[0, 3, 6].includes(index) ? "lg:col-span-3 lg:p-7" : "lg:col-span-2"} ${index === 1 || index === 5 ? "lg:translate-y-5" : ""}`}>
                 {modalityImages[modalityTones[index % modalityTones.length]] ? (
                   <span className="modern-card-media">
-                    <img src={assetUrl(modalityImages[modalityTones[index % modalityTones.length]])} alt="" width={880} height={634} loading="lazy" decoding="async" />
+                    <img src={assetUrl(modalityImages[modalityTones[index % modalityTones.length]])} alt="" width={880} height={560} loading="lazy" decoding="async" />
                     <span className="modern-card-media__icon"><item.icon size={22} aria-hidden="true" /></span>
                   </span>
                 ) : (
