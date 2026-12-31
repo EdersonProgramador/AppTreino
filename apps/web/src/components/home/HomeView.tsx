@@ -49,6 +49,37 @@ function SectionEyebrow({ children, telemetry = false }: { children: React.React
   );
 }
 
+/* Número de telemetria que conta até o valor real ao entrar na tela
+   (motion leve, sem biblioteca; reduced-motion mostra o valor direto). */
+function AnimatedLoad({ value }: { value: string }) {
+  const ref = useRef<HTMLSpanElement | null>(null);
+  const match = value.match(/^(\d+)(.*)$/);
+  const target = match ? Number(match[1]) : 0;
+  const suffix = match ? match[2] : value;
+  const [shown, setShown] = useState(0);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || !match) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) { setShown(target); return; }
+    let raf = 0;
+    const io = new IntersectionObserver((entries) => {
+      if (!entries.some((e) => e.isIntersecting)) return;
+      io.disconnect();
+      const start = performance.now();
+      const tick = (now: number) => {
+        const t = Math.min(1, (now - start) / 900);
+        setShown(Math.round(target * (1 - Math.pow(1 - t, 3))));
+        if (t < 1) raf = requestAnimationFrame(tick);
+      };
+      raf = requestAnimationFrame(tick);
+    }, { threshold: 0.4 });
+    io.observe(el);
+    return () => { io.disconnect(); cancelAnimationFrame(raf); };
+  }, [target]);
+  if (!match) return <>{value}</>;
+  return <span ref={ref} className="home-telemetry-number">{shown}{suffix}</span>;
+}
+
 function AtllyLogo({ className = "h-9 w-auto" }: { className?: string }) {
   return <img src={assetUrl("assets/atlly-logo.png")} alt={brand.name} className={className} />;
 }
@@ -96,6 +127,26 @@ export function HomeView({
     closeOnDesktop();
     media.addEventListener("change", closeOnDesktop);
     return () => media.removeEventListener("change", closeOnDesktop);
+  }, []);
+
+  /* Reveal coreografado leve: JS marca, CSS anima; sem JS nada fica escondido. */
+  useEffect(() => {
+    const root = scrollRootRef.current;
+    if (!root || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const targets = Array.from(root.querySelectorAll<HTMLElement>(
+      "section:not(#topo) > div, .home-tone-card, .home-panel"
+    )).filter((el) => !el.closest("#topo"));
+    targets.forEach((el, i) => {
+      el.classList.add("premium-reveal");
+      el.style.setProperty("--reveal-delay", `${(i % 4) * 70}ms`);
+    });
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((e) => {
+        if (e.isIntersecting) { e.target.classList.add("is-revealed"); io.unobserve(e.target); }
+      });
+    }, { threshold: 0.08, rootMargin: "0px 0px -6% 0px" });
+    targets.forEach((el) => io.observe(el));
+    return () => io.disconnect();
   }, []);
 
   return (
@@ -247,9 +298,9 @@ export function HomeView({
       <section className="home-band home-tone home-tone--prova border-y border-white/10" aria-label="Prova social">
         <div className="mx-auto max-w-6xl px-4 py-10 sm:px-8">
           <SectionEyebrow>Um sistema construído para quem se move</SectionEyebrow>
-          <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="home-editorial-proof mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-6">
             {socialProofMetrics.map((item, index) => (
-              <div key={item.label} data-tone={pillarTones[index % pillarTones.length]} className="home-panel home-tone-card flex h-full items-start gap-3.5 rounded-2xl border border-white/10 p-5">
+              <div key={item.label} data-tone={pillarTones[index % pillarTones.length]} className={`home-panel home-tone-card flex h-full items-start gap-3.5 rounded-2xl border border-white/10 p-5 ${index === 0 ? "lg:col-span-3" : index === 3 ? "lg:col-span-3" : "lg:col-span-2"} ${index === 1 ? "lg:translate-y-4" : ""}`}>
                 <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl border border-brand-gold/25 bg-brand-gold/10">
                   <item.icon className="text-brand-gold" size={22} />
                 </span>
@@ -311,9 +362,10 @@ export function HomeView({
           <p className="mt-4 max-w-2xl text-sand-muted">
             A ATLLY acompanha diferentes formas de movimento para que sua experiência não fique limitada à musculação.
           </p>
-          <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="home-editorial-grid mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-6">
             {modalities.map((item, index) => (
-              <article key={item.title} data-tone={modalityTones[index % modalityTones.length]} className="home-panel home-tone-card group flex h-full flex-col rounded-2xl border border-white/10 p-5">
+              <article key={item.title} data-tone={modalityTones[index % modalityTones.length]} className={`home-panel home-tone-card group flex h-full flex-col rounded-2xl border border-white/10 p-5 ${[0, 3, 6].includes(index) ? "lg:col-span-3 lg:p-7" : "lg:col-span-2"} ${index === 1 || index === 5 ? "lg:translate-y-5" : ""}`}>
+                <span className="home-card-index" aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
                 <item.icon className="text-brand-gold" size={24} />
                 <h3 className="mt-3 font-display text-lg font-bold uppercase text-sand">{item.title}</h3>
                 <p className="mt-2 text-sm leading-relaxed text-sand-muted">{item.text}</p>
@@ -332,11 +384,12 @@ export function HomeView({
             <h2 className="ui-display mt-4 max-w-3xl text-[clamp(1.75rem,4vw,2.5rem)] font-bold uppercase leading-tight">
               Seu corpo gera dados. A ATLLY transforma dados em direção.
             </h2>
-            <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="home-editorial-grid mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-6">
               {commandCenterPillars.map((item, index) => {
                 const Icon = commandCenterIcons[index % commandCenterIcons.length];
                 return (
-                  <article key={item.title} data-tone={pillarTones[index % pillarTones.length]} className="home-panel home-tone-card flex h-full flex-col rounded-2xl border border-white/10 p-5">
+                  <article key={item.title} data-tone={pillarTones[index % pillarTones.length]} className={`home-panel home-tone-card flex h-full flex-col rounded-2xl border border-white/10 p-5 ${index === 0 ? "lg:col-span-3 lg:p-7" : index === 4 ? "lg:col-span-3" : "lg:col-span-2"} ${index === 2 ? "lg:translate-y-5" : ""}`}>
+                    <span className="home-card-index" aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
                     <Icon className="text-brand-gold" size={24} aria-hidden="true" />
                     <h3 className="mt-3 font-display text-lg font-bold uppercase text-sand">{item.title}</h3>
                     <p className="mt-2 text-sm leading-relaxed text-sand-muted">{item.text}</p>
@@ -369,7 +422,7 @@ export function HomeView({
                   <div key={row.name} className="rounded-xl border border-white/10 bg-white/5 px-4 py-3">
                     <strong className="text-sm text-sand">{row.name}</strong>
                     <p className="text-xs text-sand-muted">
-                      {row.sets} · {row.load}
+                      {row.sets} · <AnimatedLoad value={row.load} />
                     </p>
                   </div>
                 ))}
