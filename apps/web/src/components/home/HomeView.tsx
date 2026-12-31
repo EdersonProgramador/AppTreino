@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowRight, Check, ChevronRight, Menu, ShieldCheck, X } from "lucide-react";
+import { ArrowRight, Check, ChevronRight, Dna, Gauge, HeartPulse, LineChart, Menu, ShieldCheck, TrendingUp, X } from "lucide-react";
 import { useCatalogPlans } from "../../hooks/useCatalogPlans";
 import { brand } from "../../lib/brand";
-import { isLegalIdentityPublic, legalMeta, legalPublicOperatorName } from "../../lib/legal-content";
+import { formatCnpj, isLegalIdentityPublic, legalMeta } from "../../lib/legal-content";
 import { paths } from "../../auth/paths";
 import { requestConsentReview } from "../../lib/consent";
 import { assetUrl } from "../../lib/urls";
@@ -33,6 +33,7 @@ import { HomePricingSection } from "./HomePricingSection";
 import { HomeBlogSection, HomeGuidesSection } from "./HomeGuidesBlogSections";
 
 const PRIMARY_CTA = "Ativar agora";
+const commandCenterIcons = [Gauge, HeartPulse, Dna, TrendingUp, LineChart];
 
 function SectionEyebrow({ children, telemetry = false }: { children: React.ReactNode; telemetry?: boolean }) {
   if (telemetry) {
@@ -95,11 +96,11 @@ export function HomeView({
   return (
     <main ref={scrollRootRef} className="home-landing home-command text-sand">
       {/* Barra de oportunidade */}
-      <div className="home-topbar border-b border-brand-gold/30 bg-gradient-to-r from-black via-[#1a1208] to-black px-4 py-2.5 text-center">
+      <div className="home-topbar border-b border-brand-gold/30 bg-gradient-to-r from-black via-[#1a1208] to-black px-5 py-3.5 text-center">
         <p className="text-[11px] font-extrabold uppercase tracking-[0.12em] text-brand-gold sm:text-xs">
           Condição especial — entre para a ATLLY hoje
         </p>
-        <p className="mt-0.5 text-[11px] text-brand-silver sm:text-xs">
+        <p className="mx-auto mt-1 max-w-xl text-[11px] leading-relaxed text-brand-silver sm:text-xs">
           Acesso imediato ao sistema + 7 dias de garantia sem risco.{" "}
           <button type="button" className="font-bold text-brand-amber underline-offset-2 hover:underline" onClick={() => onStart()}>
             {PRIMARY_CTA}
@@ -109,8 +110,8 @@ export function HomeView({
 
       {/* Header */}
       <header className="home-header sticky top-0 z-40 border-b border-white/10 bg-black/80 backdrop-blur-xl">
-        <div className="mx-auto flex min-h-[64px] w-full max-w-6xl min-w-0 items-center justify-between gap-2 px-3 sm:min-h-[72px] sm:gap-3 sm:px-8">
-          <a href="#topo" className="flex min-w-0 max-w-[46%] shrink flex-col no-underline sm:max-w-[230px]" aria-label={brand.name}>
+        <div className="mx-auto flex min-h-[68px] w-full max-w-6xl min-w-0 items-center justify-between gap-3 px-4 sm:min-h-[76px] sm:gap-4 sm:px-8">
+          <a href="#topo" className="flex min-w-0 max-w-[42%] shrink flex-col no-underline sm:max-w-[230px]" aria-label={brand.name}>
             <AtllyLogo className="h-8 w-auto max-w-full sm:h-9 sm:max-w-[160px]" />
             <span className="mt-0.5 block whitespace-normal break-words text-[9px] font-bold uppercase leading-tight tracking-[0.12em] text-brand-silver">
               {brand.category}
@@ -190,12 +191,12 @@ export function HomeView({
         <div className="home-hero-command__veil" aria-hidden="true" />
         <div className="home-hero-command__scan" aria-hidden="true" />
         <div className="home-hero-command__frame" aria-hidden="true" />
-        <div className="relative z-10 mx-auto flex w-full max-w-6xl flex-col px-4 pb-16 pt-24 sm:px-8 sm:pb-20 sm:pt-28 lg:min-h-[min(100svh,920px)] lg:justify-center lg:pb-24 lg:pt-32">
+        <div className="relative z-10 mx-auto flex w-full max-w-6xl flex-col px-4 pb-14 pt-14 sm:px-8 sm:pb-16 sm:pt-20 lg:min-h-[min(100svh,920px)] lg:justify-center lg:pb-20 lg:pt-24">
           <div className="animate-fade-up max-w-3xl">
             <SectionEyebrow telemetry>{brand.areaEyebrow}</SectionEyebrow>
             <h1 className="home-brand-signal mt-6 text-[clamp(2.15rem,6vw,4.75rem)] leading-[0.95]">
               Comande sua mente.
-              <span className="mt-2 block text-[0.72em] tracking-[0.06em] text-sand sm:tracking-[0.12em]">Evolua seu corpo.</span>
+              <span className="mt-1 block">Evolua seu corpo.</span>
             </h1>
             <p className="mt-5 max-w-2xl text-lg font-semibold text-brand-silver">{brand.commandLine}</p>
             <p className="mt-4 max-w-2xl text-base leading-relaxed text-sand-muted">
@@ -203,16 +204,16 @@ export function HomeView({
               de performance humana.
             </p>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
-              <button type="button" className="ui-btn-primary shadow-glow" onClick={() => onStart()}>
+              <button type="button" className="ui-btn-primary w-full shadow-glow sm:w-auto" onClick={() => onStart()}>
                 {PRIMARY_CTA}
                 <ArrowRight size={18} />
               </button>
-              <a href="#sistema" className="inline-flex items-center gap-2 text-sm font-extrabold text-brand-silver transition hover:text-brand-gold">
+              <a href="#sistema" className="home-btn-outline">
                 Conhecer o sistema
                 <ChevronRight size={18} />
               </a>
             </div>
-            <ul className="mt-6 flex flex-wrap gap-x-4 gap-y-2 text-xs font-bold text-sand-faint">
+            <ul className="mt-6 grid max-w-xl grid-cols-2 gap-x-4 gap-y-2.5 text-xs font-bold text-sand-faint sm:flex sm:max-w-none sm:flex-wrap sm:gap-x-5">
               {heroTrustItems.map((item) => (
                 <li key={item} className="inline-flex items-center gap-1.5">
                   <Check size={13} className="text-brand-gold" />
@@ -241,13 +242,15 @@ export function HomeView({
       <section className="home-band border-y border-white/10" aria-label="Prova social">
         <div className="mx-auto max-w-6xl px-4 py-10 sm:px-8">
           <SectionEyebrow>Um sistema construído para quem se move</SectionEyebrow>
-          <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {socialProofMetrics.map((item) => (
-              <div key={item.label} className="flex items-start gap-3">
-                <item.icon className="mt-0.5 shrink-0 text-brand-gold" size={22} />
-                <div>
-                  <strong className="block font-display text-2xl text-sand">{item.value}</strong>
-                  <span className="text-sm text-sand-muted">{item.label}</span>
+              <div key={item.label} className="home-panel flex h-full items-start gap-3.5 rounded-2xl border border-white/10 p-5">
+                <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl border border-brand-gold/25 bg-brand-gold/10">
+                  <item.icon className="text-brand-gold" size={22} />
+                </span>
+                <div className="min-w-0">
+                  <strong className="block font-display text-2xl leading-tight text-sand">{item.value}</strong>
+                  <span className="mt-1 block text-sm leading-relaxed text-sand-muted">{item.label}</span>
                 </div>
               </div>
             ))}
@@ -274,7 +277,7 @@ export function HomeView({
               <ul className="grid gap-3">
                 {withoutSystemItems.map((item) => (
                   <li key={item} className="flex gap-3 text-sm text-sand-muted">
-                    <X className="mt-0.5 shrink-0 text-brand-ember" size={16} />
+                    <X className="mt-0.5 shrink-0 text-sand-faint" size={16} />
                     {item}
                   </li>
                 ))}
@@ -305,7 +308,7 @@ export function HomeView({
           </p>
           <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {modalities.map((item) => (
-              <article key={item.title} className="home-panel group rounded-2xl border border-white/10 p-5 transition hover:border-brand-gold/30">
+              <article key={item.title} className="home-panel group flex h-full flex-col rounded-2xl border border-white/10 p-5 transition hover:border-brand-gold/30">
                 <item.icon className="text-brand-gold" size={24} />
                 <h3 className="mt-3 font-display text-lg font-bold uppercase text-sand">{item.title}</h3>
                 <p className="mt-2 text-sm leading-relaxed text-sand-muted">{item.text}</p>
@@ -325,12 +328,16 @@ export function HomeView({
               Seu corpo gera dados. A ATLLY transforma dados em direção.
             </h2>
             <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {commandCenterPillars.map((item) => (
-                <article key={item.title} className="rounded-2xl border border-brand-gold/15 bg-gradient-to-b from-white/5 to-transparent p-5">
-                  <h3 className="font-display text-lg font-bold uppercase text-brand-gold">{item.title}</h3>
-                  <p className="mt-2 text-sm text-sand-muted">{item.text}</p>
-                </article>
-              ))}
+              {commandCenterPillars.map((item, index) => {
+                const Icon = commandCenterIcons[index % commandCenterIcons.length];
+                return (
+                  <article key={item.title} className="home-panel flex h-full flex-col rounded-2xl border border-white/10 p-5 transition hover:border-brand-gold/30">
+                    <Icon className="text-brand-gold" size={24} aria-hidden="true" />
+                    <h3 className="mt-3 font-display text-lg font-bold uppercase text-sand">{item.title}</h3>
+                    <p className="mt-2 text-sm leading-relaxed text-sand-muted">{item.text}</p>
+                  </article>
+                );
+              })}
             </div>
           </div>
 
@@ -481,16 +488,13 @@ export function HomeView({
           <div className="mt-10 grid gap-4 sm:grid-cols-2">
             {professionalRoles.map((role) => (
               <article key={role.title} className="home-panel rounded-2xl border border-white/10 p-5">
-                <h3 className="font-bold text-brand-gold">{role.title}</h3>
+                <h3 className="font-display text-lg font-bold text-sand">{role.title}</h3>
                 <p className="mt-2 text-sm text-sand-muted">{role.text}</p>
               </article>
             ))}
           </div>
           <div className="mt-8">
-            <Link
-              to={paths.coachLanding}
-              className="inline-flex items-center gap-2 rounded-2xl border border-brand-gold/35 bg-brand-gold/10 px-5 py-3 text-sm font-extrabold text-sand no-underline transition hover:bg-brand-gold/20"
-            >
+            <Link to={paths.coachLanding} className="home-btn-outline">
               Coach Pro — landing para profissionais
               <ChevronRight size={18} />
             </Link>
@@ -582,8 +586,8 @@ export function HomeView({
           <div className="mt-8 grid gap-3">
             {faqItems.map((item) => (
               <details key={item.question} className="group rounded-2xl border border-white/10 bg-white/[0.02] px-5 py-4 open:border-brand-gold/30">
-                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-display text-sand">
-                  <h3 className="text-base font-semibold">{item.question}</h3>
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-sand">
+                  <h3 className="text-base font-bold leading-snug">{item.question}</h3>
                   <ChevronRight size={20} className="shrink-0 text-brand-gold transition group-open:rotate-90" />
                 </summary>
                 <p className="mt-3 text-sm leading-relaxed text-sand-muted">{item.answer}</p>
@@ -621,9 +625,8 @@ export function HomeView({
       <footer className="border-t border-white/10 px-4 py-12 sm:px-8">
         <div className="mx-auto grid max-w-6xl gap-10 sm:grid-cols-2 lg:grid-cols-[1.4fr_repeat(3,1fr)]">
           <div>
-            <img src={assetUrl("assets/atlly-mark.png")} alt="" aria-hidden="true" className="h-12 w-12" />
-            <strong className="mt-3 block font-display text-xl uppercase text-sand">{brand.name}</strong>
-            <p className="text-xs font-bold uppercase tracking-[0.18em] text-brand-silver">{brand.category}</p>
+            <AtllyLogo className="h-10 w-auto" />
+            <p className="mt-2 text-xs font-bold uppercase tracking-[0.18em] text-brand-silver">{brand.category}</p>
             <p className="mt-2 text-sm text-sand-muted">{brand.socialLine}</p>
           </div>
           <nav className="grid gap-2 text-sm" aria-label="Produto">
@@ -673,8 +676,8 @@ export function HomeView({
           </div>
         </div>
         <div className="mx-auto mt-10 flex max-w-6xl flex-col gap-2 border-t border-white/10 pt-6 text-xs text-sand-faint sm:flex-row sm:justify-between">
-          <span>© 2026 {legalPublicOperatorName()}. Todos os direitos reservados.</span>
-          {isLegalIdentityPublic() ? <span>CNPJ: {legalMeta.cnpj}</span> : null}
+          <span>© 2026 ATLLY. Todos os direitos reservados.</span>
+          {isLegalIdentityPublic() ? <span>CNPJ: {formatCnpj()}</span> : null}
         </div>
       </footer>
 
