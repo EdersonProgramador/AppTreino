@@ -34498,3 +34498,43 @@ html.dark .home-landing.home-command .home-tone .home-eyebrow {
   .modern-ring__value { transition: none; }
   .home-modern .premium-reveal { transform: none; filter: none; }
 }
+
+/* ===== OUSADO v2 (prévia PR #45): campanha esportiva ===== */
+.home-modern{counter-reset:bold-sec;overflow-x:clip}
+.home-modern .home-hero-command{min-height:100svh;display:flex;align-items:center}
+.home-modern .home-hero-command__media{animation:modern-hero-zoom 14s ease-in-out infinite alternate}
+.bold-hero-word{position:absolute;inset:auto -2% 4% auto;z-index:1;font-family:Syne,sans-serif;font-weight:800;font-size:clamp(7rem,26vw,22rem);line-height:.8;letter-spacing:-.04em;color:transparent;-webkit-text-stroke:2px rgba(232,197,71,.34);pointer-events:none;animation:bold-drift 16s ease-in-out infinite alternate}
+@keyframes bold-drift{from{transform:translateX(2%)}to{transform:translateX(-3%)}}
+.home-modern .home-brand-signal{font-size:clamp(2.9rem,10.5vw,7.5rem)!important;line-height:.92!important;text-transform:uppercase}
+.bold-hero-line{background:linear-gradient(92deg,#e8c547,#ff6a2b,#f43f7e,#38bdf8,#e8c547);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:bold-flow 7s linear infinite}
+@keyframes bold-flow{to{background-position:220% 0}}
+.home-modern .modern-live-panel{transform:perspective(900px) rotateX(4deg);box-shadow:0 30px 80px rgba(0,0,0,.55)}
+.home-modern .modern-live-metric strong,.home-modern .home-telemetry-number{font-size:clamp(1.6rem,4vw,2.4rem)}
+.home-modern .modern-marquee{padding:1.1rem 0;background:linear-gradient(90deg,#b8912a,#ff6a2b,#f43f7e);transform:rotate(-1.2deg) scale(1.03)}
+.home-modern .modern-marquee__item{font-size:clamp(1.1rem,3vw,1.7rem);font-weight:800;text-transform:uppercase;color:#140a02}
+.home-modern section.home-tone{position:relative;clip-path:polygon(0 0,100% 1.6vw,100% 100%,0 calc(100% - 1.6vw));padding-top:6rem;padding-bottom:6rem}
+.home-modern section.home-tone::before{counter-increment:bold-sec;content:counter(bold-sec,decimal-leading-zero);position:absolute;top:.5rem;right:1rem;font-family:Syne,sans-serif;font-weight:800;font-size:clamp(5rem,16vw,13rem);line-height:1;color:transparent;-webkit-text-stroke:2px color-mix(in srgb,var(--section-accent,#e8c547) 42%,transparent);opacity:.5;pointer-events:none}
+.home-modern section.home-tone h2.ui-display{font-size:clamp(2.2rem,6.5vw,4.6rem)!important;line-height:.98!important;max-width:12ch}
+.home-modern .home-tone--modalidades{--bg-a:#3b1478;--bg-b:#12063a}
+.home-modern .home-tone--performance{--bg-a:#045a52;--bg-b:#02202e}
+.home-modern .home-tone--comunidade{--bg-a:#471a8a;--bg-b:#170736}
+.home-modern .home-tone--guias{--bg-a:#57153f;--bg-b:#1c0718}
+.home-modern .home-tone--sistema{--bg-a:#5a2408;--bg-b:#1d0a12}
+@media(max-width:1023px){
+ .home-modern #modalidades .home-editorial-grid{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:1rem;margin-inline:-1rem;padding-inline:1rem;scrollbar-width:none}
+ .home-modern #modalidades .home-editorial-grid>*{flex:0 0 82%;scroll-snap-align:center}
+}
+.home-modern #modalidades .modern-card-media{min-height:220px}
+.home-modern #modalidades .home-panel{transition:transform .35s,box-shadow .35s}
+.home-modern #modalidades .home-panel:hover,.home-modern #modalidades .home-panel:active{transform:translateY(-8px) scale(1.02);box-shadow:0 24px 60px color-mix(in srgb,var(--section-accent) 45%,transparent)}
+.home-modern .modern-command-live{padding:2.2rem;border-radius:2rem;background:linear-gradient(145deg,rgba(4,60,56,.9),rgba(2,20,34,.94));box-shadow:0 40px 100px rgba(0,0,0,.5)}
+.home-modern .modern-ring{transform:scale(1.25);margin:1rem}
+.home-modern .modern-chart svg{filter:drop-shadow(0 0 14px rgba(56,189,248,.55))}
+.home-modern .home-guide-card{transition:transform .4s}
+.home-modern .home-guide-card:nth-child(1){transform:rotate(-2deg)}
+.home-modern .home-guide-card:nth-child(3){transform:rotate(2deg)}
+.home-modern .home-guide-card:hover{transform:rotate(0) translateY(-10px) scale(1.03)}
+.home-modern .home-guide-cover{box-shadow:0 30px 60px rgba(0,0,0,.55)}
+.home-modern .home-guide-price{font-size:3rem!important;line-height:1}
+.home-modern .ui-btn-primary{min-height:56px;font-size:1.05rem;box-shadow:0 14px 40px rgba(232,197,71,.4)}
+@media(prefers-reduced-motion:reduce){.bold-hero-word,.bold-hero-line,.home-modern .home-hero-command__media{animation:none}.home-modern .home-guide-card{transform:none}}

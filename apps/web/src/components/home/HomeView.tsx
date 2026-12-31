@@ -342,6 +342,7 @@ export function HomeView({
           aria-hidden="true"
         />
         <div className="home-hero-command__veil" aria-hidden="true" />
+        <span className="bold-hero-word" aria-hidden="true">ATLLY</span>
         <div className="home-hero-command__scan" aria-hidden="true" />
         <div className="home-hero-command__frame" aria-hidden="true" />
         <div className="relative z-10 mx-auto flex w-full max-w-6xl flex-col px-4 pb-14 pt-14 sm:px-8 sm:pb-16 sm:pt-20 lg:min-h-[min(100svh,920px)] lg:justify-center lg:pb-20 lg:pt-24">
@@ -349,7 +350,7 @@ export function HomeView({
             <SectionEyebrow telemetry>{brand.areaEyebrow}</SectionEyebrow>
             <h1 className="home-brand-signal mt-6 text-[clamp(2.15rem,6vw,4.75rem)] leading-[0.95]">
               Comande sua mente.
-              <span className="mt-1 block">Evolua seu corpo.</span>
+              <span className="bold-hero-line mt-1 block">Evolua seu corpo.</span>
             </h1>
             <p className="mt-5 max-w-2xl text-lg font-semibold text-brand-silver">{brand.commandLine}</p>
             <p className="mt-4 max-w-2xl text-base leading-relaxed text-sand-muted">
