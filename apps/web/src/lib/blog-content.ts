@@ -17,6 +17,198 @@ export type BlogArticle = {
 
 export const blogArticles: BlogArticle[] = [
   {
+    slug: "creatina-dose-saturacao-horario-evidencia",
+    title: "Creatina: dose certa, saturação ou não, horário e o que a evidência sustenta",
+    description:
+      "Creatina monohidratada sem mito: dose de 3 a 5 g, saturação opcional, melhor horário, formas que valem o preço e segurança renal segundo a literatura.",
+    category: "Nutrição esportiva",
+    publishedAt: "2026-12-31",
+    readingMinutes: 6,
+    guideMention:
+      "Creatina potencializa o treino, não substitui o treino. Para fichas prontas com imagens de cada exercício, os Guias de Musculação Masculina e Feminina da loja ATLLY custam R$ 37 cada e um inclui o outro como bônus: atlly.com.br/aluno",
+    blocks: [
+      { type: "p", text: "Resposta direta: para a maioria dos adultos que treinam, 3 a 5 g por dia de creatina monohidratada, todos os dias, é a dose que a evidência sustenta. Saturação acelera o enchimento dos estoques musculares, mas não é obrigatória. Horário importa pouco; constância importa muito. E nenhuma forma cara demonstrou superar a monohidratada comum." },
+      { type: "h2", text: "O conceito: creatina é estoque, não estimulante" },
+      { type: "p", text: "Creatina não funciona como cafeína, que age na hora. Ela funciona como um reservatório: ao suplementar por dias e semanas, você aumenta a creatina e a fosfocreatina dentro do músculo. Esse estoque maior ajuda a regenerar energia rápida (ATP) em esforços curtos e intensos — as últimas repetições de uma série pesada, um sprint, um salto. O efeito prático é conseguir um pouco mais de trabalho de qualidade por sessão, e é esse trabalho extra, acumulado, que vira força e massa ao longo dos meses. Quem espera efeito no primeiro dia está usando a régua errada: o mecanismo é de saturação gradual." },
+      { type: "h2", text: "O que a evidência mostra sobre resultado" },
+      { type: "ul", items: [
+        "O posicionamento da International Society of Sports Nutrition (Kreider e colaboradores, 2017) conclui que a creatina monohidratada é o suplemento ergogênico mais eficaz disponível para aumentar capacidade de exercício de alta intensidade e massa magra durante o treino.",
+        "Na meta-análise de Delpino e colaboradores (2022), com 35 ensaios randomizados, creatina associada ao treino de força rendeu cerca de 1,10 kg a mais de massa magra que o placebo; sem treino, o efeito foi praticamente nulo (0,03 kg). Suplemento sem estímulo não constrói nada.",
+        "Quando a hipertrofia é medida diretamente por imagem (ultrassom, ressonância), o ganho extra é pequeno: a meta-análise de Burke e colaboradores (2023) estimou algo em torno de 0,10 a 0,16 cm a mais de espessura muscular. Parte do ganho inicial na balança é água dentro do músculo — o que é esperado e não é gordura.",
+        "A revisão de Antonio e colaboradores (2021), dedicada a mitos comuns, reforça que os benefícios são consistentes, mas modestos: creatina é um empurrão de alguns por cento, não um atalho."
+      ]},
+      { type: "h2", text: "Dose: quanto tomar por dia" },
+      { type: "ul", items: [
+        "Dose padrão: 3 a 5 g/dia de monohidratada. Pessoas menores ou com dieta rica em carne tendem a saturar com o piso da faixa; pessoas maiores, vegetarianas ou com treino muito volumoso ficam melhor perto de 5 g.",
+        "Todos os dias, inclusive nos de descanso: o estoque se mantém com uso contínuo e volta ao nível basal em cerca de 4 a 6 semanas após parar.",
+        "Não há necessidade de ciclar (parar e voltar periodicamente). Nenhuma evidência mostra vantagem em interromper o uso de quem tolera bem.",
+        "Doses muito acima de 5 g/dia em manutenção não aumentam o estoque além do teto muscular; o excedente é em grande parte excretado."
+      ]},
+      { type: "h2", text: "Saturação: fazer ou não fazer?" },
+      { type: "p", text: "A saturação clássica é de aproximadamente 0,3 g/kg/dia por 5 a 7 dias — para 70 kg, cerca de 20 g/dia divididas em quatro doses de 5 g — seguida da manutenção de 3 a 5 g/dia. Ela enche os estoques em cerca de uma semana. Sem saturação, 3 a 5 g/dia chegam ao mesmo nível em aproximadamente 3 a 4 semanas. A escolha é de calendário e tolerância: saturação faz sentido para quem tem uma competição ou bloco importante próximo; para quem treina o ano inteiro, a dose diária simples entrega o mesmo destino com menos desconforto gastrointestinal, que é o efeito colateral mais comum das doses altas de uma vez." },
+      { type: "h2", text: "Horário e forma: onde o marketing cobra caro" },
+      { type: "p", text: "Como o mecanismo é estoque, o horário do dia tem impacto pequeno. Estudos que compararam tomar antes versus depois do treino encontraram diferenças mínimas e inconsistentes; a revisão de Antonio e colaboradores (2021) conclui que o essencial é a ingestão diária. Na prática, escolha o momento que você não esquece — junto ao café da manhã ou ao shake pós-treino, tanto faz. Quanto à forma: alcalina, etil éster, cloridrato e outras variantes mais caras não demonstraram superioridade sobre a monohidratada, que é a forma usada na imensa maioria dos estudos e a mais barata por grama. Se o orçamento é curto, monohidratada pura ganha de qualquer blend com nome sofisticado." },
+      { type: "h2", text: "Segurança: rins, retenção e o exame de creatinina" },
+      { type: "p", text: "Em pessoas saudáveis, a literatura revisada pela ISSN não encontrou evidência convincente de dano renal nas doses recomendadas, mesmo em uso prolongado. Dois cuidados honestos: primeiro, a creatina pode elevar a creatinina no exame de sangue sem que isso signifique lesão renal — avise seu médico que você suplementa antes de interpretar o exame. Segundo, quem já tem doença renal ou outra condição clínica deve decidir com acompanhamento profissional, não por artigo de blog. O ganho de peso inicial de 0,5 a 1,5 kg, quando acontece, é predominantemente água intramuscular, não inchaço subcutâneo." },
+      { type: "h2", text: "Aplicação prática: protocolo de 4 semanas" },
+      { type: "ul", items: [
+        "Semanas 1 a 4: 5 g de monohidratada por dia, no mesmo horário, com água ou junto a uma refeição. Sem saturação, para simplificar e evitar desconforto.",
+        "Registre cargas e repetições dos exercícios principais. O sinal de que a creatina está ajudando é progressão um pouco mais fácil — uma ou duas repetições extras nas séries duras —, não uma sensação aguda.",
+        "Combine com volume e progressão adequados: nosso artigo sobre volume semanal (atlly.com.br/blog/volume-semanal-musculacao-hipertrofia-ciencia) mostra quanto treinar por grupo muscular para o suplemento ter onde agir.",
+        "Reavalie em 8 a 12 semanas pela performance registrada, não pela balança da primeira semana."
+      ]},
+      { type: "h2", text: "Erros comuns" },
+      { type: "ul", items: [
+        "Tomar só nos dias de treino e esperar saturação.",
+        "Pagar o triplo por uma forma exótica sem evidência de superioridade.",
+        "Esperar resultado sem treino progressivo e proteína suficiente.",
+        "Parar na primeira semana por causa do peso na balança, que é água no músculo.",
+        "Fazer saturação com dose única de 20 g e culpar a creatina pelo desconforto intestinal."
+      ]},
+      { type: "h2", text: "Resumo acionável" },
+      { type: "p", text: "Compre monohidratada, tome 3 a 5 g todos os dias, esqueça o relógio e invista a energia no que realmente constrói: treino com progressão, proteína e sono, como nos nossos guias de musculação masculina (atlly.com.br/blog/musculacao-masculina-guia-completo) e feminina (atlly.com.br/blog/musculacao-feminina-guia-completo). Para registrar cargas, volume e recuperação e enxergar se a progressão está acontecendo, ative o ATLLY Pro em atlly.com.br/ativar." },
+      { type: "h2", text: "Perguntas frequentes" },
+      { type: "h3", text: "Qual a dose certa de creatina por dia?" },
+      { type: "p", text: "Para a maioria, 3 a 5 g/dia de creatina monohidratada, todos os dias. É a faixa de manutenção recomendada pelo posicionamento da ISSN (Kreider e colaboradores, 2017)." },
+      { type: "h3", text: "Precisa fazer saturação de creatina?" },
+      { type: "p", text: "Não. A saturação (cerca de 20 g/dia por 5 a 7 dias) só acelera o enchimento dos estoques; com 3 a 5 g/dia você chega ao mesmo nível em 3 a 4 semanas." },
+      { type: "h3", text: "Creatina faz mal para os rins?" },
+      { type: "p", text: "Em pessoas saudáveis e nas doses estudadas, não há evidência convincente de dano renal. Ela pode elevar a creatinina do exame sem lesão; quem tem doença renal deve decidir com o médico." },
+      { type: "h3", text: "Qual o melhor horário para tomar creatina?" },
+      { type: "p", text: "O que você consegue repetir todos os dias. Antes ou depois do treino faz pouca diferença, porque o efeito depende do estoque muscular acumulado." },
+      { type: "h2", text: "Referências" },
+      { type: "ul", items: [
+        "Kreider RB et al. International Society of Sports Nutrition position stand: safety and efficacy of creatine supplementation in exercise, sport, and medicine. Journal of the International Society of Sports Nutrition, 2017. DOI: 10.1186/s12970-017-0173-z",
+        "Antonio J et al. Common questions and misconceptions about creatine supplementation: what does the scientific evidence really show? Journal of the International Society of Sports Nutrition, 2021. DOI: 10.1186/s12970-021-00412-w",
+        "Delpino FM et al. Influence of age, sex, and type of exercise on the efficacy of creatine supplementation on lean body mass: a systematic review and meta-analysis of randomized clinical trials. Nutrition, 2022. DOI: 10.1016/j.nut.2022.111791",
+        "Burke R et al. The Effects of Creatine Supplementation Combined with Resistance Training on Regional Measures of Muscle Hypertrophy: A Systematic Review with Meta-Analysis. Nutrients, 2023. DOI: 10.3390/nu15092116"
+      ]}
+    ]
+  },
+  {
+    slug: "zona-2-corrida-como-achar-ritmo-sem-laboratorio",
+    title: "Zona 2 na corrida: como achar seu ritmo sem laboratório",
+    description:
+      "Zona 2 explicada sem confusão de modelos: primeiro limiar, teste da conversa, faixa de frequência cardíaca, protocolo prático e erros que anulam o treino leve.",
+    category: "Corrida",
+    publishedAt: "2026-12-31",
+    readingMinutes: 6,
+    blocks: [
+      { type: "p", text: "Resposta direta: zona 2 é o ritmo leve em que você consegue falar frases completas, respirando com algum esforço, mas sem precisar pausar entre as palavras. Para a maioria dos corredores, isso cai perto de 65 a 75% da frequência cardíaca máxima — mas o teste da conversa manda mais que o relógio. Se você não consegue conversar, não é zona 2, por mais que o aplicativo diga o contrário." },
+      { type: "h2", text: "O conceito: primeiro limiar e a confusão dos modelos" },
+      { type: "p", text: "Boa parte da confusão vem de dois modelos com o mesmo nome. No modelo de três zonas usado em muita pesquisa, a zona 1 fica abaixo do primeiro limiar de lactato, a zona 2 é a faixa intermediária entre os dois limiares e a zona 3 é o esforço alto. No modelo de cinco zonas dos relógios e treinadores, a zona 2 é justamente o trabalho aeróbio leve, logo abaixo desse primeiro limiar. Neste artigo, zona 2 é a do relógio: intensidade baixa e sustentável, com lactato próximo ao repouso, em torno de 2 mmol/L ou menos nos atletas estudados. É o ritmo que constrói base aeróbica sem cobrar recuperação de treino duro." },
+      { type: "h2", text: "Por que treinar tão leve funciona" },
+      { type: "p", text: "Atletas de endurance de elite passam a maior parte do tempo exatamente aí. Na revisão de Seiler (2010), atletas nacionais e internacionais que treinavam de 10 a 13 vezes por semana convergiam para cerca de 80% das sessões em baixa intensidade, em torno de 2 mmol/L de lactato, e cerca de 20% dominadas por trabalho intenso. San-Millán e Brooks (2018) mostraram o mecanismo por trás: em atletas profissionais, moderadamente ativos e pacientes com síndrome metabólica, quanto maior a oxidação de gordura durante o exercício, menor o lactato — correlações de -0,97 a -0,98 nos grupos treinados. Treinar abaixo do primeiro limiar é treinar a capacidade de oxidar gordura e poupar glicogênio, a base que sustenta tanto o longão quanto a recuperação entre treinos fortes. Vale a honestidade: o estudo de San-Millán é transversal, compara pessoas diferentes num mesmo momento; ele explica o mecanismo, não prova sozinho que um protocolo específico transforma qualquer pessoa." },
+      { type: "h2", text: "O que as comparações de distribuição mostram" },
+      { type: "ul", items: [
+        "Stöggl e Sperlich (2014) randomizaram 48 atletas bem treinados por 9 semanas: o grupo polarizado, com maioria do treino leve e uma dose de intensidade alta, foi o que mais elevou o VO2 de pico, cerca de 11,7%.",
+        "A meta-análise de Rosenblat, Perrotta e Vicenzino (2019) encontrou vantagem moderada da distribuição polarizada sobre a de limiar, mas com poucos estudos incluídos — direção consistente, amostra pequena.",
+        "A leitura prática para o amador não é copiar o 80/20 de quem treina 12 vezes por semana, e sim o princípio: a maior parte do volume leve de verdade, uma minoria dura de verdade, e pouco tempo na zona cinzenta do meio, que cansa sem entregar o melhor de nenhum dos dois mundos."
+      ]},
+      { type: "h2", text: "Como achar seu ritmo de zona 2 sem laboratório" },
+      { type: "ul", items: [
+        "Teste da conversa: corra 10 minutos em ritmo confortável e fale uma frase longa em voz alta. Se sair completa, com respiração perceptível mas controlada, você está perto. Se precisar cortar a frase para respirar, desacelere 10 a 20 segundos por quilômetro e teste de novo.",
+        "Frequência cardíaca como referência, não como lei: comece mirando 65 a 75% da sua FC máxima real (medida, não estimada por fórmula). Se a conversa falha dentro dessa faixa, a faixa está errada para você, não a conversa.",
+        "Teste de deriva: em uma sessão de 45 a 60 minutos em ritmo constante, compare a FC média da primeira e da segunda metade. Se a FC sobe muito com o mesmo ritmo (deriva acima de cerca de 5%), o ritmo estava acima do seu limiar ou o calor e a fadiga cobraram — ajuste para baixo na próxima.",
+        "Percepção de esforço: zona 2 é 3 a 4 em 10. Você termina com a sensação de que poderia continuar por muito tempo. Se termina aliviado por ter acabado, foi forte demais."
+      ]},
+      { type: "h2", text: "Protocolo prático para montar a semana" },
+      { type: "ul", items: [
+        "Iniciante: 2 sessões de 30 a 40 minutos em zona 2 por semana, mais um treino um pouco mais longo no fim de semana, progredindo 5 minutos por semana. Nosso guia de corrida para iniciantes (atlly.com.br/blog/corrida-para-iniciantes-guia) ajuda a construir essa base.",
+        "Intermediário: 2 a 3 sessões leves somando a maior parte do volume semanal, 1 sessão de qualidade (intervalos ou ritmo) e o longão também em zona 2 na maior parte do tempo.",
+        "Subida e calor mudam o ritmo, não a zona: em ladeira ou dia quente, o pace da zona 2 cai. Quem força o pace do dia frio transforma treino leve em treino de limiar sem perceber.",
+        "Combine com força: duas sessões semanais de força melhoram a economia de corrida, como mostramos no artigo de treino de força para corredores (atlly.com.br/blog/treino-de-forca-para-corredores-economia-lesao), e a zona 2 é o cardio que menos interfere nessa adaptação."
+      ]},
+      { type: "h2", text: "Erros comuns" },
+      { type: "ul", items: [
+        "Correr o leve no ritmo do ego: a zona cinzenta é o erro número um de quem estagna.",
+        "Confiar na zona automática do relógio calculada por idade, sem calibrar pela conversa.",
+        "Achar que zona 2 é perda de tempo por não queimar o máximo de calorias na sessão: o objetivo é adaptação aeróbica acumulada, não gasto agudo.",
+        "Transformar todo longão em teste de ritmo e chegar destruído na semana seguinte.",
+        "Ignorar sono e recuperação: base aeróbica também se constrói entre os treinos, como no nosso artigo de recuperação e readiness (atlly.com.br/blog/recuperacao-readiness-treinar-melhor)."
+      ]},
+      { type: "h2", text: "Resumo acionável" },
+      { type: "p", text: "Na próxima corrida leve, faça o teste da conversa aos 10 minutos e ajuste o ritmo até a frase sair completa. Registre pace, frequência cardíaca e percepção desse dia: esse é o seu ponto de partida real de zona 2, que vai melhorar com as semanas — o mesmo esforço passará a render um ritmo mais rápido, e é assim que você sabe que a base está crescendo. Para acompanhar ritmo, FC, carga semanal e recuperação num só sistema, ative o ATLLY Pro em atlly.com.br/ativar. E para entender o teto que essa base ajuda a elevar, leia nosso artigo sobre VO2máx (atlly.com.br/blog/vo2max-o-que-e-como-estimar-como-treinar)." },
+      { type: "h2", text: "Perguntas frequentes" },
+      { type: "h3", text: "Qual frequência cardíaca é zona 2?" },
+      { type: "p", text: "Como ponto de partida, cerca de 65 a 75% da FC máxima real. Mas a definição fisiológica é ficar abaixo do primeiro limiar de lactato, então o teste da conversa prevalece sobre qualquer faixa genérica." },
+      { type: "h3", text: "Zona 2 é o mesmo que corrida leve?" },
+      { type: "p", text: "Quase: é a parte alta do leve, logo abaixo do primeiro limiar. Caminhada muito fácil fica abaixo; o ritmo em que a conversa quebra já passou. O alvo é o topo do confortável." },
+      { type: "h3", text: "Quanto tempo de zona 2 por semana?" },
+      { type: "p", text: "Para a maioria dos amadores, que a maior parte do volume semanal seja leve: por exemplo, 2 a 3 sessões de 30 a 60 minutos, conforme seu nível, além do longão. Consistência por meses vale mais que uma semana heroica." },
+      { type: "h3", text: "Posso fazer zona 2 na bike ou na esteira inclinada?" },
+      { type: "p", text: "Sim. A adaptação é do sistema aeróbico; bike, remo e caminhada inclinada entregam o estímulo com menos impacto, úteis em semanas de carga alta de corrida ou retorno de lesão." },
+      { type: "h2", text: "Referências" },
+      { type: "ul", items: [
+        "Seiler S. What is best practice for training intensity and duration distribution in endurance athletes? International Journal of Sports Physiology and Performance, 2010;5(3):276-291.",
+        "San-Millán I, Brooks GA. Assessment of Metabolic Flexibility by Means of Measuring Blood Lactate, Fat, and Carbohydrate Oxidation Responses to Exercise in Professional Endurance Athletes and Less-Fit Individuals. Sports Medicine, 2018. DOI: 10.1007/s40279-017-0751-x",
+        "Stöggl T, Sperlich B. Polarized training has greater impact on key endurance variables than threshold, high intensity, or high volume training. Frontiers in Physiology, 2014;5:33.",
+        "Rosenblat MA, Perrotta AS, Vicenzino B. Polarized vs. Threshold Training Intensity Distribution on Endurance Sport Performance: A Systematic Review and Meta-Analysis of Randomized Controlled Trials. Journal of Strength and Conditioning Research, 2019. DOI: 10.1519/JSC.0000000000002618"
+      ]}
+    ]
+  },
+  {
+    slug: "vo2max-o-que-e-como-estimar-como-treinar",
+    title: "VO2máx: o que é, como estimar sem laboratório e como treinar para elevar",
+    description:
+      "VO2máx sem mistério: o que o número significa, teste de Cooper e fórmula por frequência cardíaca para estimar, e o treino que a evidência apoia para melhorar.",
+    category: "Performance e dados",
+    publishedAt: "2026-12-31",
+    readingMinutes: 6,
+    blocks: [
+      { type: "p", text: "Resposta direta: VO2máx é a maior taxa com que seu corpo consegue captar e usar oxigênio durante esforço máximo, medida em mililitros por quilo por minuto (ml/kg/min). Dá para estimar sem laboratório com o teste de Cooper de 12 minutos ou, de forma mais grosseira, pela razão entre frequência cardíaca máxima e de repouso. E dá para elevar com a combinação de base aeróbica leve e intervalos intensos — nenhum dos dois sozinho entrega tudo." },
+      { type: "h2", text: "O conceito: o teto do seu motor aeróbico" },
+      { type: "p", text: "Pense no VO2máx como o tamanho do motor. Ele depende de quanto sangue o coração bombeia por minuto e de quanto oxigênio os músculos extraem desse sangue. Não é o único determinante de performance — economia de movimento e o limiar que você sustenta pesam muito, como mostramos no artigo de força para corredores (atlly.com.br/blog/treino-de-forca-para-corredores-economia-lesao) — mas é o teto sobre o qual todo o resto se apoia. Também é um marcador de saúde: a aptidão cardiorrespiratória está entre os preditores mais fortes de longevidade já medidos." },
+      { type: "h2", text: "Por que o número importa além da performance" },
+      { type: "ul", items: [
+        "Na meta-análise de Kodama e colaboradores (2009), com 33 coortes e mais de 100 mil adultos, cada 1 MET a mais de aptidão cardiorrespiratória (3,5 ml/kg/min) se associou a cerca de 13% menos mortalidade por todas as causas e 15% menos eventos cardiovasculares.",
+        "Mandsager e colaboradores (2018) acompanharam 122.007 adultos que fizeram teste de esteira: a mortalidade caiu de forma contínua conforme a aptidão subia, sem teto de benefício observado, e o grupo de menor aptidão teve risco comparável ou maior que o associado a tabagismo e diabetes na mesma análise.",
+        "A ressalva honesta: são estudos observacionais. Eles mostram associação forte e consistente, não provam que elevar seu número por treino reduz seu risco exatamente na mesma proporção. Ainda assim, sair do grupo menos apto é onde o ganho potencial é maior."
+      ]},
+      { type: "h2", text: "Como estimar sem laboratório" },
+      { type: "h3", text: "Teste de Cooper: 12 minutos" },
+      { type: "p", text: "Kenneth Cooper publicou em 1968 um teste de campo simples: correr a maior distância possível em 12 minutos, em percurso plano e medido. A estimativa é VO2máx = (distância em metros - 504,9) / 44,73. Exemplo: quem cobre 2.400 m em 12 minutos tem VO2máx estimado de cerca de 42,4 ml/kg/min; cada 45 m a mais somam aproximadamente 1 ml/kg/min. No estudo original, com militares da Força Aérea americana, a correlação com a medida de laboratório foi de cerca de 0,90. É um esforço máximo de verdade: aqueça bem, escolha um dia descansado e só faça se já treina e não tem contraindicação para esforço intenso." },
+      { type: "h3", text: "Razão entre FC máxima e FC de repouso" },
+      { type: "p", text: "Uth e colaboradores (2004) mostraram que, em homens treinados, o VO2máx se aproxima de 15,3 vezes a razão entre frequência cardíaca máxima e de repouso. Exemplo: FC máxima de 190 e repouso de 60 dão 15,3 x 3,17, cerca de 48,5 ml/kg/min. É conveniente porque não exige esforço, mas é a estimativa mais grosseira: depende de uma FC máxima real (fórmula por idade erra bastante) e de um repouso medido com calma, e tende a superestimar em pessoas muito treinadas. Use como triagem, não como veredito." },
+      { type: "h3", text: "E o número do relógio?" },
+      { type: "p", text: "Relógios estimam VO2máx a partir de ritmo e frequência cardíaca em corridas registradas, com algoritmos próprios. O valor absoluto pode errar vários ml/kg/min para uma pessoa específica, mas a tendência ao longo de meses, no mesmo aparelho e em condições parecidas, costuma ser informativa. Trate o relógio como termômetro de evolução, e um teste de campo padronizado, repetido a cada 8 a 12 semanas, como sua referência comparável." },
+      { type: "h2", text: "Como treinar para elevar o VO2máx" },
+      { type: "ul", items: [
+        "Base leve consistente: sessões em zona 2 constroem o volume aeróbico que sustenta o teto. Nosso artigo de zona 2 na corrida (atlly.com.br/blog/zona-2-corrida-como-achar-ritmo-sem-laboratorio) ensina a achar esse ritmo sem laboratório.",
+        "Intervalos intensos 1 a 2 vezes por semana: tiros longos como 4 x 4 minutos fortes, com 3 minutos leves entre eles, acumulam tempo perto do teto. A meta-análise de Milanović, Sporiš e Weston (2015) mostrou que o HIIT eleva o VO2máx em média 5,5 ml/kg/min em adultos saudáveis, um pouco acima do treino contínuo; os protocolos estão detalhados no nosso artigo de HIIT e CrossFit para VO2máx (atlly.com.br/blog/hiit-crossfit-vo2max-evidencias-protocolos).",
+        "Progressão com recuperação: intensidade alta todo dia vira intensidade média com fadiga alta. Dias duros precisam de dias leves de verdade entre eles, e o readiness ajuda a decidir, como no artigo de recuperação (atlly.com.br/blog/recuperacao-readiness-treinar-melhor).",
+        "Expectativa realista: iniciantes sobem rápido nos primeiros meses; quem já treina há anos ganha devagar, e manter o número com a idade já é vitória. Genética define parte importante do teto, e comparar seu número com o de outra pessoa diz menos que acompanhar o seu ao longo do tempo."
+      ]},
+      { type: "h2", text: "Erros comuns" },
+      { type: "ul", items: [
+        "Fazer teste máximo sem base de treino ou sem aquecimento, e tirar conclusões de um dia ruim.",
+        "Comparar estimativas de métodos diferentes como se fossem o mesmo número: Cooper, relógio e fórmula de FC podem divergir vários pontos na mesma pessoa.",
+        "Treinar só intervalado e negligenciar o volume leve que sustenta a adaptação.",
+        "Perseguir o número do relógio semana a semana, quando ele oscila com calor, sono e fadiga.",
+        "Ignorar força e economia: dois atletas com o mesmo VO2máx podem ter performances bem diferentes."
+      ]},
+      { type: "h2", text: "Resumo acionável" },
+      { type: "p", text: "Estime seu ponto de partida com um método só — Cooper se você já corre, razão de FC como triagem se não — e repita o mesmo teste em 8 a 12 semanas. Nesse intervalo, some base leve consistente com 1 a 2 sessões intensas por semana e registre tudo: no ATLLY Pro (atlly.com.br/ativar), corrida, força, frequência cardíaca e recuperação ficam no mesmo sistema para você enxergar a tendência real, não o ruído de um dia. Se o objetivo é condicionamento com estrutura pronta, o Guia Funcional + HIIT + CrossFit da loja ATLLY custa R$ 37 em atlly.com.br/aluno." },
+      { type: "h2", text: "Perguntas frequentes" },
+      { type: "h3", text: "Qual é um bom VO2máx?" },
+      { type: "p", text: "Depende de idade e sexo. Como referência grosseira para adultos de 30 a 39 anos, valores perto de 40 ml/kg/min já são bons para homens e muito bons para mulheres, e acima de 50 indicam aptidão alta. Mais útil que a faixa é sua evolução pessoal." },
+      { type: "h3", text: "Como calcular o VO2máx pelo teste de Cooper?" },
+      { type: "p", text: "Corra o máximo que conseguir em 12 minutos e aplique: VO2máx = (distância em metros - 504,9) / 44,73. Cobrir 2.400 m estima cerca de 42,4 ml/kg/min." },
+      { type: "h3", text: "O VO2máx do relógio é confiável?" },
+      { type: "p", text: "Como tendência, sim; como valor absoluto, com cautela. Ele é uma estimativa por algoritmo e pode errar vários ml/kg/min. Confirme com um teste de campo padronizado de tempos em tempos." },
+      { type: "h3", text: "Quanto tempo para aumentar o VO2máx?" },
+      { type: "p", text: "Com treino consistente, mudanças mensuráveis costumam aparecer em 8 a 12 semanas, mais rápido em iniciantes. É o intervalo razoável para repetir o teste e comparar." },
+      { type: "h2", text: "Referências" },
+      { type: "ul", items: [
+        "Cooper KH. A means of assessing maximal oxygen intake: correlation between field and treadmill testing. JAMA, 1968;203(3):201-204.",
+        "Uth N, Sørensen H, Overgaard K, Pedersen PK. Estimation of VO2max from the ratio between HRmax and HRrest: the Heart Rate Ratio Method. European Journal of Applied Physiology, 2004. DOI: 10.1007/s00421-003-0988-y",
+        "Kodama S et al. Cardiorespiratory fitness as a quantitative predictor of all-cause mortality and cardiovascular events in healthy men and women: a meta-analysis. JAMA, 2009. DOI: 10.1001/jama.2009.681",
+        "Mandsager K et al. Association of Cardiorespiratory Fitness With Long-term Mortality Among Adults Undergoing Exercise Treadmill Testing. JAMA Network Open, 2018. DOI: 10.1001/jamanetworkopen.2018.3605",
+        "Milanović Z, Sporiš G, Weston M. Effectiveness of High-Intensity Interval Training (HIT) and Continuous Endurance Training for VO2max Improvements. Sports Medicine, 2015. DOI: 10.1007/s40279-015-0365-0"
+      ]}
+    ]
+  },
+  {
     slug: "volume-semanal-musculacao-hipertrofia-ciencia",
     title: "Volume semanal na musculação: quantas séries por músculo para hipertrofia?",
     description:
