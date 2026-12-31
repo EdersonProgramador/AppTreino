@@ -21,6 +21,62 @@ export type CatalogPlan = {
   discountInCents?: number;
 };
 
+
+/**
+ * Planos reais exibidos de imediato na home enquanto a API responde
+ * (e mantidos se ela falhar/demorar — ex.: cold start). Espelham o
+ * catálogo de produção verificado em 2026-12-30; assim que a API
+ * responde, os dados dela substituem este fallback. O checkout
+ * continua sempre validado pela API — nada é cobrado daqui.
+ * Não existe plano Start.
+ */
+export const FALLBACK_CATALOG_PLANS: CatalogPlan[] = [
+  {
+    code: "Pro",
+    name: "Pro",
+    priceInCents: 8700,
+    billingCycle: "MONTHLY",
+    description: "Treino + corrida + dados em um só lugar",
+    cardBenefits: [
+      "Treino, corrida, caminhada e ciclismo com GPS",
+      "Histórico completo de atividades",
+      "Acompanhamento de progresso e evolução",
+      "ATLLY AI Coach incluído com matrícula ativa",
+      "Eventos, desafios e suporte prioritário"
+    ],
+    badgeLabel: null,
+    isFeatured: true,
+    sortOrder: 0,
+    showOnFunnel: true,
+    featureKeys: [
+      "activity_history",
+      "fixed_training_programs",
+      "walking_engine",
+      "running_engine",
+      "cycling_engine",
+      "progress_tracking"
+    ]
+  },
+  {
+    code: "COACH_PRO_ANNUAL",
+    name: "Coach ATLLY Profissional",
+    priceInCents: 130000,
+    billingCycle: "YEARLY",
+    description: "Painel coach, cadastro de alunos, estúdio de treinos e operação anual.",
+    cardBenefits: [
+      "Painel Coach ATLLY e estúdio de treinos",
+      "Cadastro de alunos vinculados ao coach (sem plano individual)",
+      "Distribuição de programas e agenda",
+      "Corrida, treino ATLLY e histórico para seus alunos"
+    ],
+    badgeLabel: "Coach Pro",
+    isFeatured: false,
+    sortOrder: 90,
+    showOnFunnel: true,
+    featureKeys: []
+  }
+];
+
 export const ASAAS_MIN_CHECKOUT_CENTS = 500;
 export const MAX_ANNUAL_CARD_INSTALLMENTS = 12;
 

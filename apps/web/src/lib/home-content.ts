@@ -21,7 +21,9 @@ export const landingNav = [
   { href: "#modalidades", label: "Modalidades" },
   { href: "#performance", label: "Performance" },
   { href: "#comunidade", label: "Comunidade" },
+  { href: "#guias", label: "Guias" },
   { href: "#planos", label: "Planos" },
+  { href: "/blog", label: "Blog" },
   { href: "#faq", label: "FAQ" }
 ] as const;
 
@@ -30,7 +32,7 @@ export const heroTrustItems = [
   "Dados e histórico centralizados",
   "Diferentes modalidades",
   "Comunidade de atletas",
-  "Garantia de 7 dias"
+  "Planos a partir de R$ 87/mês"
 ] as const;
 
 /**
@@ -306,7 +308,9 @@ export const footerProductLinks = [
   { href: "#performance", label: "Corrida" },
   { href: "#performance", label: "Treinos" },
   { href: "#comunidade", label: "Desafios" },
-  { href: "#comunidade", label: "Comunidade" }
+  { href: "#comunidade", label: "Comunidade" },
+  { href: "#guias", label: "Guias de treino" },
+  { href: "/blog", label: "Blog" }
 ] as const;
 
 export const footerCompanyLinks = [

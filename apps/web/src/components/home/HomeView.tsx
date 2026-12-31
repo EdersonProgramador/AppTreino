@@ -30,6 +30,7 @@ import {
   workoutRows
 } from "../../lib/home-content";
 import { HomePricingSection } from "./HomePricingSection";
+import { HomeBlogSection, HomeGuidesSection } from "./HomeGuidesBlogSections";
 
 const PRIMARY_CTA = "Ativar agora";
 
@@ -541,6 +542,9 @@ export function HomeView({
         </div>
       </section>
 
+      {/* Guias low-ticket */}
+      <HomeGuidesSection />
+
       {/* Planos */}
       <HomePricingSection
         plans={funnelPlans}
@@ -589,6 +593,9 @@ export function HomeView({
         </div>
       </section>
 
+      {/* Blog */}
+      <HomeBlogSection />
+
       {/* CTA final */}
       <section className="home-cta-band border-t border-white/10 px-4 py-16 sm:px-8">
         <div className="mx-auto max-w-6xl text-center">
@@ -606,7 +613,7 @@ export function HomeView({
             {PRIMARY_CTA}
             <ArrowRight size={18} />
           </button>
-          <p className="mt-4 text-xs text-sand-faint">Acesso imediato · Pagamento seguro · Garantia de 7 dias</p>
+          <p className="mt-4 text-xs text-sand-faint">Acesso imediato · Pagamento seguro · Planos a partir de R$ 87/mês</p>
         </div>
       </section>
 
@@ -679,7 +686,7 @@ export function HomeView({
       >
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-3">
           <div className="hidden min-w-0 sm:block">
-            <p className="truncate text-sm font-extrabold text-sand">Comece agora — garantia de 7 dias</p>
+            <p className="truncate text-sm font-extrabold text-sand">Comece agora — planos a partir de R$ 87/mês</p>
             <p className="truncate text-xs text-sand-muted">Acesso imediato · ATLLY Human Performance System</p>
           </div>
           <button type="button" className="ui-btn-primary w-full !min-h-11 shrink-0 !px-4 !text-sm sm:ml-auto sm:w-auto" onClick={() => onStart()}>
