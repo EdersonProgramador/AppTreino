@@ -5,7 +5,7 @@ import { paths } from "../../auth/paths";
 
 /**
  * Guias low-ticket (R$ 37) vendidos na loja da área do aluno.
- * Capas hospedadas no R2 da ATLLY (mesmas dos produtos da loja).
+ * Capas cinematográficas servidas pelo site (public/capas-guias), aprovadas pelo Ederson em 2026-12-30.
  * Sem menção a garantia neste bloco (decisão do Ederson).
  */
 const GUIDES = [
@@ -13,21 +13,21 @@ const GUIDES = [
     title: "Guia de Musculação Masculina",
     text: "Fichas completas com imagens de cada exercício, séries, repetições e progressão de cargas. Comprando este, o Guia Feminino vai junto como bônus.",
     cover:
-      "https://pub-7bceff9c425e44b29161a5f8570c5266.r2.dev/images/1798654616621-efc75bf6-0ef8-46bd-85cb-529850f09626.webp",
+      "/capas-guias/musculacao-masculina.jpg",
     alt: "Capa do Guia de Musculação Masculina ATLLY"
   },
   {
     title: "Guia de Musculação Feminina",
     text: "Treino completo com fichas e imagens profissionais de cada exercício. Comprando este, o Guia Masculino vai junto como bônus.",
     cover:
-      "https://pub-7bceff9c425e44b29161a5f8570c5266.r2.dev/images/1798657732700-6f1c315c-fde3-438e-b296-7aaef51260d3.webp",
+      "/capas-guias/musculacao-feminina.jpg",
     alt: "Capa do Guia de Musculação Feminina ATLLY"
   },
   {
     title: "Guia Funcional + HIIT + CrossFit",
     text: "30 exercícios ilustrados e 12 WODs prontos para treinar em qualquer lugar, com intensidade sob controle.",
     cover:
-      "https://pub-7bceff9c425e44b29161a5f8570c5266.r2.dev/images/1798654646145-71c8e313-18a4-4d96-950b-3818e22c5cef.webp",
+      "/capas-guias/funcional-hiit-crossfit.jpg",
     alt: "Capa do Guia Funcional, HIIT e CrossFit ATLLY"
   }
 ] as const;
