@@ -6,10 +6,14 @@ import { heroTrustItems } from "../../lib/home-content";
 import {
   formatPlanPriceLines,
   getCheckoutMinimumAmountMessage,
+  getDefaultPlanCode,
   getEffectivePriceCents,
+  getMonthlyBaseline,
   isCheckoutEligiblePlan,
   planAllowsCreditCardCheckout,
   planHasPromoDiscount,
+  resolveFunnelDisplayPlans,
+  resolvePlanCodeInCatalog,
   visibleCardBenefits,
   type CatalogPlan
 } from "../../lib/plan-catalog";
@@ -199,13 +203,25 @@ export function SubscriptionFunnelPanel({
     (variant === "student"
       ? "Corrida, outdoor e catálogo de treinos após confirmação do pagamento."
       : "Acesso imediato após confirmação do pagamento.");
-  const selectedPlan = plans.find((plan) => plan.code === selectedPlanCode) ?? null;
+  // Preços sempre visíveis (mesmo mecanismo da home): sem resposta da
+  // API, exibimos o fallback real; a seleção é permitida, mas a
+  // continuação/checkout só liberam com o catálogo confirmado pela API,
+  // para nunca concluir compra com dado de fallback divergente.
+  const { displayPlans, usingFallback } = resolveFunnelDisplayPlans(plans);
+  const displayMonthlyBaseline = monthlyBaseline ?? getMonthlyBaseline(displayPlans);
+  const resolvedSelectedPlanCode = resolvePlanCodeInCatalog(selectedPlanCode, displayPlans);
+  const effectiveSelectedPlanCode = displayPlans.some((plan) => plan.code === resolvedSelectedPlanCode)
+    ? resolvedSelectedPlanCode
+    : getDefaultPlanCode(displayPlans);
+  const selectedPlan = displayPlans.find((plan) => plan.code === effectiveSelectedPlanCode) ?? null;
   const showPlanSection = (step === 1 || showPaymentStep) && (!sequentialCheckout || !paymentStageOpen);
   const showPaymentSection =
     Boolean(showPaymentStep && step === 3 && selectedPlan && checkoutToken) &&
+    !usingFallback &&
     (!sequentialCheckout || paymentStageOpen);
   const selectedPlanCheckoutError = selectedPlan ? getCheckoutMinimumAmountMessage(selectedPlan) : null;
-  const canCheckoutSelectedPlan = selectedPlan ? isCheckoutEligiblePlan(selectedPlan) : false;
+  const canCheckoutSelectedPlan =
+    !usingFallback && selectedPlan ? isCheckoutEligiblePlan(selectedPlan) : false;
   const couponBlocksCheckout = Boolean(stagedCouponCode) && couponValidForSelection === null;
   const resolvedSelectedPlanHasDiscount = selectedPlanHasDiscount || planHasPromoDiscount(selectedPlan);
   const nativeBillingType = toNativeBillingType(billingType);
@@ -261,33 +277,33 @@ export function SubscriptionFunnelPanel({
             <p className="activate-plan-stage__copy">{resolvedPlanCopy}</p>
           </header>
 
-          {plansLoading && plans.length === 0 ? (
-            <p className="activate-plan-loading" aria-busy="true">
-              Carregando planos…
-            </p>
-          ) : plans.length > 0 ? (
-            <div className="activate-plan-grid">
-              {plans.map((plan) => (
-                <PlanCard
-                  key={plan.code}
-                  plan={plan}
-                  catalogPlans={plans}
-                  monthlyBaseline={monthlyBaseline ?? null}
-                  selected={selectedPlanCode === plan.code}
-                  onSelect={() => onSelectPlan(plan.code)}
-                />
-              ))}
-            </div>
-          ) : (
-            <div className="activate-plan-error" role="alert">
-              <p>{plansError ?? "Nenhum plano disponível no momento."}</p>
-              {onRetryPlans ? (
+          <div className="activate-plan-grid" aria-busy={usingFallback && plansLoading ? true : undefined}>
+            {displayPlans.map((plan) => (
+              <PlanCard
+                key={plan.code}
+                plan={plan}
+                catalogPlans={displayPlans}
+                monthlyBaseline={displayMonthlyBaseline}
+                selected={effectiveSelectedPlanCode === plan.code}
+                onSelect={() => onSelectPlan(plan.code)}
+              />
+            ))}
+          </div>
+
+          {usingFallback ? (
+            <p className="activate-plan-loading activate-plan-fallback-hint" role="status">
+              {plansLoading
+                ? "Atualizando preços…"
+                : plansError
+                  ? "Não foi possível atualizar os preços agora — exibindo os valores vigentes. A ativação libera assim que a confirmação voltar."
+                  : "Confirmando os preços para liberar a ativação."}{" "}
+              {!plansLoading && onRetryPlans ? (
                 <button type="button" className="activate-plan-retry" onClick={onRetryPlans}>
                   Tentar novamente
                 </button>
               ) : null}
-            </div>
-          )}
+            </p>
+          ) : null}
 
           {(step === 1 || showPaymentStep) && onApplyCoupon && onCouponDraftChange ? (
             <div className="activate-coupon-box">

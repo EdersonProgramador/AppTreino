@@ -77,6 +77,20 @@ export const FALLBACK_CATALOG_PLANS: CatalogPlan[] = [
   }
 ];
 
+/**
+ * Planos exibidos no funil (/ativar): enquanto a API não responde (ou
+ * se ela falhar), o fallback real fica visível; a resposta da API
+ * substitui. `usingFallback` bloqueia a conclusão da compra — seleção
+ * é permitida, checkout só com catálogo confirmado pela API.
+ */
+export function resolveFunnelDisplayPlans(plans: CatalogPlan[]): {
+  displayPlans: CatalogPlan[];
+  usingFallback: boolean;
+} {
+  if (plans.length > 0) return { displayPlans: plans, usingFallback: false };
+  return { displayPlans: FALLBACK_CATALOG_PLANS, usingFallback: true };
+}
+
 export const ASAAS_MIN_CHECKOUT_CENTS = 500;
 export const MAX_ANNUAL_CARD_INSTALLMENTS = 12;
 
