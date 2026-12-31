@@ -17,6 +17,191 @@ export type BlogArticle = {
 
 export const blogArticles: BlogArticle[] = [
   {
+    slug: "volume-semanal-musculacao-hipertrofia-ciencia",
+    title: "Volume semanal na musculação: quantas séries por músculo para hipertrofia?",
+    description:
+      "O que meta-análises dizem sobre séries semanais por grupo muscular: dose-resposta, retornos decrescentes, como montar a semana e quando o volume vira excesso.",
+    category: "Musculação",
+    publishedAt: "2026-12-30",
+    readingMinutes: 6,
+    guideMention:
+      "Quer sair da teoria com fichas prontas e imagens de cada exercício? Os Guias de Musculação Masculina e Feminina da loja ATLLY custam R$ 37 cada e um inclui o outro como bônus: atlly.com.br/aluno",
+    blocks: [
+      { type: "p", text: "Quantas séries por semana um músculo precisa para crescer? É uma das perguntas mais discutidas da musculação — e uma das poucas com resposta quantitativa razoável na literatura. A boa notícia: você não precisa de volume extremo para evoluir. A notícia honesta: mais volume tende a render mais, mas cada série extra rende menos que a anterior." },
+      { type: "h2", text: "O conceito: volume é dose, e dose tem retorno decrescente" },
+      { type: "p", text: "Volume semanal é o número de séries duras por grupo muscular na semana — séries de trabalho próximas da falha, não aquecimento. Pense nele como dose de um remédio: abaixo de um mínimo, o efeito é pequeno; subindo a dose, o efeito cresce; mas a curva achata. A meta-regressão mais completa até aqui, de Pelland e colaboradores (2026), reuniu 67 estudos e 2.058 participantes e encontrou exatamente isso: o melhor modelo para hipertrofia foi o de raiz quadrada, ou seja, retornos decrescentes sem um platô claro. Na média dos estudos, cada série semanal adicional se associou a cerca de 0,24% a mais de tamanho muscular — e esse ganho marginal diminui conforme o volume sobe." },
+      { type: "h2", text: "O que a evidência mostra, em números" },
+      { type: "ul", items: [
+        "Pouco já funciona: a dose mínima com ganho detectável estimada por Pelland et al. (2026) é de apenas 4 séries semanais por grupo muscular.",
+        "A referência clássica de Schoenfeld, Ogborn e Krieger (2017), com 15 estudos, achou ganhos médios de 5,4% com menos de 5 séries semanais, 6,6% com 5 a 9 e 9,8% com 10 ou mais — uma tendência consistente, embora a comparação por faixas não tenha atingido significância convencional (p = 0,074).",
+        "Em homens treinados, a revisão de Baz-Valle e colaboradores (2022) não encontrou vantagem clara de passar de 20 séries semanais: 12 a 20 séries por grupo apareceram como faixa prática suficiente para a maioria.",
+        "No experimento de Schoenfeld e colaboradores (2019), homens treinados que fizeram 5 séries por exercício cresceram mais que os de 1 série em coxa e flexores do cotovelo — mas força e resistência muscular foram iguais entre os grupos."
+      ]},
+      { type: "p", text: "Juntando as peças: existe dose-resposta, ela é mais inclinada no começo e achata depois. Para a maioria das pessoas, algo entre 8 e 16 séries semanais bem executadas por grupo muscular captura a maior parte do benefício. Acima de 20, o ganho extra existe em média, mas é pequeno, custa tempo e cobra recuperação." },
+      { type: "h2", text: "Como contar séries sem se enganar" },
+      { type: "p", text: "Um detalhe que muda qualquer comparação: séries indiretas. No supino, o tríceps trabalha junto; na remada, o bíceps também. Pelland e colaboradores testaram contar essas séries como 1, como 0 ou como meia série — e a contagem fracionada (0,5) foi a que melhor explicou os resultados. Na prática: se você faz 12 séries semanais de supino e desenvolvimento, seu tríceps já recebeu algo como 6 séries indiretas; ele não precisa de outras 16 diretas para completar a dose." },
+      { type: "h2", text: "Aplicação: montando a semana" },
+      { type: "ul", items: [
+        "Iniciante (até 1 ano): 6 a 10 séries semanais por grupo, divididas em 2 sessões. Técnica e constância valem mais que volume.",
+        "Intermediário: 10 a 16 séries semanais por grupo, em 2 sessões, com progressão de carga registrada.",
+        "Avançado ou músculo prioritário: 16 a 22 séries por período limitado, aceitando que o retorno por série cai — e reduzindo o volume dos demais grupos.",
+        "Séries duras: termine a maioria a 1–3 repetições da falha. A meta-regressão de Robinson e colaboradores (2024) mostrou que, para hipertrofia, quanto mais perto da falha, maior o ganho; série leve demais não conta como dose."
+      ]},
+      { type: "p", text: "Frequência, aliás, é ferramenta e não motor: equalizado o volume semanal, treinar o grupo mais vezes por semana teve efeito pequeno e incerto sobre hipertrofia na análise de Pelland. Dividir em duas sessões serve principalmente para manter a qualidade das séries — 16 séries de peito num dia só costumam virar 8 boas e 8 arrastadas." },
+      { type: "h2", text: "Quando o volume vira excesso" },
+      { type: "p", text: "A ciência ainda não definiu um teto a partir do qual mais volume prejudica o crescimento — acima de 30 a 40 séries semanais os dados são escassos. Mas os sinais práticos de excesso aparecem antes: cargas estagnadas ou caindo por semanas, dor muscular que não passa, sono pior, queda de disposição. Se isso acontece, o problema raramente é falta de volume; é recuperação insuficiente para a dose atual. É aqui que acompanhar readiness ajuda: nosso artigo sobre recuperação e readiness (atlly.com.br/blog/recuperacao-readiness-treinar-melhor) mostra como ajustar o dia sem abandonar o plano." },
+      { type: "h2", text: "Erros comuns" },
+      { type: "ul", items: [
+        "Copiar o volume de atleta avançado sendo iniciante.",
+        "Contar aquecimento e séries leves como volume.",
+        "Somar séries diretas ignorando o trabalho indireto de braços e ombros.",
+        "Aumentar volume sem registrar carga e repetições — sem registro, não há como saber se a dose está funcionando.",
+        "Tratar 10 séries como piso obrigatório: abaixo disso ainda há crescimento, só que menor."
+      ]},
+      { type: "h2", text: "Resumo acionável" },
+      { type: "p", text: "Comece com 8 a 12 séries semanais duras por grupo, divididas em duas sessões. Registre tudo. Se estiver recuperando bem e a progressão travar por algumas semanas, adicione 2 séries ao grupo prioritário — não a todos de uma vez. Volume é uma alavanca, não uma identidade: a dose certa é a maior que você recupera, sustenta e progride. Para estruturar isso em fichas completas, veja também nosso guia de musculação masculina (atlly.com.br/blog/musculacao-masculina-guia-completo) e o guia feminino (atlly.com.br/blog/musculacao-feminina-guia-completo). E para registrar cargas, volume e recuperação num só sistema, ative o ATLLY Pro em atlly.com.br/ativar." },
+      { type: "h2", text: "Perguntas frequentes" },
+      { type: "h3", text: "Quantas séries por semana para hipertrofia?" },
+      { type: "p", text: "Para a maioria, 8 a 16 séries duras por grupo muscular por semana. Iniciantes evoluem bem com 6 a 10; avançados podem testar 16 a 22 em músculos prioritários, com retorno decrescente." },
+      { type: "h3", text: "Mais volume sempre significa mais músculo?" },
+      { type: "p", text: "Em média, sim, mas cada série extra rende menos. Passar de 20 séries semanais raramente mostrou vantagem clara em treinados, e cobra tempo e recuperação." },
+      { type: "h3", text: "Treinar o músculo 2x por semana é melhor que 1x?" },
+      { type: "p", text: "Com o mesmo volume total, a diferença para hipertrofia é pequena. Dividir em duas sessões ajuda a manter a qualidade das séries e acomodar volumes maiores." },
+      { type: "h2", text: "Referências" },
+      { type: "ul", items: [
+        "Pelland JC et al. The Resistance Training Dose Response: Meta-Regressions Exploring the Effects of Weekly Volume and Frequency on Muscle Hypertrophy and Strength Gains. Sports Medicine, 2026. DOI: 10.1007/s40279-025-02344-w",
+        "Schoenfeld BJ, Ogborn D, Krieger JW. Dose-response relationship between weekly resistance training volume and increases in muscle mass. Journal of Sports Sciences, 2017. DOI: 10.1080/02640414.2016.1210197",
+        "Baz-Valle E et al. A Systematic Review of the Effects of Different Resistance Training Volumes on Muscle Hypertrophy. Journal of Human Kinetics, 2022. DOI: 10.2478/hukin-2022-0017",
+        "Schoenfeld BJ et al. Resistance Training Volume Enhances Muscle Hypertrophy but Not Strength in Trained Men. Medicine & Science in Sports & Exercise, 2019. DOI: 10.1249/MSS.0000000000001764",
+        "Robinson ZP et al. Exploring the Dose-Response Relationship Between Estimated Resistance Training Proximity to Failure, Strength Gain, and Muscle Hypertrophy. Sports Medicine, 2024. DOI: 10.1007/s40279-024-02069-2"
+      ]}
+    ]
+  },
+  {
+    slug: "hiit-crossfit-vo2max-evidencias-protocolos",
+    title: "HIIT e CrossFit para VO2máx: o que a ciência sustenta (e como aplicar)",
+    description:
+      "Meta-análises de HIIT, protocolo 4x4, o Tabata original e a evidência real do CrossFit: quanto o VO2máx melhora, protocolos prontos e como não quebrar.",
+    category: "Funcional e HIIT",
+    publishedAt: "2026-12-30",
+    readingMinutes: 6,
+    guideMention:
+      "Quer protocolos prontos e WODs escalados? O Guia Funcional + HIIT + CrossFit da loja ATLLY custa R$ 37, com exercícios ilustrados: atlly.com.br/aluno",
+    blocks: [
+      { type: "p", text: "Treino intervalado de alta intensidade promete muito condicionamento em pouco tempo. A pergunta que importa é quanto dessa promessa a ciência confirma — e como aplicar sem transformar cada sessão num teste de sobrevivência. A resposta curta: HIIT melhora o VO2máx de forma consistente, ganha do treino contínuo por margem modesta, e o CrossFit, especificamente, tem evidência controlada bem mais fina do que o marketing sugere." },
+      { type: "h2", text: "O conceito: VO2máx e por que intervalos funcionam" },
+      { type: "p", text: "VO2máx é a capacidade máxima do corpo de captar e usar oxigênio — um dos melhores marcadores de condicionamento e saúde cardiovascular. Intervalos intensos empurram o coração a trabalhar perto do teto por minutos acumulados, estímulo que o treino moderado raramente entrega. É esse tempo em intensidade alta que parece dirigir a adaptação." },
+      { type: "h2", text: "O que as meta-análises mostram" },
+      { type: "ul", items: [
+        "Milanović, Sporiš e Weston (2015) reuniram 28 estudos e 723 adultos saudáveis: o HIIT elevou o VO2máx em média 5,5 ml/kg/min e o treino contínuo, 4,9 — vantagem direta pequena do HIIT, de 1,2 ml/kg/min. Ou seja: os dois funcionam muito; o intervalo ganha por pouco, não por goleada.",
+        "Em pacientes cardiometabólicos, Weston, Wisløff e Coombes (2014) acharam ganho de VO2pico 3,03 ml/kg/min maior com HIIT que com treino moderado — resultado de protocolos supervisionados em população clínica, não um número para transferir direto ao aluno saudável.",
+        "Tiro longo ou sprint curto? A meta-análise de Oliveira-Nunes e colaboradores (2021), com 19 estudos comparando HIIT e SIT (tiros supramáximos curtos), não encontrou diferença significativa de ganho de VO2máx. A escolha é por tolerância, modalidade e risco articular — não por superioridade comprovada."
+      ]},
+      { type: "h2", text: "Protocolos com nome e sobrenome" },
+      { type: "h3", text: "4x4 norueguês" },
+      { type: "p", text: "No estudo de Helgerud e colaboradores (2007), 40 homens moderadamente treinados treinaram 3x por semana por 8 semanas, com o mesmo trabalho total. Quem fez 4 tiros de 4 minutos a 90–95% da frequência cardíaca máxima, com 3 minutos ativos entre eles, aumentou o VO2máx em 7,2% — significativamente mais que os grupos de treino contínuo. É o protocolo mais defensável para quem quer condicionamento sério: tiros longos o bastante para acumular tempo perto do teto, pausas que permitem repetir com qualidade." },
+      { type: "h3", text: "Tabata: o original não é o da academia" },
+      { type: "p", text: "O estudo de Tabata e colaboradores (1996) usou 7 a 8 tiros de 20 segundos a cerca de 170% do VO2máx em cicloergômetro, 5 dias por semana, em apenas 7 sujeitos treinados. Resultado: VO2máx +7 ml/kg/min e capacidade anaeróbia +28%. O formato 20/10 com agachamento e burpee em intensidade qualquer é só um cronômetro inspirado no estudo — pode ser um bom treino, mas não carrega a evidência do original, e ninguém precisa de 5 sessões exaustivas por semana para evoluir." },
+      { type: "h3", text: "EMOM e AMRAP no CrossFit" },
+      { type: "p", text: "Formatos como EMOM (um movimento a cada minuto) e AMRAP (máximo de repetições num tempo) organizam densidade e esforço. A revisão sistemática de Claudino e colaboradores (2018) mediu a demanda aguda dos WODs: frequência cardíaca de 54% a 98% da máxima e percepção de esforço de 8 a 9 em 10 — alguns WODs são realmente alta intensidade, outros são moderados. Mas, na meta-análise de intervenções, nenhuma variável atingiu resultado significativo: prometer um ganho específico de VO2máx com CrossFit seria extrapolar além dos dados. O ganho aeróbio plausível vem do componente intervalado, o mesmo estudado no HIIT." },
+      { type: "h2", text: "Aplicação: uma semana que funciona sem quebrar" },
+      { type: "ul", items: [
+        "2 a 3 sessões intensas por semana, em dias não consecutivos — é a frequência dos protocolos que geraram os números acima.",
+        "Sessão A (VO2máx): 4x4 minutos forte (percepção 8–9/10, falando só palavras soltas), 3 minutos leve entre tiros. Comece com 3 tiros se for iniciante.",
+        "Sessão B (densidade): EMOM de 12 a 16 minutos alternando movimentos simples e escalados, terminando cada minuto com 15–20 segundos de folga.",
+        "Nos outros dias: musculação, técnica e cardio leve. Empilhar HIIT, WOD pesado e perna máxima no mesmo microciclo soma estressores que nenhum estudo testou juntos.",
+        "Escale sem vergonha: carga, volume, complexidade e impacto são as alavancas. Técnica sob fadiga é onde ombro e lombar pagam a conta — são os locais de lesão mais citados na literatura de CrossFit, com incidência de 1,9 a 3,1 lesões por 1.000 horas."
+      ]},
+      { type: "p", text: "Interferência existe, mas é administrável: a meta-análise de Wilson e colaboradores (2012) mostrou que somar aeróbio ao treino de força atenua principalmente a potência, e que o efeito cresce com frequência e duração do aeróbio. Separar os estímulos mais duros em dias diferentes e controlar o volume de impacto resolve a maior parte do problema. Para começar do zero com segurança, veja nosso guia de funcional, HIIT e CrossFit para iniciantes (atlly.com.br/blog/treino-funcional-hiit-crossfit-iniciantes)." },
+      { type: "h2", text: "Erros comuns" },
+      { type: "ul", items: [
+        "Transformar todo treino em teste máximo: intensidade alta todo dia vira intensidade média com fadiga alta.",
+        "Achar que HIIT dispensa base aeróbia — o treino contínuo quase empata no VO2máx e sustenta a recuperação entre sessões duras.",
+        "Copiar WOD de atleta sem escalar carga e ginástica sob fadiga.",
+        "Subir volume e intensidade ao mesmo tempo, semana após semana, sem semana leve."
+      ]},
+      { type: "h2", text: "Resumo acionável" },
+      { type: "p", text: "Duas sessões intervaladas bem feitas por semana — um 4x4 e um EMOM escalado — entregam a maior parte do benefício comprovado. O resto é constância, técnica e recuperação, que você pode acompanhar junto do treino de força e do readiness no ATLLY Pro (atlly.com.br/ativar). Condicionamento de verdade é o que você sustenta por meses, não o que sobrevive por duas semanas." },
+      { type: "h2", text: "Perguntas frequentes" },
+      { type: "h3", text: "HIIT é melhor que corrida contínua para o VO2máx?" },
+      { type: "p", text: "Um pouco, em média: cerca de 1,2 ml/kg/min a mais nas comparações diretas em adultos saudáveis. Os dois melhoram muito em relação ao sedentarismo; combine os dois em vez de escolher um time." },
+      { type: "h3", text: "Quantas vezes por semana fazer HIIT?" },
+      { type: "p", text: "Para a maioria, 2 a 3 sessões intensas em dias não consecutivos. É a frequência usada nos estudos que demonstraram os ganhos." },
+      { type: "h3", text: "CrossFit melhora o VO2máx?" },
+      { type: "p", text: "Provavelmente ajuda pelo componente intervalado, mas a meta-análise específica de CrossFit não encontrou resultado significativo nas intervenções analisadas. A evidência forte é do HIIT em geral, não da marca." },
+      { type: "h2", text: "Referências" },
+      { type: "ul", items: [
+        "Milanović Z, Sporiš G, Weston M. Effectiveness of High-Intensity Interval Training (HIT) and Continuous Endurance Training for VO2max Improvements. Sports Medicine, 2015. DOI: 10.1007/s40279-015-0365-0",
+        "Helgerud J et al. Aerobic high-intensity intervals improve VO2max more than moderate training. Medicine & Science in Sports & Exercise, 2007. DOI: 10.1249/mss.0b013e3180304570",
+        "Tabata I et al. Effects of moderate-intensity endurance and high-intensity intermittent training on anaerobic capacity and VO2max. Medicine & Science in Sports & Exercise, 1996. DOI: 10.1097/00005768-199610000-00018",
+        "de Oliveira-Nunes SG et al. HIIT vs. SIT: What Is the Better to Improve VO2max? International Journal of Environmental Research and Public Health, 2021. DOI: 10.3390/ijerph182413120",
+        "Claudino JG et al. CrossFit Overview: Systematic Review and Meta-analysis. Sports Medicine – Open, 2018. DOI: 10.1186/s40798-018-0124-5",
+        "Weston KS, Wisløff U, Coombes JS. High-intensity interval training in patients with lifestyle-induced cardiometabolic disease. British Journal of Sports Medicine, 2014. DOI: 10.1136/bjsports-2013-092576"
+      ]}
+    ]
+  },
+  {
+    slug: "treino-de-forca-para-corredores-economia-lesao",
+    title: "Treino de força para corredores: economia de corrida, performance e lesão",
+    description:
+      "O que meta-análises dizem sobre força para corredores: economia de corrida, carga pesada vs pliometria, lesão e um protocolo prático de 2x por semana.",
+    category: "Corrida",
+    publishedAt: "2026-12-30",
+    readingMinutes: 6,
+    guideMention:
+      "Quer a base de força estruturada? Os Guias de Musculação da loja ATLLY custam R$ 37 e um inclui o outro como bônus: atlly.com.br/aluno",
+    blocks: [
+      { type: "p", text: "Corredor que só corre deixa performance na mesa — e, talvez, proteção também. O treino de força é hoje uma das intervenções com melhor suporte científico para quem corre: melhora a economia de corrida, tende a melhorar tempos até 10 km e não deixa ninguém pesado ou lento, como diz o folclore. Este artigo separa o que a evidência sustenta do que ela ainda não provou." },
+      { type: "h2", text: "O conceito: economia de corrida" },
+      { type: "p", text: "Economia de corrida é o custo de oxigênio para sustentar um ritmo. Dois corredores com o mesmo VO2máx podem ter performances bem diferentes se um gasta menos energia por quilômetro. É aí que a força atua: músculos e tendões mais fortes e rígidos devolvem energia elástica a cada passada e recrutam menos fibras para o mesmo ritmo. O VO2máx em si quase não muda com treino de força — o que muda é o quanto você rende com o motor que já tem." },
+      { type: "h2", text: "O que as meta-análises mostram" },
+      { type: "ul", items: [
+        "Blagrove, Howatson e Hayes (2018) revisaram 24 estudos em corredores de meio-fundo e fundo: economia de corrida melhorou de 2% a 8% entre os estudos que a mediram, com tendência de melhora em provas de 1,5 a 10 km — e composição corporal tipicamente inalterada. Nada de ficar pesado.",
+        "Em corredores de alto nível (VO2máx acima de 60), Balsalobre-Fernández e colaboradores (2016) encontraram efeito grande sobre a economia, com programas de 2 a 3 sessões semanais por 8 a 12 semanas combinando força, saltos e sprints curtos.",
+        "Comparando métodos, Eihara e colaboradores (2022) acharam vantagem da força pesada (acima de 70% de 1RM) sobre a pliometria isolada para economia de corrida, com benefício maior em programas de 10 semanas ou mais.",
+        "Llanos-Lagos e colaboradores (2024) reforçaram: carga alta (80% de 1RM ou mais) e métodos combinados melhoraram a economia; carga submáxima isolada e isometria isolada, não. Traduzindo: circuitinho leve com pesinho rosa não é o estímulo que os estudos testaram."
+      ]},
+      { type: "h2", text: "E a prevenção de lesão? A parte honesta" },
+      { type: "p", text: "Aqui é preciso separar duas afirmações. No esporte em geral, as meta-análises de Lauersen e colaboradores (2014; atualização em 2018) mostraram que treino de força reduziu o risco de lesão para cerca de um terço — mas esses estudos são majoritariamente de esportes coletivos e de contato, com lesões agudas. Já na única meta-análise específica em corredores de endurance, Wu e colaboradores (2024) não encontraram redução significativa de lesão com programas de exercício — embora os programas fossem mistos, geralmente leves, sem supervisão e de baixa qualidade metodológica. A frase segura é: força protege no esporte em geral; em corredores especificamente, a evidência direta ainda é inconclusiva. Quem promete que musculação elimina lesão de corrida está vendendo certeza que a ciência não tem — mas força bem dosada segue sendo a aposta mais razoável, e o benefício de performance, esse sim, está bem documentado." },
+      { type: "h2", text: "Aplicação: protocolo de 2x por semana" },
+      { type: "p", text: "Duas sessões curtas bastam para colher o efeito estudado. Um modelo prático, de 35 a 45 minutos:" },
+      { type: "ul", items: [
+        "Sessão A: agachamento ou leg press pesado (4 séries de 4–6 repetições), stiff (3x6), panturrilha em pé com carga (3x8) e prancha lateral (2x30–45s por lado).",
+        "Sessão B: levantamento terra ou hip thrust (4x4–6), afundo ou búlgaro (3x6 por perna), panturrilha sentado (3x10) e 3 séries de 6 saltos baixos com aterrissagem controlada, se suas articulações toleram impacto.",
+        "Carga: pesada de verdade nas séries principais, terminando a 1–3 repetições da falha, com técnica impecável. Progrida a carga aos poucos, como na musculação.",
+        "Duração do bloco: comprometa-se com 10 a 12 semanas antes de julgar o resultado — é o prazo em que os estudos medem o efeito."
+      ]},
+      { type: "h2", text: "Como encaixar sem atrapalhar a corrida" },
+      { type: "p", text: "O medo da interferência é maior que o fenômeno. A meta-análise de Schumann e colaboradores (2022), com 43 estudos, não encontrou prejuízo para força máxima nem hipertrofia ao combinar aeróbio e força; quem sofre um pouco é a potência explosiva, principalmente quando as duas sessões são coladas. Na prática: separe força e corrida-chave por pelo menos 3 horas quando forem no mesmo dia, evite perna pesada na véspera do longão ou do treino de qualidade, e aceite que nas primeiras duas semanas a perna pode ficar mais pesada nos tiros — é adaptação, não regressão. Nenhum estudo definiu o dia perfeito da semana; isso é gestão de fadiga, e acompanhar readiness e carga total ajuda a decidir, como mostramos no artigo de recuperação (atlly.com.br/blog/recuperacao-readiness-treinar-melhor)." },
+      { type: "h2", text: "Erros comuns" },
+      { type: "ul", items: [
+        "Fazer só exercícios leves de core e elástico esperando o efeito dos estudos de carga pesada.",
+        "Estrear força pesada na semana da prova ou no pico de volume de corrida.",
+        "Treinar perna até a falha e destruir os dois treinos de corrida seguintes.",
+        "Desistir na terceira semana porque o ritmo ainda não mudou — o efeito é de bloco, não de sessão."
+      ]},
+      { type: "h2", text: "Resumo acionável" },
+      { type: "p", text: "Duas sessões semanais de força pesada e bem executadas, por 10 a 12 semanas, tendem a deixar sua corrida mais econômica e seus tempos até 10 km melhores, sem custo de massa corporal. Comece leve na carga, pesado na intenção, e registre tudo junto da corrida: no ATLLY Pro (atlly.com.br/ativar), força, corrida e recuperação vivem no mesmo sistema, para a carga total da semana nunca sair do seu controle. Se você ainda está construindo a base, comece pelo nosso guia de corrida para iniciantes (atlly.com.br/blog/corrida-para-iniciantes-guia)." },
+      { type: "h2", text: "Perguntas frequentes" },
+      { type: "h3", text: "Musculação deixa o corredor pesado e lento?" },
+      { type: "p", text: "Nos estudos revisados, composição corporal e VO2máx tipicamente não mudaram, e a economia de corrida melhorou. O efeito observado é o oposto do medo clássico." },
+      { type: "h3", text: "Quantas vezes por semana um corredor deve fazer força?" },
+      { type: "p", text: "A dose com suporte é de 2 a 3 sessões semanais por 8 a 12 semanas. Para a maioria dos corredores amadores, 2 sessões bem feitas já entregam o benefício." },
+      { type: "h3", text: "Força previne lesão de corrida?" },
+      { type: "p", text: "No esporte em geral, a redução de risco é grande e consistente. Em corredores especificamente, a evidência direta ainda é inconclusiva — força é uma aposta razoável, não uma garantia." },
+      { type: "h2", text: "Referências" },
+      { type: "ul", items: [
+        "Blagrove RC, Howatson G, Hayes PR. Effects of Strength Training on the Physiological Determinants of Middle- and Long-Distance Running Performance. Sports Medicine, 2018. DOI: 10.1007/s40279-017-0835-7",
+        "Balsalobre-Fernández C, Santos-Concejero J, Grivas GV. Effects of Strength Training on Running Economy in Highly Trained Runners. Journal of Strength and Conditioning Research, 2016. DOI: 10.1519/JSC.0000000000001316",
+        "Eihara Y et al. Heavy Resistance Training Versus Plyometric Training for Improving Running Economy and Running Time Trial Performance. Sports Medicine – Open, 2022. DOI: 10.1186/s40798-022-00511-1",
+        "Llanos-Lagos C et al. Effect of Strength Training Programs in Middle- and Long-Distance Runners' Economy at Different Running Speeds. Sports Medicine, 2024. DOI: 10.1007/s40279-023-01978-y",
+        "Lauersen JB, Andersen TE, Andersen LB. Strength training as superior, dose-dependent and safe prevention of acute and overuse sports injuries. British Journal of Sports Medicine, 2018. DOI: 10.1136/bjsports-2018-099078",
+        "Wu H et al. Do Exercise-Based Prevention Programs Reduce Injury in Endurance Runners? Sports Medicine, 2024. DOI: 10.1007/s40279-024-01993-7",
+        "Schumann M et al. Compatibility of Concurrent Aerobic and Strength Training for Skeletal Muscle Size and Function. Sports Medicine, 2022. DOI: 10.1007/s40279-021-01587-7"
+      ]}
+    ]
+  },
+  {
     slug: "musculacao-masculina-guia-completo",
     title: "Musculação masculina: guia completo para treinar com método",
     description:
