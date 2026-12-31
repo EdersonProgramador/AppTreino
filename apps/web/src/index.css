@@ -30144,6 +30144,15 @@ html.light .student-app-shell .student-hero-card {
   font-size: 0.875rem;
 }
 
+.activate-plan-fallback-hint {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+  margin-top: 0.75rem;
+  line-height: 1.5;
+}
+
 .activate-plan-error {
   display: grid;
   gap: 0.65rem;
