@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowRight, Check, ChevronRight, Dna, Gauge, HeartPulse, LineChart, Menu, ShieldCheck, TrendingUp, X } from "lucide-react";
+import { ArrowRight, Bike, Check, ChevronRight, Dna, Dumbbell, Flame, Footprints, Gauge, HeartPulse, LineChart, MapPin, Menu, ShieldCheck, Target, TrendingUp, X, Zap } from "lucide-react";
 import { useCatalogPlans } from "../../hooks/useCatalogPlans";
 import { brand } from "../../lib/brand";
 import { formatCnpj, isLegalIdentityPublic, legalMeta } from "../../lib/legal-content";
@@ -80,6 +80,96 @@ function AnimatedLoad({ value }: { value: string }) {
   return <span ref={ref} className="home-telemetry-number">{shown}{suffix}</span>;
 }
 
+
+/* Telemetria viva do hero: valores que sobem ao abrir (exemplo de leitura do sistema). */
+function LiveMetric({ icon: Icon, label, target, decimals = 0, suffix }: { icon: typeof Gauge; label: string; target: number; decimals?: number; suffix: string }) {
+  const [shown, setShown] = useState(0);
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) { setShown(target); return; }
+    let raf = 0; const start = performance.now();
+    const tick = (now: number) => {
+      const t = Math.min(1, (now - start) / 1600);
+      setShown(target * (1 - Math.pow(1 - t, 3)));
+      if (t < 1) raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [target]);
+  return (
+    <div className="modern-live-metric">
+      <Icon size={18} aria-hidden="true" />
+      <strong>{shown.toFixed(decimals).replace(".", ",")}<small>{suffix}</small></strong>
+      <span>{label}</span>
+    </div>
+  );
+}
+
+/* Anel de readiness/recovery que preenche ao entrar na tela. */
+function ScoreRing({ label, value, tone }: { label: string; value: number; tone: string }) {
+  const ref = useRef<HTMLDivElement | null>(null);
+  const [on, setOn] = useState(false);
+  useEffect(() => {
+    const el = ref.current; if (!el) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) { setOn(true); return; }
+    const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { setOn(true); io.disconnect(); } }, { threshold: 0.4 });
+    io.observe(el); return () => io.disconnect();
+  }, []);
+  const c = 2 * Math.PI * 34;
+  return (
+    <div ref={ref} className="modern-ring" data-tone={tone}>
+      <svg viewBox="0 0 84 84" role="img" aria-label={`${label}: ${value} de 100`}>
+        <circle cx="42" cy="42" r="34" className="modern-ring__track" />
+        <circle cx="42" cy="42" r="34" className="modern-ring__value" strokeDasharray={c} strokeDashoffset={on ? c * (1 - value / 100) : c} />
+      </svg>
+      <strong>{value}</strong><span>{label}</span>
+    </div>
+  );
+}
+
+/* Gráfico de evolução que se desenha ao rolar. */
+function EvolutionChart() {
+  const ref = useRef<HTMLDivElement | null>(null);
+  const [on, setOn] = useState(false);
+  useEffect(() => {
+    const el = ref.current; if (!el) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) { setOn(true); return; }
+    const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { setOn(true); io.disconnect(); } }, { threshold: 0.35 });
+    io.observe(el); return () => io.disconnect();
+  }, []);
+  return (
+    <div ref={ref} className={`modern-chart ${on ? "is-on" : ""}`} aria-hidden="true">
+      <svg viewBox="0 0 640 220" preserveAspectRatio="none">
+        <defs>
+          <linearGradient id="modernChartFill" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#ff6a2b" stopOpacity="0.45" />
+            <stop offset="100%" stopColor="#ff6a2b" stopOpacity="0" />
+          </linearGradient>
+          <linearGradient id="modernChartLine" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stopColor="#38bdf8" /><stop offset="55%" stopColor="#34d399" /><stop offset="100%" stopColor="#e8c547" />
+          </linearGradient>
+        </defs>
+        <path className="modern-chart__area" d="M0,190 C70,180 110,150 170,156 C230,162 260,118 330,122 C400,126 430,84 500,76 C560,69 600,44 640,30 L640,220 L0,220 Z" fill="url(#modernChartFill)" />
+        <path className="modern-chart__line" d="M0,190 C70,180 110,150 170,156 C230,162 260,118 330,122 C400,126 430,84 500,76 C560,69 600,44 640,30" fill="none" stroke="url(#modernChartLine)" strokeWidth="4" strokeLinecap="round" />
+        <circle className="modern-chart__dot" cx="640" cy="30" r="7" fill="#e8c547" />
+      </svg>
+      <div className="modern-chart__labels"><span>Semana 1</span><span>Semana 4</span><span>Semana 8</span></div>
+    </div>
+  );
+}
+
+const modalityImages: Record<string, string> = {
+  corrida: "assets/modern/corrida.webp",
+  ciclismo: "assets/modern/ciclismo.webp",
+  musculacao: "assets/modern/forca.webp",
+  hiit: "assets/modern/hiit.webp"
+};
+const marqueeItems = [
+  { icon: MapPin, label: "Corrida" }, { icon: Footprints, label: "Caminhada" },
+  { icon: Bike, label: "Ciclismo" }, { icon: Dumbbell, label: "Musculação" },
+  { icon: Flame, label: "CrossFit" }, { icon: Zap, label: "HIIT" },
+  { icon: Target, label: "Funcional" }, { icon: HeartPulse, label: "Recovery" }
+];
+
 function AtllyLogo({ className = "h-9 w-auto" }: { className?: string }) {
   return <img src={assetUrl("assets/atlly-logo.png")} alt={brand.name} className={className} />;
 }
@@ -150,7 +240,14 @@ export function HomeView({
   }, []);
 
   return (
-    <main ref={scrollRootRef} className="home-landing home-command text-sand">
+    <main ref={scrollRootRef} className="home-landing home-command home-modern text-sand"
+      onPointerMove={(e) => {
+        const card = (e.target as HTMLElement).closest<HTMLElement>(".home-tone-card, .home-panel");
+        if (!card) return;
+        const r = card.getBoundingClientRect();
+        card.style.setProperty("--mx", `${e.clientX - r.left}px`);
+        card.style.setProperty("--my", `${e.clientY - r.top}px`);
+      }}>
       {/* Barra de oportunidade */}
       <div className="home-topbar border-b border-brand-gold/30 bg-gradient-to-r from-black via-[#1a1208] to-black px-5 py-3.5 text-center">
         <p className="text-[11px] font-extrabold uppercase tracking-[0.12em] text-brand-gold sm:text-xs">
@@ -241,7 +338,7 @@ export function HomeView({
       <section id="topo" className="home-hero-command">
         <div
           className="home-hero-command__media"
-          style={{ backgroundImage: `url(${assetUrl("assets/atlly-hero.png")})` }}
+          style={{ backgroundImage: `url(${assetUrl("assets/modern/hero-corrida.webp")})` }}
           aria-hidden="true"
         />
         <div className="home-hero-command__veil" aria-hidden="true" />
@@ -291,8 +388,23 @@ export function HomeView({
               ))}
             </div>
           </div>
+          <div className="modern-live-panel animate-fade-up" style={{ animationDelay: "240ms" }} aria-label="Exemplo de telemetria ao vivo">
+            <LiveMetric icon={MapPin} label="Distância" target={12.4} decimals={1} suffix=" km" />
+            <LiveMetric icon={Gauge} label="Ritmo" target={5.2} decimals={1} suffix=" /km" />
+            <LiveMetric icon={HeartPulse} label="Freq. cardíaca" target={152} suffix=" bpm" />
+            <LiveMetric icon={Flame} label="Calorias" target={846} suffix=" kcal" />
+          </div>
         </div>
       </section>
+
+      {/* Marquee de modalidades */}
+      <div className="modern-marquee" aria-hidden="true">
+        <div className="modern-marquee__track">
+          {[...marqueeItems, ...marqueeItems].map((item, i) => (
+            <span key={i} className="modern-marquee__item"><item.icon size={20} />{item.label}</span>
+          ))}
+        </div>
+      </div>
 
       {/* Prova social */}
       <section className="home-band home-tone home-tone--prova border-y border-white/10" aria-label="Prova social">
@@ -365,9 +477,15 @@ export function HomeView({
           <div className="home-editorial-grid mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-6">
             {modalities.map((item, index) => (
               <article key={item.title} data-tone={modalityTones[index % modalityTones.length]} className={`home-panel home-tone-card group flex h-full flex-col rounded-2xl border border-white/10 p-5 ${[0, 3, 6].includes(index) ? "lg:col-span-3 lg:p-7" : "lg:col-span-2"} ${index === 1 || index === 5 ? "lg:translate-y-5" : ""}`}>
-                <span className="home-card-index" aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
-                <item.icon className="text-brand-gold" size={24} />
-                <h3 className="mt-3 font-display text-lg font-bold uppercase text-sand">{item.title}</h3>
+                {modalityImages[modalityTones[index % modalityTones.length]] ? (
+                  <span className="modern-card-media">
+                    <img src={assetUrl(modalityImages[modalityTones[index % modalityTones.length]])} alt="" width={880} height={634} loading="lazy" decoding="async" />
+                    <span className="modern-card-media__icon"><item.icon size={22} aria-hidden="true" /></span>
+                  </span>
+                ) : (
+                  <span className="modern-card-media modern-card-media--art"><item.icon size={54} aria-hidden="true" /></span>
+                )}
+                <h3 className="mt-4 font-display text-lg font-bold uppercase text-sand">{item.title}</h3>
                 <p className="mt-2 text-sm leading-relaxed text-sand-muted">{item.text}</p>
               </article>
             ))}
@@ -396,6 +514,17 @@ export function HomeView({
                   </article>
                 );
               })}
+            </div>
+            <div className="modern-command-live home-panel rounded-3xl border border-white/10 p-6">
+              <div className="modern-rings">
+                <ScoreRing label="Readiness" value={86} tone="readiness" />
+                <ScoreRing label="Recovery" value={92} tone="recovery" />
+                <ScoreRing label="Performance" value={78} tone="performance" />
+              </div>
+              <div className="modern-command-live__chart">
+                <p className="modern-command-live__title">Evolução das últimas 8 semanas</p>
+                <EvolutionChart />
+              </div>
             </div>
           </div>
 
