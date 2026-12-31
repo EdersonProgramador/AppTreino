@@ -34371,3 +34371,188 @@ html.dark .home-landing.home-command .home-tone .home-eyebrow {
   }
   .home-landing.home-command .ui-btn-primary::after { display: none; }
 }
+
+/* ===== Modernização visível (prévia): hero cinematográfico, textura,
+   marquee, anéis, gráfico, cards com foto, glow no ponteiro ===== */
+.home-modern { position: relative; overflow-x: clip; }
+.home-modern::before { /* grão sutil sobre tudo */
+  content: ""; position: fixed; inset: 0; z-index: 60; pointer-events: none; opacity: .05;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='0.55'/%3E%3C/svg%3E");
+}
+.home-modern .home-hero-command { min-height: min(100svh, 980px); }
+.home-modern .home-hero-command__media {
+  background-size: cover; background-position: center 32%;
+  animation: modern-hero-zoom 18s ease-in-out infinite alternate;
+}
+@keyframes modern-hero-zoom { from { transform: scale(1); } to { transform: scale(1.09); } }
+.home-modern .home-hero-command__veil {
+  background:
+    linear-gradient(100deg, rgba(4,10,24,.94) 0%, rgba(4,10,24,.72) 42%, rgba(4,10,24,.18) 72%, rgba(4,10,24,.55) 100%),
+    linear-gradient(to top, #05070c 2%, transparent 46%),
+    radial-gradient(circle at 78% 22%, rgba(255,106,43,.34), transparent 42%),
+    radial-gradient(circle at 12% 85%, rgba(56,189,248,.22), transparent 40%);
+}
+.home-modern .home-brand-signal { font-size: clamp(2.7rem, 8.5vw, 6.2rem); letter-spacing: -0.01em; }
+.modern-live-panel {
+  margin-top: 2.5rem; display: grid; grid-template-columns: repeat(2, 1fr); gap: 1px;
+  max-width: 46rem; border-radius: 1.25rem; overflow: hidden;
+  border: 1px solid rgba(255,255,255,.22);
+  background: rgba(255,255,255,.14); backdrop-filter: blur(18px) saturate(1.4);
+  box-shadow: 0 30px 70px -30px rgba(0,0,0,.85);
+}
+@media (min-width: 640px) { .modern-live-panel { grid-template-columns: repeat(4, 1fr); } }
+.modern-live-metric { padding: 1rem 1.1rem; background: rgba(5,10,22,.52); display: grid; gap: .15rem; }
+.modern-live-metric svg { color: #38bdf8; }
+.modern-live-metric:nth-child(2) svg { color: #ff6a2b; }
+.modern-live-metric:nth-child(3) svg { color: #f43f7e; }
+.modern-live-metric:nth-child(4) svg { color: #e8c547; }
+.modern-live-metric strong { font-family: var(--font-display, inherit); font-size: 1.65rem; line-height: 1; color: #fff; font-variant-numeric: tabular-nums; }
+.modern-live-metric strong small { font-size: .8rem; color: #c9d6ea; }
+.modern-live-metric span { font-size: .68rem; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: #aebfd8; }
+
+.modern-marquee { overflow: hidden; padding: 1.1rem 0; border-block: 1px solid rgba(232,197,71,.35);
+  background: linear-gradient(90deg, #140b2e, #3b0f2e 30%, #4a1608 55%, #062a33 80%, #140b2e); }
+.modern-marquee__track { display: flex; gap: 3.5rem; width: max-content; animation: modern-marquee 26s linear infinite; }
+.modern-marquee__item { display: inline-flex; align-items: center; gap: .6rem; font-family: var(--font-display, inherit);
+  font-weight: 800; text-transform: uppercase; letter-spacing: .08em; font-size: 1.05rem; color: #f3e9c8; white-space: nowrap; }
+.modern-marquee__item svg { color: #e8c547; }
+@keyframes modern-marquee { to { transform: translateX(-50%); } }
+
+/* divisores diagonais + fusão entre seções */
+.home-modern section.home-tone { position: relative; }
+.home-modern section.home-tone::before {
+  content: ""; position: absolute; inset: 0 0 auto 0; height: 90px; pointer-events: none;
+  background: linear-gradient(to bottom, rgba(5,7,12,.55), transparent);
+}
+.home-modern .home-band { clip-path: polygon(0 0, 100% 26px, 100% 100%, 0 calc(100% - 26px)); padding-block: 5.5rem; }
+
+/* glow que segue o ponteiro */
+.home-modern :is(.home-tone-card, .home-panel) { position: relative; }
+@media (hover: hover) and (pointer: fine) {
+  .home-modern :is(.home-tone-card, .home-panel)::after {
+    content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0;
+    transition: opacity .35s ease;
+    background: radial-gradient(340px circle at var(--mx, 50%) var(--my, 50%),
+      color-mix(in srgb, var(--card-accent, var(--section-accent, #e8c547)) 26%, transparent), transparent 65%);
+  }
+  .home-modern :is(.home-tone-card, .home-panel):hover::after { opacity: 1; }
+}
+
+/* cards de modalidade com foto */
+.modern-card-media { position: relative; display: block; margin: -1.25rem -1.25rem 0; overflow: hidden;
+  border-radius: 1rem 1rem 0 0; aspect-ratio: 880 / 560; background: #0b101c; }
+@media (min-width: 1024px) { .modern-card-media { margin: -1.75rem -1.75rem 0; } }
+.modern-card-media img { width: 100%; height: 100%; object-fit: cover; display: block;
+  transition: transform .8s cubic-bezier(.22,1,.36,1); }
+.home-tone-card:hover .modern-card-media img { transform: scale(1.08); }
+.modern-card-media::after { content: ""; position: absolute; inset: 0;
+  background: linear-gradient(to top, rgba(5,7,12,.88), transparent 55%),
+    linear-gradient(120deg, color-mix(in srgb, var(--card-accent, #e8c547) 34%, transparent), transparent 60%); }
+.modern-card-media__icon { position: absolute; left: 1rem; bottom: .9rem; z-index: 1; display: grid; place-items: center;
+  width: 2.9rem; height: 2.9rem; border-radius: .9rem; color: #fff;
+  background: color-mix(in srgb, var(--card-accent, #e8c547) 78%, #05070c);
+  box-shadow: 0 14px 30px -12px rgba(0,0,0,.8); }
+.modern-card-media--art { display: grid; place-items: center; color: var(--card-accent, #e8c547);
+  background:
+    radial-gradient(circle at 25% 20%, color-mix(in srgb, var(--card-accent, #e8c547) 42%, transparent), transparent 55%),
+    radial-gradient(circle at 85% 90%, rgba(56,189,248,.28), transparent 50%),
+    linear-gradient(140deg, #131c33, #0a0f1e); }
+.modern-card-media--art svg { filter: drop-shadow(0 10px 24px rgba(0,0,0,.6)); }
+
+/* Command Center vivo: anéis + gráfico */
+.modern-command-live { margin-top: 1.25rem; display: grid; gap: 1.75rem; align-items: center;
+  background: linear-gradient(135deg, rgba(6,42,51,.75), rgba(10,16,34,.9) 55%, rgba(38,16,64,.75)) !important;
+  backdrop-filter: blur(10px); }
+@media (min-width: 900px) { .modern-command-live { grid-template-columns: auto 1fr; } }
+.modern-rings { display: flex; gap: 1.4rem; justify-content: center; flex-wrap: wrap; }
+.modern-ring { position: relative; width: 104px; text-align: center; display: grid; justify-items: center; }
+.modern-ring svg { width: 104px; height: 104px; transform: rotate(-90deg); }
+.modern-ring circle { fill: none; stroke-width: 8; stroke-linecap: round; }
+.modern-ring__track { stroke: rgba(255,255,255,.12); }
+.modern-ring__value { stroke: var(--ring, #e8c547); transition: stroke-dashoffset 1.6s cubic-bezier(.22,1,.36,1);
+  filter: drop-shadow(0 0 10px var(--ring, #e8c547)); }
+.modern-ring[data-tone="readiness"] { --ring: #38bdf8; }
+.modern-ring[data-tone="recovery"] { --ring: #34d399; }
+.modern-ring[data-tone="performance"] { --ring: #ff6a2b; }
+.modern-ring strong { position: absolute; top: 34px; font-size: 1.7rem; color: #fff; font-variant-numeric: tabular-nums; }
+.modern-ring span { margin-top: .35rem; font-size: .68rem; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: #c9d6ea; }
+.modern-command-live__title { font-weight: 800; text-transform: uppercase; letter-spacing: .12em; font-size: .78rem; color: #e8c547; margin-bottom: .75rem; }
+.modern-chart svg { width: 100%; height: 170px; display: block; }
+.modern-chart__line { stroke-dasharray: 900; stroke-dashoffset: 900; }
+.modern-chart.is-on .modern-chart__line { animation: modern-draw 2.2s cubic-bezier(.22,1,.36,1) forwards; }
+.modern-chart__area { opacity: 0; }
+.modern-chart.is-on .modern-chart__area { animation: modern-fade 1.2s ease .7s forwards; }
+.modern-chart__dot { opacity: 0; }
+.modern-chart.is-on .modern-chart__dot { animation: modern-fade .4s ease 2s forwards; }
+@keyframes modern-draw { to { stroke-dashoffset: 0; } }
+@keyframes modern-fade { to { opacity: 1; } }
+.modern-chart__labels { display: flex; justify-content: space-between; font-size: .72rem; font-weight: 700; color: #aebfd8; margin-top: .4rem; }
+
+/* reveal mais visível */
+.home-modern .premium-reveal { transform: translateY(46px) scale(.985); filter: blur(6px); }
+.home-modern .premium-reveal.is-revealed { transform: none; filter: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .home-modern .home-hero-command__media, .modern-marquee__track { animation: none; }
+  .modern-chart__line { stroke-dashoffset: 0; } .modern-chart__area, .modern-chart__dot { opacity: 1; }
+  .modern-ring__value { transition: none; }
+  .home-modern .premium-reveal { transform: none; filter: none; }
+}
+
+/* ===== OUSADO v2 (prévia PR #45): campanha esportiva ===== */
+.home-modern{counter-reset:bold-sec;overflow-x:clip}
+.home-modern .home-hero-command{min-height:100svh;display:flex;align-items:center}
+.home-modern .home-hero-command__media{animation:modern-hero-zoom 14s ease-in-out infinite alternate}
+.bold-hero-word{position:absolute;inset:auto -2% 4% auto;z-index:1;font-family:Syne,sans-serif;font-weight:800;font-size:clamp(7rem,26vw,22rem);line-height:.8;letter-spacing:-.04em;color:transparent;-webkit-text-stroke:2px rgba(232,197,71,.34);pointer-events:none;animation:bold-drift 16s ease-in-out infinite alternate}
+@keyframes bold-drift{from{transform:translateX(2%)}to{transform:translateX(-3%)}}
+.home-modern .home-brand-signal{font-size:clamp(2.9rem,10.5vw,7.5rem)!important;line-height:.92!important;text-transform:uppercase}
+.bold-hero-line{background:linear-gradient(92deg,#e8c547,#ff6a2b,#f43f7e,#38bdf8,#e8c547);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:bold-flow 7s linear infinite}
+@keyframes bold-flow{to{background-position:220% 0}}
+.home-modern .modern-live-panel{transform:perspective(900px) rotateX(4deg);box-shadow:0 30px 80px rgba(0,0,0,.55)}
+.home-modern .modern-live-metric strong,.home-modern .home-telemetry-number{font-size:clamp(1.6rem,4vw,2.4rem)}
+.home-modern .modern-marquee{padding:1.1rem 0;background:linear-gradient(90deg,#b8912a,#ff6a2b,#f43f7e);transform:rotate(-1.2deg) scale(1.03)}
+.home-modern .modern-marquee__item{font-size:clamp(1.1rem,3vw,1.7rem);font-weight:800;text-transform:uppercase;color:#140a02}
+.home-modern section.home-tone{position:relative;clip-path:polygon(0 0,100% 1.6vw,100% 100%,0 calc(100% - 1.6vw));padding-top:6rem;padding-bottom:6rem}
+.home-modern section.home-tone::before{counter-increment:bold-sec;content:counter(bold-sec,decimal-leading-zero);position:absolute;top:.5rem;right:1rem;font-family:Syne,sans-serif;font-weight:800;font-size:clamp(5rem,16vw,13rem);line-height:1;color:transparent;-webkit-text-stroke:2px color-mix(in srgb,var(--section-accent,#e8c547) 42%,transparent);opacity:.5;pointer-events:none}
+.home-modern section.home-tone h2.ui-display{font-size:clamp(2.2rem,6.5vw,4.6rem)!important;line-height:.98!important;max-width:12ch}
+.home-modern .home-tone--modalidades{--bg-a:#3b1478;--bg-b:#12063a}
+.home-modern .home-tone--performance{--bg-a:#045a52;--bg-b:#02202e}
+.home-modern .home-tone--comunidade{--bg-a:#471a8a;--bg-b:#170736}
+.home-modern .home-tone--guias{--bg-a:#57153f;--bg-b:#1c0718}
+.home-modern .home-tone--sistema{--bg-a:#5a2408;--bg-b:#1d0a12}
+@media(max-width:1023px){
+ .home-modern #modalidades .home-editorial-grid{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:1rem;margin-inline:-1rem;padding-inline:1rem;scrollbar-width:none}
+ .home-modern #modalidades .home-editorial-grid>*{flex:0 0 82%;scroll-snap-align:center}
+}
+.home-modern #modalidades .modern-card-media{min-height:220px}
+.home-modern #modalidades .home-panel{transition:transform .35s,box-shadow .35s}
+.home-modern #modalidades .home-panel:hover,.home-modern #modalidades .home-panel:active{transform:translateY(-8px) scale(1.02);box-shadow:0 24px 60px color-mix(in srgb,var(--section-accent) 45%,transparent)}
+.home-modern .modern-command-live{padding:2.2rem;border-radius:2rem;background:linear-gradient(145deg,rgba(4,60,56,.9),rgba(2,20,34,.94));box-shadow:0 40px 100px rgba(0,0,0,.5)}
+.home-modern .modern-ring{transform:scale(1.25);margin:1rem}
+.home-modern .modern-chart svg{filter:drop-shadow(0 0 14px rgba(56,189,248,.55))}
+.home-modern .home-guide-card{transition:transform .4s}
+.home-modern .home-guide-card:nth-child(1){transform:rotate(-2deg)}
+.home-modern .home-guide-card:nth-child(3){transform:rotate(2deg)}
+.home-modern .home-guide-card:hover{transform:rotate(0) translateY(-10px) scale(1.03)}
+.home-modern .home-guide-cover{box-shadow:0 30px 60px rgba(0,0,0,.55)}
+.home-modern .home-guide-price{font-size:3rem!important;line-height:1}
+.home-modern .ui-btn-primary{min-height:56px;font-size:1.05rem;box-shadow:0 14px 40px rgba(232,197,71,.4)}
+@media(prefers-reduced-motion:reduce){.bold-hero-word,.bold-hero-line,.home-modern .home-hero-command__media{animation:none}.home-modern .home-guide-card{transform:none}}
+
+/* ===== OUSADO v3 (prévia PR #45): foto do hero e das modalidades aparecendo bem ===== */
+.home-modern .home-hero-command__media{display:block;overflow:hidden}
+.home-modern .home-hero-command__media img{width:100%;height:100%;object-fit:cover;object-position:68% 30%;display:block;filter:saturate(1.12) contrast(1.05)}
+@media(max-width:767px){.home-modern .home-hero-command__media img{object-position:50% 18%}}
+.home-modern .home-hero-command__veil{background:
+  linear-gradient(100deg,rgba(4,10,24,.92) 0%,rgba(4,10,24,.62) 38%,rgba(4,10,24,.08) 66%,rgba(4,10,24,.28) 100%),
+  linear-gradient(to top,#05070c 1%,transparent 40%),
+  radial-gradient(circle at 82% 18%,rgba(255,106,43,.26),transparent 42%)}
+@media(max-width:767px){.home-modern .home-hero-command__veil{background:
+  linear-gradient(to top,rgba(4,10,24,.94) 0%,rgba(4,10,24,.55) 46%,rgba(4,10,24,.05) 78%),
+  radial-gradient(circle at 85% 12%,rgba(255,106,43,.24),transparent 45%)}}
+.home-modern .modern-card-media img{object-position:center 32%;filter:saturate(1.1) contrast(1.04)}
+.home-modern .modern-card-media::after{background:
+  linear-gradient(to top,rgba(5,7,12,.72),transparent 42%),
+  linear-gradient(120deg,color-mix(in srgb,var(--card-accent,#e8c547) 20%,transparent),transparent 55%)}
+.home-modern #modalidades .modern-card-media{min-height:240px}
+@media(prefers-reduced-motion:reduce){.home-modern .home-hero-command__media{animation:none}}
