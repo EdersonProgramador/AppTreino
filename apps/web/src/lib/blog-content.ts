@@ -17,6 +17,199 @@ export type BlogArticle = {
 
 export const blogArticles: BlogArticle[] = [
   {
+    slug: "proteina-por-dia-gramas-por-kg-ganhar-massa-emagrecer",
+    title: "Proteína por dia: quantos gramas por kg para ganhar massa e emagrecer",
+    description:
+      "Conta direta de proteína: 1,6 a 2,2 g/kg para hipertrofia, faixa maior no déficit, tabela por peso corporal e como distribuir nas refeições sem desperdício.",
+    category: "Nutrição esportiva",
+    publishedAt: "2027-01-01",
+    readingMinutes: 6,
+    guideMention:
+      "Proteína constrói quando o treino pede construção. Para fichas prontas com imagens de cada exercício, os Guias de Musculação Masculina e Feminina da loja ATLLY custam R$ 37 cada e um inclui o outro como bônus: atlly.com.br/aluno",
+    blocks: [
+      { type: "p", text: "Resposta direta: quem treina força e quer ganhar massa deve mirar cerca de 1,6 a 2,2 gramas de proteína por quilo de peso corporal por dia. Para 70 kg, isso dá de 112 a 154 g/dia. Em déficit calórico para emagrecer preservando músculo, a faixa útil sobe um pouco. Abaixo de 1,4 g/kg, você provavelmente está deixando resultado na mesa; muito acima de 2,2 g/kg, o ganho extra é pequeno para a maioria." },
+      { type: "h2", text: "O conceito: proteína é matéria-prima, treino é o pedido" },
+      { type: "p", text: "O músculo vive em equilíbrio entre construção (síntese de proteína muscular) e quebra. O treino de força aumenta a sensibilidade do músculo aos aminoácidos por 24 a 48 horas, e a proteína da dieta fornece o material para fechar esse balanço positivo. Sem estímulo, proteína extra vira apenas caloria; sem proteína suficiente, o estímulo rende menos. É por isso que a recomendação para quem treina é o dobro da recomendação geral de 0,8 g/kg/dia, que foi desenhada para evitar deficiência em pessoas sedentárias, não para otimizar hipertrofia." },
+      { type: "h2", text: "O que a evidência mostra sobre a dose" },
+      { type: "ul", items: [
+        "A meta-análise de Morton e colaboradores (2018), com 49 estudos e 1.863 participantes em treino de força, encontrou um ponto de inflexão em torno de 1,62 g/kg/dia: acima disso, os ganhos adicionais de massa livre de gordura praticamente desapareceram na média. O intervalo de confiança foi largo (até cerca de 2,2 g/kg), e é daí que vem a faixa prática de 1,6 a 2,2 g/kg — o teto da faixa cobre quem responde acima da média.",
+        "O posicionamento da International Society of Sports Nutrition (Jäger e colaboradores, 2017) considera 1,4 a 2,0 g/kg/dia suficiente para a maioria das pessoas que se exercitam, com doses por refeição de 20 a 40 g distribuídas a cada 3 a 4 horas.",
+        "No déficit, a lógica muda: com menos energia disponível, mais aminoácidos são queimados como combustível, e proteger o músculo pede mais proteína. A revisão de Helms, Aragon e Fitschen (2014) para atletas magros em preparação recomenda 2,3 a 3,1 g por quilo de massa livre de gordura — para a maioria das pessoas em emagrecimento comum, isso se traduz em mirar o topo da faixa, em torno de 2,0 a 2,4 g/kg de peso corporal, ajustando pela composição corporal.",
+        "Idade também importa: o efeito da suplementação proteica diminui com a idade na análise de Morton, e adultos mais velhos tendem a precisar de doses por refeição maiores para estimular a síntese na mesma magnitude."
+      ]},
+      { type: "h2", text: "Tabela prática por peso corporal" },
+      { type: "ul", items: [
+        "60 kg: hipertrofia 96 a 132 g/dia; emagrecimento 120 a 144 g/dia.",
+        "70 kg: hipertrofia 112 a 154 g/dia; emagrecimento 140 a 168 g/dia.",
+        "80 kg: hipertrofia 128 a 176 g/dia; emagrecimento 160 a 192 g/dia.",
+        "90 kg: hipertrofia 144 a 198 g/dia; emagrecimento 180 a 216 g/dia.",
+        "Se o percentual de gordura é alto, calcule pelo peso-alvo ou pela massa livre de gordura estimada, não pelo peso total: usar o peso total infla a meta sem necessidade."
+      ]},
+      { type: "h2", text: "Distribuição: o total manda, a divisão ajuda" },
+      { type: "p", text: "O total diário é o fator dominante, mas distribuir em 3 a 5 refeições com 0,3 a 0,5 g/kg cada uma — para 70 kg, refeições de 21 a 35 g de proteína — estimula a síntese repetidas vezes e facilita bater a meta sem uma refeição gigante. O padrão mais comum de erro é o café da manhã quase sem proteína e o jantar com metade da meta do dia. Corrigir a primeira refeição costuma ser a alavanca mais simples: ovos, iogurte grego, queijo cottage ou um shake resolvem. A janela pós-treino existe, mas é larga: se você comeu proteína nas 3 a 4 horas anteriores ao treino, não há urgência de segundos; a próxima refeição completa resolve." },
+      { type: "h2", text: "Aplicação prática: protocolo de 2 semanas" },
+      { type: "ul", items: [
+        "Calcule sua meta: peso (ou peso-alvo) multiplicado por 1,8 para começar — o meio da faixa. Para 70 kg, 126 g/dia.",
+        "Divida por 4 refeições: cerca de 30 g de proteína em cada uma. Monte cada refeição em torno de uma fonte âncora (frango, ovos, peixe, carne, iogurte, tofu, whey).",
+        "Registre por 7 dias sem tentar ser perfeito. A maioria das pessoas descobre que estava 30 a 50 g abaixo da meta, quase sempre no café da manhã e no lanche.",
+        "Ajuste com uma adição fixa — um shake ou uma porção de iogurte grego — em vez de redesenhar a dieta inteira. Constância de 90% da meta todos os dias vence 100% em dias alternados.",
+        "Combine com volume de treino adequado: nosso artigo sobre volume semanal (atlly.com.br/blog/volume-semanal-musculacao-hipertrofia-ciencia) mostra quanto treinar para a proteína ter onde agir, e o de creatina (atlly.com.br/blog/creatina-dose-saturacao-horario-evidencia) cobre o outro suplemento com evidência sólida."
+      ]},
+      { type: "h2", text: "Erros comuns" },
+      { type: "ul", items: [
+        "Contar só o shake e ignorar o resto do dia: a meta é do total, não do suplemento.",
+        "Mirar 3 g/kg e sacrificar carboidrato a ponto de o treino render menos: performance também constrói músculo.",
+        "Calcular pelo peso total com percentual de gordura alto e concluir que a meta é impossível.",
+        "Concentrar quase tudo no jantar e passar a manhã em jejum proteico.",
+        "Achar que proteína alta prejudica rins saudáveis: nas faixas estudadas, o posicionamento da ISSN não encontra dano em pessoas saudáveis; quem tem doença renal decide com o médico, não por artigo."
+      ]},
+      { type: "h2", text: "Resumo acionável" },
+      { type: "p", text: "Multiplique seu peso por 1,8, divida em 4 refeições e corrija o café da manhã primeiro. Em déficit, suba para perto de 2,2 g/kg. Para registrar treino, cargas e recuperação e enxergar se a combinação treino mais proteína está funcionando, ative o ATLLY Pro em atlly.com.br/ativar. E se a estrutura do treino ainda é o gargalo, os guias de musculação masculina (atlly.com.br/blog/musculacao-masculina-guia-completo) e feminina (atlly.com.br/blog/musculacao-feminina-guia-completo) organizam a semana." },
+      { type: "h2", text: "Perguntas frequentes" },
+      { type: "h3", text: "Quantos gramas de proteína por kg para ganhar massa?" },
+      { type: "p", text: "Cerca de 1,6 a 2,2 g/kg/dia. A meta-análise de Morton e colaboradores (2018) achou o ponto de retorno decrescente em torno de 1,62 g/kg, com o intervalo se estendendo até aproximadamente 2,2 g/kg." },
+      { type: "h3", text: "E para emagrecer sem perder músculo?" },
+      { type: "p", text: "Mire o topo da faixa ou um pouco acima, em torno de 2,0 a 2,4 g/kg/dia, mantendo o treino de força. Quanto mais magra a pessoa e maior o déficit, maior a necessidade relativa." },
+      { type: "h3", text: "Preciso de whey para bater a meta?" },
+      { type: "p", text: "Não. Whey é conveniência, não requisito. Se a comida resolve o total diário com fontes variadas, o resultado é o mesmo; o shake ajuda quem não consegue fechar a conta com refeições." },
+      { type: "h3", text: "Proteína em excesso vira gordura?" },
+      { type: "p", text: "Caloria em excesso vira gordura, venha de onde vier. Proteína tem custo de digestão mais alto e sacia mais, então na prática ela é o macro que menos empurra para o excesso — mas não é isenta de calorias." },
+      { type: "h2", text: "Referências" },
+      { type: "ul", items: [
+        "Morton RW et al. A systematic review, meta-analysis and meta-regression of the effect of protein supplementation on resistance training-induced gains in muscle mass and strength in healthy adults. British Journal of Sports Medicine, 2018;52(6):376-384. DOI: 10.1136/bjsports-2017-097608",
+        "Jäger R et al. International Society of Sports Nutrition Position Stand: protein and exercise. Journal of the International Society of Sports Nutrition, 2017;14:20. DOI: 10.1186/s12970-017-0177-8",
+        "Helms ER, Aragon AA, Fitschen PJ. Evidence-based recommendations for natural bodybuilding contest preparation: nutrition and supplementation. Journal of the International Society of Sports Nutrition, 2014;11:20. DOI: 10.1186/1550-2783-11-20"
+      ]}
+    ]
+  },
+  {
+    slug: "push-pull-legs-3x-4x-6x-qual-divisao",
+    title: "Push pull legs 3x, 4x ou 6x: qual divisão combina com sua agenda",
+    description:
+      "Push pull legs sem dogma: o que a ciência diz sobre frequência por músculo, como montar a divisão em 3, 4 e 6 dias e qual versão entrega volume com qualidade.",
+    category: "Musculação",
+    publishedAt: "2027-01-01",
+    readingMinutes: 6,
+    guideMention:
+      "Divisão boa é a que você cumpre toda semana. Para fichas prontas com imagens de cada exercício, os Guias de Musculação Masculina e Feminina da loja ATLLY custam R$ 37 cada e um inclui o outro como bônus: atlly.com.br/aluno",
+    blocks: [
+      { type: "p", text: "Resposta direta: push pull legs funciona bem em 6 dias (cada músculo 2x por semana) e razoavelmente em 3 dias (cada músculo 1x, com sessões mais longas). Em 4 dias, a divisão clássica quebra o ritmo — nesse caso, upper/lower costuma encaixar melhor. Mas o ponto que a ciência sustenta é outro: o que mais importa é o volume semanal por músculo feito com qualidade; a divisão é só o veículo para entregar esse volume na sua agenda real." },
+      { type: "h2", text: "O conceito: empurrar, puxar, pernas" },
+      { type: "p", text: "A lógica do push pull legs é agrupar por padrão de movimento: push reúne peito, ombro anterior e tríceps (supino, desenvolvimento, mergulho); pull reúne costas, ombro posterior e bíceps (remadas, puxadas, rosca); legs reúne quadríceps, posteriores, glúteos e panturrilha (agachamento, leg press, stiff). O agrupamento evita sobrepor músculos sinergistas em dias seguidos: o tríceps que trabalhou no supino descansa enquanto você puxa. É uma organização elegante — mas organização não é estímulo. O estímulo é série dura perto da falha, progressão de carga e volume semanal suficiente, como detalhamos no artigo de volume semanal (atlly.com.br/blog/volume-semanal-musculacao-hipertrofia-ciencia)." },
+      { type: "h2", text: "O que a evidência diz sobre frequência" },
+      { type: "ul", items: [
+        "A meta-análise de Schoenfeld, Ogborn e Krieger (2016), com 10 estudos, sugeriu vantagem em treinar cada músculo 2x por semana em vez de 1x, e essa conclusão virou regra de academia.",
+        "A atualização dos mesmos autores (Schoenfeld, Grgic e Krieger, 2019), com 25 estudos, refinou o quadro: quando o volume semanal total é igualado, a frequência por si só não muda a hipertrofia de forma significativa. Frequências maiores venciam nos estudos em que também entregavam mais volume.",
+        "Para força, a meta-análise de Grgic e colaboradores (2018), com 22 estudos, encontrou o mesmo padrão: frequências maiores associadas a mais força, efeito que desaparece quando o volume é igualado.",
+        "Leitura prática: 2x por músculo não é magia fisiológica, é logística. Dividir 16 séries semanais de peito em duas sessões de 8 mantém qualidade, carga e técnica melhor do que 16 séries seguidas no mesmo dia, quando as últimas já saem degradadas. A divisão certa é a que deixa você acumular volume de qualidade sem faltar."
+      ]},
+      { type: "h2", text: "Versão 6 dias: o push pull legs clássico" },
+      { type: "p", text: "Push, pull, legs, descanso, push, pull, legs — ou seis dias seguidos com um de descanso. Cada músculo recebe estímulo 2x por semana, com sessões de 60 a 90 minutos. É a versão para quem tem tempo, gosta de treinar quase todo dia e já passou da fase inicial: o volume semanal por músculo pode chegar a 12 a 20 séries sem sessões intermináveis. O custo é recuperação: sono, proteína (atlly.com.br/blog/proteina-por-dia-gramas-por-kg-ganhar-massa-emagrecer) e gestão de fadiga viram parte do programa, e faltar dois dias desmonta a semana inteira. Se sua rotina real entrega 4 dias bons, forçar 6 dias medíocres é pior." },
+      { type: "h2", text: "Versão 3 dias: uma vez por músculo, sessão completa" },
+      { type: "p", text: "Push na segunda, pull na quarta, legs na sexta. Cada músculo 1x por semana, o que exige sessões mais densas: 12 a 16 séries para os grupos grandes no mesmo dia, com os exercícios compostos primeiro, enquanto a energia está alta. Para iniciantes e intermediários com agenda apertada, funciona bem melhor do que o preconceito sugere — a evidência de frequência igualada por volume está do seu lado. A alternativa em 3 dias é o full body, que distribui o mesmo volume em 3 estímulos por músculo; para quem falta com frequência, full body perdoa mais, porque um dia perdido não apaga um grupo inteiro da semana." },
+      { type: "h2", text: "Versão 4 dias: onde o PPL tropeça" },
+      { type: "p", text: "Com 4 dias, o push pull legs vira uma rotação que nunca fecha na semana: push, pull, legs, push, e na semana seguinte pull, legs, push, pull. Funciona no papel e cada músculo é treinado a cada 5 ou 6 dias, mas muita gente se perde no controle e o dia de pernas acaba sempre adiado. Nesse cenário, upper/lower 2x (superiores, inferiores, descanso, superiores, inferiores) entrega 2x por músculo com semana fechada e previsível. Se você ama o formato PPL, a rotação contínua é legítima — desde que registrada, para nenhum grupo ficar para trás." },
+      { type: "h2", text: "Aplicação prática: monte pela agenda, não pelo desejo" },
+      { type: "ul", items: [
+        "Conte os dias que você realmente treina nas últimas 4 semanas, não os que pretende. Esse número escolhe a divisão.",
+        "Defina o volume semanal por músculo primeiro (iniciantes perto de 10 séries, intermediários 12 a 18) e divida pelas sessões do grupo.",
+        "Em cada sessão, 2 exercícios compostos pesados primeiro, depois isoladores. Progressão registrada: mais carga ou mais repetições que a semana anterior.",
+        "Deixe pelo menos um dia entre legs e o próximo treino pesado de inferiores; corrida e outros esportes entram na conta de fadiga.",
+        "Reavalie em 8 semanas pelo registro: se um grupo está sempre faltando ou estagnado, o problema é a divisão, não a sua força de vontade."
+      ]},
+      { type: "h2", text: "Erros comuns" },
+      { type: "ul", items: [
+        "Copiar a divisão 6x de um atleta e treinar 4 dias, deixando pernas e costas cronicamente para trás.",
+        "Encher a sessão de isoladores e deixar os compostos para o fim, já sem energia.",
+        "Trocar de divisão a cada mês antes de qualquer uma entregar progressão mensurável.",
+        "Ignorar que ombro e braço já trabalham nos compostos ao somar o volume semanal.",
+        "Tratar frequência como regra sagrada e volume como detalhe — é o contrário."
+      ]},
+      { type: "h2", text: "Resumo acionável" },
+      { type: "p", text: "Seis dias disponíveis e recuperação em dia: push pull legs 2x. Três dias: PPL 1x com sessão densa ou full body. Quatro dias: upper/lower, ou PPL em rotação registrada. Em todos os casos, volume semanal de qualidade e progressão decidem. Para registrar séries, cargas e frequência por grupo e ver se a divisão está entregando o volume planejado, ative o ATLLY Pro em atlly.com.br/ativar. Os guias de musculação masculina (atlly.com.br/blog/musculacao-masculina-guia-completo) e feminina (atlly.com.br/blog/musculacao-feminina-guia-completo) trazem a estrutura pronta para adaptar." },
+      { type: "h2", text: "Perguntas frequentes" },
+      { type: "h3", text: "Push pull legs 3x por semana funciona?" },
+      { type: "p", text: "Funciona, desde que cada sessão entregue volume suficiente para o grupo, já que ele só é treinado 1x na semana. Com volume igualado, a meta-análise de Schoenfeld e colaboradores (2019) não encontrou desvantagem significativa de frequências menores." },
+      { type: "h3", text: "Qual a melhor divisão para hipertrofia?" },
+      { type: "p", text: "A que você cumpre toda semana entregando 10 a 20 séries duras por músculo com progressão. Para a maioria, isso significa cada músculo 2x por semana, seja em PPL 6x, upper/lower 4x ou full body 3x." },
+      { type: "h3", text: "Posso fazer push pull legs em 5 dias?" },
+      { type: "p", text: "Pode, em rotação contínua ou com um grupo prioritário repetido. O cuidado é não deixar o mesmo grupo sempre com o estímulo extra nem sempre com o descanso a mais; registre para equilibrar ao longo das semanas." },
+      { type: "h3", text: "Iniciante deve fazer push pull legs?" },
+      { type: "p", text: "Pode, mas full body 3x costuma ensinar os movimentos mais rápido, com mais prática por exercício. PPL faz mais sentido quando o volume por sessão já não cabe bem no corpo inteiro." },
+      { type: "h2", text: "Referências" },
+      { type: "ul", items: [
+        "Schoenfeld BJ, Ogborn D, Krieger JW. Effects of Resistance Training Frequency on Measures of Muscle Hypertrophy: A Systematic Review and Meta-Analysis. Sports Medicine, 2016;46(11):1689-1697. DOI: 10.1007/s40279-016-0543-8",
+        "Schoenfeld BJ, Grgic J, Krieger J. How many times per week should a muscle be trained to maximize muscle hypertrophy? A systematic review and meta-analysis of studies examining the effects of resistance training frequency. Journal of Sports Sciences, 2019;37(11):1286-1295. DOI: 10.1080/02640414.2018.1555906",
+        "Grgic J et al. Effect of Resistance Training Frequency on Gains in Muscular Strength: A Systematic Review and Meta-Analysis. Sports Medicine, 2018;48(5):1207-1220. DOI: 10.1007/s40279-018-0872-x"
+      ]}
+    ]
+  },
+  {
+    slug: "planilha-5km-iniciantes-8-semanas",
+    title: "Planilha de 5 km para iniciantes: 8 semanas com progressão segura",
+    description:
+      "Do zero aos 5 km em 8 semanas: corrida e caminhada alternadas, 3 sessões por semana, progressão que respeita tendão e articulação e sinais para ajustar o plano.",
+    category: "Corrida",
+    publishedAt: "2027-01-01",
+    readingMinutes: 6,
+    blocks: [
+      { type: "p", text: "Resposta direta: três sessões por semana, alternando corrida leve e caminhada, com blocos de corrida crescendo um pouco a cada semana, levam a maioria dos iniciantes aos 5 km contínuos em cerca de 8 semanas. O ritmo certo é o da conversa: se você não consegue falar frases completas, está rápido demais para esta fase. Quem já caminha 30 minutos sem dor pode começar; dor aguda, histórico cardíaco ou lesão recente pedem avaliação antes." },
+      { type: "h2", text: "O conceito: o coração aprende rápido, o tendão aprende devagar" },
+      { type: "p", text: "O erro clássico do iniciante é progredir pelo fôlego. O sistema cardiovascular melhora em semanas, e a sensação de que dá para ir mais longe e mais rápido chega antes de tendões, ossos e articulações terem se adaptado ao impacto repetido. A meta-análise de Videbæk e colaboradores (2015) estimou 17,8 lesões relacionadas à corrida por 1.000 horas em iniciantes, contra 7,7 em corredores recreativos — mais que o dobro por hora de exposição. A planilha existe para segurar a empolgação nos limites que o tecido aguenta: progressão pequena, dias de descanso entre sessões e intensidade baixa enquanto a estrutura se constrói." },
+      { type: "h2", text: "O que a evidência diz sobre progressão" },
+      { type: "ul", items: [
+        "Buist e colaboradores (2008) randomizaram 532 corredores novatos: um programa gradual de 13 semanas baseado na regra dos 10% não reduziu lesões em relação ao programa padrão de 8 semanas (20,8% contra 20,3%). A lição não é que progressão não importa, e sim que nenhuma porcentagem mágica protege sozinha — cerca de 1 em cada 5 iniciantes se lesionou nos dois grupos, o que reforça o papel de intensidade baixa, descanso e atenção aos sinais.",
+        "Nielsen e colaboradores (2014) acompanharam 874 novatos com GPS por um ano: quem aumentou a distância semanal em mais de 30% em duas semanas teve sinal de mais lesões ligadas à distância (razão de risco de 1,59), embora o resultado tenha ficado no limite da significância estatística e o estudo seja exploratório. Saltos grandes são o padrão a evitar.",
+        "Juntos, os estudos desenham a regra prática desta planilha: avance em passos pequenos, nunca dobre a dose de uma semana para outra e trate dor que altera a passada como sinal de parar e regredir, não de insistir."
+      ]},
+      { type: "h2", text: "A planilha: 8 semanas, 3 sessões" },
+      { type: "p", text: "Todas as sessões começam com 5 minutos de caminhada rápida e terminam com 5 minutos de caminhada leve. Corra no ritmo da conversa, o mesmo princípio da zona 2 (atlly.com.br/blog/zona-2-corrida-como-achar-ritmo-sem-laboratorio). Descanse pelo menos um dia entre as sessões." },
+      { type: "ul", items: [
+        "Semana 1: 8 repetições de 1 min correndo + 2 min caminhando (24 min no miolo).",
+        "Semana 2: 6 repetições de 2 min correndo + 2 min caminhando (24 min).",
+        "Semana 3: 5 repetições de 3 min correndo + 2 min caminhando (25 min).",
+        "Semana 4: 4 repetições de 5 min correndo + 2 min caminhando (28 min). Semana de consolidação: se algo doeu, repita a semana 3.",
+        "Semana 5: 3 repetições de 8 min correndo + 2 min caminhando (30 min).",
+        "Semana 6: 2 repetições de 12 min correndo + 3 min caminhando entre elas (27 min), terceira sessão com 20 min contínuos leves.",
+        "Semana 7: sessões de 25 min contínuos, 20 min contínuos e 28 min contínuos, sempre em ritmo de conversa.",
+        "Semana 8: 20 min leves, descanso, e no fim de semana o teste: 5 km contínuos no ritmo confortável, sem meta de tempo. Para a maioria, isso leva de 30 a 40 minutos — e está ótimo."
+      ]},
+      { type: "h2", text: "Regras de ajuste que mantêm você no plano" },
+      { type: "ul", items: [
+        "Dor muscular difusa 24 a 48 horas depois é esperada; dor pontual em tendão, joelho ou canela que piora durante a sessão é sinal para encerrar, descansar dois dias e repetir a semana anterior.",
+        "Perdeu uma semana por viagem ou doença leve? Volte uma semana no plano, não de onde parou. Perdeu duas ou mais? Volte duas.",
+        "Complete cada semana sem dor antes de avançar. Repetir semana não é fracasso, é o mecanismo que faz o plano funcionar.",
+        "Tênis confortável e superfície regular ajudam; o resto do equipamento pode esperar você virar corredor.",
+        "Força 2x por semana acelera a adaptação e protege articulações: nosso artigo de treino de força para corredores (atlly.com.br/blog/treino-de-forca-para-corredores-economia-lesao) mostra por quê, e o guia de corrida para iniciantes (atlly.com.br/blog/corrida-para-iniciantes-guia) cobre os fundamentos."
+      ]},
+      { type: "h2", text: "Erros comuns" },
+      { type: "ul", items: [
+        "Correr rápido demais nos blocos e transformar cada sessão em teste: nesta fase, velocidade é inimiga da continuidade.",
+        "Pular os dias de descanso porque o fôlego já aguenta: quem precisa do descanso é o tendão.",
+        "Compensar sessão perdida dobrando a próxima.",
+        "Comparar o ritmo com o de corredores experientes e forçar pace que não é o seu.",
+        "Ignorar dor que muda a passada e chamá-la de fraqueza."
+      ]},
+      { type: "h2", text: "Resumo acionável" },
+      { type: "p", text: "Marque três dias fixos, comece pela semana 1 no ritmo da conversa e só avance quando a semana fechar sem dor. Em 8 semanas, o objetivo é completar 5 km contínuos e confortáveis — a base sobre a qual ritmo se constrói depois, com zona 2 e, mais adiante, o trabalho de VO2máx (atlly.com.br/blog/vo2max-o-que-e-como-estimar-como-treinar). Para registrar sessões, ritmo, frequência cardíaca e recuperação num só sistema e enxergar a progressão semana a semana, ative o ATLLY Pro em atlly.com.br/ativar." },
+      { type: "h2", text: "Perguntas frequentes" },
+      { type: "h3", text: "Quem nunca correu consegue fazer 5 km em 8 semanas?" },
+      { type: "p", text: "A maioria das pessoas saudáveis que já caminham 30 minutos consegue, seguindo a progressão corrida-caminhada 3x por semana. Quem parte de sedentarismo completo ou tem sobrepeso importante pode precisar de 10 a 12 semanas, repetindo semanas — o plano se adapta, o destino é o mesmo." },
+      { type: "h3", text: "Qual ritmo devo correr nos blocos?" },
+      { type: "p", text: "O ritmo em que você consegue falar frases completas. Se a conversa quebra, desacelere. Nesta fase, acumular minutos correndo vale mais que qualquer pace." },
+      { type: "h3", text: "Posso correr todos os dias para acelerar?" },
+      { type: "p", text: "Não é recomendado para iniciantes. Os dias de descanso são quando tendões e ossos se adaptam; correr diariamente multiplica a exposição justamente no grupo com maior taxa de lesão por hora." },
+      { type: "h3", text: "E se eu sentir dor no joelho ou na canela?" },
+      { type: "p", text: "Dor que piora durante a corrida ou altera sua passada pede pausa de dois dias e retorno à semana anterior. Se a dor persiste por mais de uma semana ou volta sempre no mesmo ponto, procure avaliação profissional antes de seguir." },
+      { type: "h2", text: "Referências" },
+      { type: "ul", items: [
+        "Buist I et al. No effect of a graded training program on the number of running-related injuries in novice runners: a randomized controlled trial. American Journal of Sports Medicine, 2008;36(1):33-39. DOI: 10.1177/0363546507307505",
+        "Nielsen RO et al. Excessive progression in weekly running distance and risk of running-related injuries: an association which varies according to type of injury. Journal of Orthopaedic and Sports Physical Therapy, 2014;44(10):739-747. DOI: 10.2519/jospt.2014.5164",
+        "Videbæk S, Bueno AM, Nielsen RO, Rasmussen S. Incidence of running-related injuries per 1000 h of running in different types of runners: a systematic review and meta-analysis. Sports Medicine, 2015;45(7):1017-1026. DOI: 10.1007/s40279-015-0333-8"
+      ]}
+    ]
+  },
+  {
     slug: "creatina-dose-saturacao-horario-evidencia",
     title: "Creatina: dose certa, saturação ou não, horário e o que a evidência sustenta",
     description:

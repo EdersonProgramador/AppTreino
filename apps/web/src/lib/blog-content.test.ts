@@ -2,10 +2,10 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { blogArticles, getBlogArticle } from "./blog-content";
 
-test("blog tem 12 artigos com slugs únicos e SEO preenchido", () => {
-  assert.equal(blogArticles.length, 12);
+test("blog tem 15 artigos com slugs únicos e SEO preenchido", () => {
+  assert.equal(blogArticles.length, 15);
   const slugs = new Set(blogArticles.map((a) => a.slug));
-  assert.equal(slugs.size, 12);
+  assert.equal(slugs.size, 15);
   for (const article of blogArticles) {
     assert.ok(article.title.length > 10, article.slug);
     assert.ok(article.description.length >= 80, article.slug);
